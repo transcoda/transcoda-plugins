@@ -23,13 +23,17 @@ permissions:
   contents: read
 
 jobs:
+  # A Release run counts only when it ran for a tag push or by hand, in this repository: never a
+  # run started some other way or for another repository's code.
   # Validates the blocklist and builds the index, unsigned. No environment and a read-only token:
   # the install runs here, away from the signing key.
   build:
     if: >-
       github.event_name == 'push' ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch') &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # No Actions cache at all, enforced by the cache service: what gets signed is built from a
