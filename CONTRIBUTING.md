@@ -39,7 +39,7 @@ Never put API keys, tokens, webhook URLs or real media file names in code, tests
 
 - CI must pass.
 - A maintainer reviews it; every pull request from a contributor needs a maintainer's approval.
-- The `pr-gate` check needs two approvals on your latest commit: CodeRabbit's (an automated reviewer; it approves once its comments are resolved, and a maintainer can start it with `@coderabbitai review`) and the maintainer's. Each new push needs both again. A pull request that changes CI, signing, catalog or dependency files (`.github/`, `scripts/`, `catalog/`, `package.json`, the lockfile and similar) also needs a maintainer to add the `risk-approved` label after reviewing it; a push removes the label.
+- The `pr-gate` check needs two things on your latest commit: a review from CodeRabbit (an automated reviewer; a maintainer can start it with `@coderabbitai review`) with every thread it opened resolved, and the maintainer's approval. Each new push needs both again. A pull request that changes CI, signing, catalog or dependency files (`.github/`, `scripts/`, `catalog/`, `package.json`, the lockfile and similar) or tool and agent configs (`*.config.*`, `AGENTS.md`, `.claude/`, `.vscode/` and similar) also needs a maintainer to add the `risk-approved` label after reviewing it; a push removes the label.
 - A maintainer squash-merges it: the pull request title becomes the commit message.
 - A maintainer releases the plugin when it's ready (each plugin has its own version; see [`docs/maintaining.md`](docs/maintaining.md#versioning-and-releases)).
 
