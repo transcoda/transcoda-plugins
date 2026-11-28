@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   approvedOnHead,
+  authorOf,
   CODERABBIT,
   decide,
   headSeenAt,
-  isExternal,
   LABEL,
   labelAdded,
   OWNER,
+  RENOVATE,
   riskyPaths,
   targets,
 } from './pr-gate.mjs';
@@ -25,7 +26,7 @@ const facts = (over = {}) => ({
   truncated: false,
   label: null,
   headSeenAt: PUSHED,
-  external: false,
+  author: 'owner',
   coderabbitApproved: false,
   ownerApproved: false,
   ...over,
@@ -83,7 +84,7 @@ describe('decide', () => {
   });
 
   it('fails an external pull request with only CodeRabbit approving', () => {
-    const v = decide(facts({ external: true, ...approvals([review(CODERABBIT, 'APPROVED')]) }));
+    const v = decide(facts({ author: 'external', ...approvals([review(CODERABBIT, 'APPROVED')]) }));
     assert.deepEqual(v, {
       state: 'failure',
       description: `external: needs ${OWNER} to approve the head commit`,
@@ -91,7 +92,7 @@ describe('decide', () => {
   });
 
   it('fails an external pull request with only the owner approving', () => {
-    const v = decide(facts({ external: true, ...approvals([review(OWNER, 'APPROVED')]) }));
+    const v = decide(facts({ author: 'external', ...approvals([review(OWNER, 'APPROVED')]) }));
     assert.deepEqual(v, {
       state: 'failure',
       description: 'external: needs CodeRabbit to approve the head commit',
@@ -100,14 +101,14 @@ describe('decide', () => {
 
   it('fails an external pull request with no approval', () => {
     assert.equal(
-      decide(facts({ external: true })).description,
+      decide(facts({ author: 'external' })).description,
       `external: needs CodeRabbit and ${OWNER} to approve the head commit`,
     );
   });
 
   it('passes an external pull request both approved on the head commit', () => {
     const both = approvals([review(CODERABBIT, 'APPROVED'), review(OWNER, 'APPROVED')]);
-    assert.deepEqual(decide(facts({ external: true, ...both })), {
+    assert.deepEqual(decide(facts({ author: 'external', ...both })), {
       state: 'success',
       description: `no high-risk paths; CodeRabbit and ${OWNER} approved`,
     });
@@ -116,24 +117,66 @@ describe('decide', () => {
   it('fails an external pull request both approved on an older commit', () => {
     const old = approvals([review(CODERABBIT, 'APPROVED', OLD), review(OWNER, 'APPROVED', OLD)]);
     assert.deepEqual(old, { coderabbitApproved: false, ownerApproved: false });
-    assert.equal(decide(facts({ external: true, ...old })).state, 'failure');
+    assert.equal(decide(facts({ author: 'external', ...old })).state, 'failure');
   });
 
   it('an external pull request on a high-risk path needs the label too', () => {
     const both = approvals([review(CODERABBIT, 'APPROVED'), review(OWNER, 'APPROVED')]);
     assert.equal(
-      decide(facts({ external: true, risky: ['docker/Dockerfile'], ...both })).state,
+      decide(facts({ author: 'external', risky: ['docker/Dockerfile'], ...both })).state,
       'failure',
     );
     assert.equal(
-      decide(facts({ external: true, risky: ['docker/Dockerfile'], label: label(), ...both }))
+      decide(facts({ author: 'external', risky: ['docker/Dockerfile'], label: label(), ...both }))
         .state,
       'success',
     );
   });
 
+  it("passes Renovate with the owner's approval and the label on a high-risk path", () => {
+    const owner = approvals([review(OWNER, 'APPROVED')]);
+    assert.deepEqual(
+      decide(facts({ author: 'renovate', risky: ['pnpm-lock.yaml'], label: label(), ...owner })),
+      { state: 'success', description: `${LABEL} by ${OWNER}; ${OWNER} approved` },
+    );
+  });
+
+  it('fails Renovate on a high-risk path without the label', () => {
+    const owner = approvals([review(OWNER, 'APPROVED')]);
+    assert.deepEqual(decide(facts({ author: 'renovate', risky: ['pnpm-lock.yaml'], ...owner })), {
+      state: 'failure',
+      description: `changes pnpm-lock.yaml: needs the ${LABEL} label`,
+    });
+  });
+
+  it("fails Renovate without the owner's approval, even with CodeRabbit's", () => {
+    const coderabbit = approvals([review(CODERABBIT, 'APPROVED')]);
+    assert.deepEqual(
+      decide(
+        facts({ author: 'renovate', risky: ['pnpm-lock.yaml'], label: label(), ...coderabbit }),
+      ),
+      { state: 'failure', description: `Renovate: needs ${OWNER} to approve the head commit` },
+    );
+  });
+
+  it('a renovate-named user from a fork stays external and needs both approvals', () => {
+    const fake = {
+      number: 1,
+      state: 'open',
+      user: { login: 'renovate', type: 'User' },
+      head: { sha: HEAD, repo: { full_name: 'renovate/transcoda-plugins' } },
+      labels: [],
+      changed_files: 1,
+    };
+    const owner = approvals([review(OWNER, 'APPROVED')]);
+    assert.deepEqual(decide(facts({ author: authorOf(fake, REPO), ...owner })), {
+      state: 'failure',
+      description: 'external: needs CodeRabbit to approve the head commit',
+    });
+  });
+
   it('reports both rules when both fail, within 140 characters', () => {
-    const v = decide(facts({ external: true, risky: ['.github/CODEOWNERS', 'renovate.json'] }));
+    const v = decide(facts({ author: 'external', risky: ['.github/CODEOWNERS', 'renovate.json'] }));
     assert.equal(
       v.description,
       `changes .github/CODEOWNERS and 1 more: needs the ${LABEL} label; external: needs CodeRabbit and ${OWNER} to approve the head commit`,
@@ -209,21 +252,29 @@ describe('riskyPaths', () => {
   });
 });
 
-describe('isExternal', () => {
-  const pr = (login, headRepo) => ({
+describe('authorOf', () => {
+  const pr = (login, headRepo, type = 'User') => ({
     number: 1,
     state: 'open',
-    user: { login },
+    user: { login, type },
     head: { sha: HEAD, repo: headRepo === null ? null : { full_name: headRepo } },
     labels: [],
     changed_files: 1,
   });
 
-  it('our own branch is internal; a fork, a deleted fork or another author is external', () => {
-    assert.equal(isExternal(pr(OWNER, REPO), REPO), false);
-    assert.equal(isExternal(pr(OWNER, 'someone/transcoda'), REPO), true);
-    assert.equal(isExternal(pr(OWNER, null), REPO), true);
-    assert.equal(isExternal(pr('someone', REPO), REPO), true);
+  it('our own branch is the owner; a fork, a deleted fork or another author is external', () => {
+    assert.equal(authorOf(pr(OWNER, REPO), REPO), 'owner');
+    assert.equal(authorOf(pr(OWNER, 'someone/transcoda-plugins'), REPO), 'external');
+    assert.equal(authorOf(pr(OWNER, null), REPO), 'external');
+    assert.equal(authorOf(pr('someone', REPO), REPO), 'external');
+  });
+
+  it('Renovate only as the renovate[bot] app on a branch of this repository', () => {
+    assert.equal(authorOf(pr(RENOVATE, REPO, 'Bot'), REPO), 'renovate');
+    assert.equal(authorOf(pr(RENOVATE, 'someone/transcoda-plugins', 'Bot'), REPO), 'external');
+    assert.equal(authorOf(pr(RENOVATE, REPO, 'User'), REPO), 'external');
+    assert.equal(authorOf(pr('renovate', 'renovate/transcoda-plugins'), REPO), 'external');
+    assert.equal(authorOf(pr('renovate', REPO), REPO), 'external');
   });
 });
 
@@ -231,7 +282,7 @@ describe('labelAdded and headSeenAt', () => {
   const withLabel = {
     number: 1,
     state: 'open',
-    user: { login: OWNER },
+    user: { login: OWNER, type: 'User' },
     head: { sha: HEAD, repo: { full_name: REPO } },
     labels: [{ name: LABEL }],
     changed_files: 1,
