@@ -37,6 +37,7 @@ scripts/
   sign.mjs                 ed25519 keygen / sign / verify (bundles, catalog index, blocklist)
   build-catalog.mjs        GitHub releases -> catalog index.json (one signed entry per version)
   check-blocklist.mjs      validates catalog/blocklist.json
+  pr-gate.mjs              decides the `pr-gate` status (see "The pr-gate check")
   verify-catalog.mjs       checks every bundle an index lists (checksum and signature) before it is signed
   check-lockfile.mjs       fails when pnpm-lock.yaml resolves a package from anywhere but the npm
                            registry or a pinned commit of transcoda/.github (CI runs it before installing)
@@ -53,6 +54,9 @@ catalog/
   workflows/release-note.yml  PR check: a release note or the `no user-facing change` label
   file-size-allowlist.json source files over the 1200-line budget, with their line counts
   workflows/catalog.yml    builds and signs index.json and blocklist.json, pushes to branch `catalog`
+  workflows/pr-gate.yml    the `pr-gate` status (see "The pr-gate check"); pr-review.yml re-runs it
+                           after a review
+  CODEOWNERS               every pull request needs the owner's review
 ```
 
 `plugins/example` is a minimal reference plugin on SDK 1.0: one condition node
@@ -231,6 +235,38 @@ know:
 A plugin bumps its major version when it drops support for an SDK major; widening the
 `transcoda.sdk` range is a minor release.
 
+## The pr-gate check
+
+`.github/workflows/pr-gate.yml` posts a commit status `pr-gate` on every pull request's head
+commit (`scripts/pr-gate.mjs`, tests beside it). Core runs the same gate with its own list. It
+fails unless:
+
+- **A high-risk change carries `risk-approved`.** A pull request that changes `.github/`,
+  `scripts/` (signing, the catalog, the blocklist check, the release notes, every check),
+  `catalog/` (the blocklist, which a merge publishes signed), any `package.json`, `.npmrc` or
+  `plugins/*/tsdown.config.ts`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.node-version`,
+  `renovate.json` or `.coderabbit.yaml` (`RISKY` in the script) needs the label. A maintainer
+  adds it by hand after reviewing the head commit, and it counts only when it was added after
+  that commit was pushed. Every push removes it; re-review and add it again. Agents never add
+  this label, the owner does.
+- **An external pull request is approved by both CodeRabbit and the owner on its head commit.**
+  External means from a fork, or opened by anyone but the owner account (Renovate's pull
+  requests count as external). A later push makes both approvals stale.
+
+It runs on `pull_request_target`, so GitHub runs `main`'s copy of the workflow and the script:
+the job checks out `main`, installs nothing and reads the pull request only through the API,
+with `pull-requests: write` (to remove the label), `issues: read` and `statuses: write`. The
+result is a commit status on the head commit (a check run of `pull_request_target` would attach
+to `main`'s commit), posted with the workflow's token. `pr-review.yml` runs on
+`pull_request_review` with no permissions and does nothing; its completion starts the gate again
+through `workflow_run`, from `main`, which finds the pull request by its head commit through the
+API. To re-evaluate by hand: `gh workflow run pr-gate.yml --ref main -f pr=<number>`.
+
+CodeRabbit approves once its blocking comments are resolved (`reviews.auto_approvals.enabled` in
+`.coderabbit.yaml`; everything else at its defaults). When the head commit has no CodeRabbit
+review (it skips or pauses some, and its free plan has limits), comment `@coderabbitai review` on
+the pull request, and again after new pushes.
+
 ## Signing and the catalog
 
 Transcoda only installs official bundles that carry a valid ed25519 signature, and verifies
@@ -265,7 +301,7 @@ node scripts/sign.mjs keygen --out <dir>
 
 `keygen` writes `signing-key.pem` (mode 0600, refuses to overwrite) and prints the public key
 as 64 hex characters. Pin that public key, with its id, in core's
-`apps/server/src/plugins/official-keys.ts`, store the PEM in the secret, and never commit the
+`apps/server/src/platform/official-plugins.ts`, store the PEM in the secret, and never commit the
 PEM. Until a build of Transcoda pins the key, it refuses the official catalog. `sign.mjs sign
 <file> --key-id <id>` writes `<file>.sig` and `sign.mjs verify <file> --public <hex>` checks one.
 

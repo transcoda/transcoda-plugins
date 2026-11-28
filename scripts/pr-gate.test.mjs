@@ -1,0 +1,322 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  approvedOnHead,
+  CODERABBIT,
+  decide,
+  headSeenAt,
+  isExternal,
+  LABEL,
+  labelAdded,
+  OWNER,
+  riskyPaths,
+  targets,
+} from './pr-gate.mjs';
+
+const REPO = 'transcoda/transcoda-plugins';
+const HEAD = 'a'.repeat(40);
+const OLD = 'b'.repeat(40);
+const PUSHED = '2026-11-28T10:00:00Z';
+const BEFORE = '2026-11-28T09:59:59Z';
+const AFTER = '2026-11-28T10:05:00Z';
+
+const facts = (over = {}) => ({
+  risky: [],
+  truncated: false,
+  label: null,
+  headSeenAt: PUSHED,
+  external: false,
+  coderabbitApproved: false,
+  ownerApproved: false,
+  ...over,
+});
+const label = (at = AFTER, maintainer = true) => ({ at, by: OWNER, maintainer });
+const review = (login, state, commit = HEAD, at = AFTER) => ({
+  user: { login },
+  state,
+  commit_id: commit,
+  submitted_at: at,
+});
+const approvals = (reviews) => ({
+  coderabbitApproved: approvedOnHead(reviews, HEAD, CODERABBIT),
+  ownerApproved: approvedOnHead(reviews, HEAD, OWNER),
+});
+
+describe('decide', () => {
+  it('passes our own pull request with no high-risk paths', () => {
+    assert.deepEqual(decide(facts()), { state: 'success', description: 'no high-risk paths' });
+  });
+
+  it('fails a high-risk path without the label', () => {
+    const v = decide(facts({ risky: ['.github/workflows/ci.yml'] }));
+    assert.equal(v.state, 'failure');
+    assert.equal(v.description, `changes .github/workflows/ci.yml: needs the ${LABEL} label`);
+  });
+
+  it('passes a high-risk path with the label added after the last push', () => {
+    assert.deepEqual(decide(facts({ risky: ['pnpm-lock.yaml'], label: label() })), {
+      state: 'success',
+      description: `${LABEL} by ${OWNER}`,
+    });
+  });
+
+  it('fails when the label predates the last push', () => {
+    const v = decide(facts({ risky: ['pnpm-lock.yaml'], label: label(BEFORE) }));
+    assert.deepEqual(v, {
+      state: 'failure',
+      description: `${LABEL} predates the last push: add it again`,
+    });
+  });
+
+  it('fails a label added by someone who is not a maintainer', () => {
+    assert.equal(
+      decide(facts({ risky: ['scripts/x.ts'], label: label(AFTER, false) })).state,
+      'failure',
+    );
+  });
+
+  it('treats a cut-short file list as high-risk', () => {
+    assert.match(
+      decide(facts({ truncated: true })).description,
+      /too many files to check: needs the/,
+    );
+  });
+
+  it('fails an external pull request with only CodeRabbit approving', () => {
+    const v = decide(facts({ external: true, ...approvals([review(CODERABBIT, 'APPROVED')]) }));
+    assert.deepEqual(v, {
+      state: 'failure',
+      description: `external: needs ${OWNER} to approve the head commit`,
+    });
+  });
+
+  it('fails an external pull request with only the owner approving', () => {
+    const v = decide(facts({ external: true, ...approvals([review(OWNER, 'APPROVED')]) }));
+    assert.deepEqual(v, {
+      state: 'failure',
+      description: 'external: needs CodeRabbit to approve the head commit',
+    });
+  });
+
+  it('fails an external pull request with no approval', () => {
+    assert.equal(
+      decide(facts({ external: true })).description,
+      `external: needs CodeRabbit and ${OWNER} to approve the head commit`,
+    );
+  });
+
+  it('passes an external pull request both approved on the head commit', () => {
+    const both = approvals([review(CODERABBIT, 'APPROVED'), review(OWNER, 'APPROVED')]);
+    assert.deepEqual(decide(facts({ external: true, ...both })), {
+      state: 'success',
+      description: `no high-risk paths; CodeRabbit and ${OWNER} approved`,
+    });
+  });
+
+  it('fails an external pull request both approved on an older commit', () => {
+    const old = approvals([review(CODERABBIT, 'APPROVED', OLD), review(OWNER, 'APPROVED', OLD)]);
+    assert.deepEqual(old, { coderabbitApproved: false, ownerApproved: false });
+    assert.equal(decide(facts({ external: true, ...old })).state, 'failure');
+  });
+
+  it('an external pull request on a high-risk path needs the label too', () => {
+    const both = approvals([review(CODERABBIT, 'APPROVED'), review(OWNER, 'APPROVED')]);
+    assert.equal(
+      decide(facts({ external: true, risky: ['docker/Dockerfile'], ...both })).state,
+      'failure',
+    );
+    assert.equal(
+      decide(facts({ external: true, risky: ['docker/Dockerfile'], label: label(), ...both }))
+        .state,
+      'success',
+    );
+  });
+
+  it('reports both rules when both fail, within 140 characters', () => {
+    const v = decide(facts({ external: true, risky: ['.github/CODEOWNERS', 'renovate.json'] }));
+    assert.equal(
+      v.description,
+      `changes .github/CODEOWNERS and 1 more: needs the ${LABEL} label; external: needs CodeRabbit and ${OWNER} to approve the head commit`,
+    );
+    assert.ok(v.description.length <= 140);
+  });
+});
+
+describe('approvedOnHead', () => {
+  it('takes the latest verdict on the head commit, ignoring comments', () => {
+    assert.equal(
+      approvedOnHead(
+        [
+          review(CODERABBIT, 'APPROVED', HEAD, BEFORE),
+          review(CODERABBIT, 'COMMENTED', HEAD, AFTER),
+        ],
+        HEAD,
+        CODERABBIT,
+      ),
+      true,
+    );
+    assert.equal(
+      approvedOnHead(
+        [
+          review(CODERABBIT, 'APPROVED', HEAD, BEFORE),
+          review(CODERABBIT, 'CHANGES_REQUESTED', HEAD, AFTER),
+        ],
+        HEAD,
+        CODERABBIT,
+      ),
+      false,
+    );
+    assert.equal(approvedOnHead([review(CODERABBIT, 'DISMISSED')], HEAD, CODERABBIT), false);
+  });
+
+  it('ignores another account approving', () => {
+    assert.equal(approvedOnHead([review('someone', 'APPROVED')], HEAD, CODERABBIT), false);
+  });
+});
+
+describe('riskyPaths', () => {
+  it('finds high-risk paths, renames by either name', () => {
+    assert.deepEqual(
+      riskyPaths([
+        { filename: 'plugins/sonarr/src/index.ts' },
+        { filename: 'plugins/sonarr/package.json' },
+        { filename: 'catalog/blocklist.json' },
+        { filename: 'docs/x.md', previous_filename: 'scripts/sign.mjs' },
+        { filename: 'plugins/sonarr/tsdown.config.ts' },
+        { filename: '.coderabbit.yaml' },
+        { filename: '.github/CODEOWNERS' },
+      ]),
+      [
+        'plugins/sonarr/package.json',
+        'catalog/blocklist.json',
+        'scripts/sign.mjs',
+        'plugins/sonarr/tsdown.config.ts',
+        '.coderabbit.yaml',
+        '.github/CODEOWNERS',
+      ],
+    );
+  });
+
+  it('leaves plugin code, docs, tests and fixtures alone', () => {
+    assert.deepEqual(
+      riskyPaths([
+        { filename: 'plugins/radarr/src/integration.ts' },
+        { filename: 'test/fixtures/sonarr/series.json' },
+        { filename: 'README.md' },
+      ]),
+      [],
+    );
+  });
+});
+
+describe('isExternal', () => {
+  const pr = (login, headRepo) => ({
+    number: 1,
+    state: 'open',
+    user: { login },
+    head: { sha: HEAD, repo: headRepo === null ? null : { full_name: headRepo } },
+    labels: [],
+    changed_files: 1,
+  });
+
+  it('our own branch is internal; a fork, a deleted fork or another author is external', () => {
+    assert.equal(isExternal(pr(OWNER, REPO), REPO), false);
+    assert.equal(isExternal(pr(OWNER, 'someone/transcoda'), REPO), true);
+    assert.equal(isExternal(pr(OWNER, null), REPO), true);
+    assert.equal(isExternal(pr('someone', REPO), REPO), true);
+  });
+});
+
+describe('labelAdded and headSeenAt', () => {
+  const withLabel = {
+    number: 1,
+    state: 'open',
+    user: { login: OWNER },
+    head: { sha: HEAD, repo: { full_name: REPO } },
+    labels: [{ name: LABEL }],
+    changed_files: 1,
+  };
+  const labeled = (at, login = OWNER, type = 'User') => ({
+    event: 'labeled',
+    created_at: at,
+    actor: { login, type },
+    label: { name: LABEL },
+  });
+
+  it('takes the last time the label was added, only while it is on', () => {
+    assert.deepEqual(labelAdded(withLabel, [labeled(BEFORE), labeled(AFTER)]), {
+      at: AFTER,
+      by: OWNER,
+      bot: false,
+    });
+    assert.equal(labelAdded({ ...withLabel, labels: [] }, [labeled(AFTER)]), null);
+    assert.equal(labelAdded(withLabel, [labeled(AFTER, 'some-app[bot]', 'Bot')])?.bot, true);
+  });
+
+  it('takes the earliest pr-gate status the workflow posted on the head commit', () => {
+    const status = (at, login = 'github-actions[bot]', context = 'pr-gate') => ({
+      context,
+      created_at: at,
+      creator: { login },
+    });
+    assert.equal(
+      headSeenAt([
+        status(AFTER),
+        status(PUSHED),
+        status(BEFORE, 'someone'),
+        status(BEFORE, undefined, 'x'),
+      ]),
+      PUSHED,
+    );
+    assert.equal(headSeenAt([]), null);
+  });
+});
+
+describe('targets', () => {
+  it('takes the number from a pull_request_target event and removes the label after a push', () => {
+    assert.deepEqual(
+      targets(
+        'pull_request_target',
+        { action: 'synchronize', pull_request: { number: 7 } },
+        undefined,
+      ),
+      {
+        numbers: [7],
+        removeLabel: true,
+      },
+    );
+    assert.deepEqual(
+      targets('pull_request_target', { action: 'labeled', pull_request: { number: 7 } }, undefined),
+      {
+        numbers: [7],
+        removeLabel: false,
+      },
+    );
+    assert.equal(
+      targets(
+        'pull_request_target',
+        { action: 'edited', changes: { base: {} }, pull_request: { number: 7 } },
+        undefined,
+      ).removeLabel,
+      true,
+    );
+  });
+
+  it('takes only a well-formed commit from a workflow_run event', () => {
+    assert.deepEqual(targets('workflow_run', { workflow_run: { head_sha: HEAD } }, undefined), {
+      headSha: HEAD,
+      removeLabel: false,
+    });
+    assert.throws(() =>
+      targets('workflow_run', { workflow_run: { head_sha: 'main; rm -rf /' } }, undefined),
+    );
+  });
+
+  it('takes only a positive integer by hand', () => {
+    assert.deepEqual(targets('workflow_dispatch', {}, '12'), { numbers: [12], removeLabel: false });
+    for (const bad of ['0', '-1', '1.5', '12 && x', '']) {
+      assert.throws(() => targets('workflow_dispatch', {}, bad), bad);
+    }
+    assert.throws(() => targets('push', {}, undefined));
+  });
+});
