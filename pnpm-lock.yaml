@@ -192,8 +192,8 @@ importers:
         specifier: github:transcoda/.github#v1.1.0
         version: https://codeload.github.com/transcoda/.github/tar.gz/43cbb990910eca37108711aedaa1b939835a1941
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
@@ -216,8 +216,8 @@ importers:
   packages/arr-common:
     devDependencies:
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -225,8 +225,8 @@ importers:
   packages/test-utils:
     devDependencies:
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@types/node@26.6.6)(vite@8.3.4(@types/node@26.6.6))
@@ -240,8 +240,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/test-utils
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -252,8 +252,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/test-utils
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -261,8 +261,8 @@ importers:
   plugins/example:
     devDependencies:
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -273,8 +273,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/test-utils
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -285,8 +285,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/test-utils
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -300,8 +300,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/test-utils
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -315,8 +315,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/test-utils
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -330,8 +330,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/test-utils
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -342,8 +342,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/test-utils
       '@transcoda/sdk':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.5.0
+        version: 1.5.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -659,9 +659,9 @@ packages:
     version: 1.1.0
     hasBin: true
 
-  '@transcoda/sdk@1.3.0':
-    resolution: {integrity: sha512-uPEavvbSAxFTsJCwGJ7RPlCdx0693VHpTkmd/Bb3trIbzSWeetc8QXMYaZJpCaNTCwfw3UOBrq/kEnzh9acCaA==}
-    engines: {node: '>=24'}
+  '@transcoda/sdk@1.5.0':
+    resolution: {integrity: sha512-ehqEyXNuf1fuaLXzRMk0slksWJxdCYSop4jJzAvQJ2O0XOGA9WhMTyyP7CPZTada9GDoZid7nK5SCFqN+j7X+w==}
+    engines: {node: '>=26'}
 
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
@@ -1417,7 +1417,7 @@ snapshots:
 
   '@transcoda/dev-config@https://codeload.github.com/transcoda/.github/tar.gz/43cbb990910eca37108711aedaa1b939835a1941': {}
 
-  '@transcoda/sdk@1.3.0':
+  '@transcoda/sdk@1.5.0':
     dependencies:
       zod: 4.6.7
 

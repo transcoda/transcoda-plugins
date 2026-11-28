@@ -15,17 +15,19 @@ export function runContext(
     jobUrl: string | null;
     workflowName: string;
     newPath: string;
-    outcome: 'replaced' | 'moved' | 'copied';
+    outcome: 'replaced' | 'moved' | 'copied' | 'waiting';
+    replacedTo: 'recycle' | null;
+    approval: { expiresAt: string; reminder: boolean } | null;
   }> = {},
 ) {
   return {
     ...fakeHookContext({ plugin }),
     originalPath: '/data/shows/Show/S01E01.mkv',
     newPath: '/data/shows/Show/S01E01.mkv',
-    replacedTo: 'recycle' as const,
+    replacedTo: 'recycle' as 'recycle' | null,
     beforeBytes: 1_200_000_000,
     afterBytes: 900_000_000,
-    outcome: 'replaced' as const,
+    outcome: 'replaced' as 'replaced' | 'moved' | 'copied' | 'waiting',
     containerChanged: false,
     problemsSoFar: [] as string[],
     jobUrl: null as string | null,

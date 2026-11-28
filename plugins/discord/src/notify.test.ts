@@ -181,4 +181,115 @@ describe('discord:notify run', () => {
     const embed = (bodyOf(plugin).embeds as Array<{ url?: string }>)[0];
     expect(embed?.url).toBe('https://t.example/jobs/9');
   });
+
+  it('treats an outcome it does not know as text, and a missing one as finished', async () => {
+    const odd = runCtx([post()], { outcome: 'frobnicated' as never });
+    expect(await go(odd.ctx)).toEqual({ ok: true, message: 'posted to Discord' });
+    const fields = (bodyOf(odd.plugin).embeds as Array<{ fields: Array<{ value: string }> }>)[0]
+      ?.fields;
+    expect(fields?.[0]?.value).toBe('frobnicated');
+    const none = runCtx([post()], { outcome: undefined as never });
+    expect(await go(none.ctx)).toEqual({ ok: true, message: 'posted to Discord' });
+    const noneFields = (
+      bodyOf(none.plugin).embeds as Array<{ fields: Array<{ value: string }> }>
+    )[0]?.fields;
+    expect(noneFields?.[0]?.value).toBe('finished');
+  });
+});
+
+describe('discord:notify run behind Approval Waiting', () => {
+  const go = (c: ReturnType<typeof runCtx>['ctx'], s: unknown = {}) =>
+    notify.run?.(c, notify.settings.parse(s));
+  const EXPIRES = '2026-01-08T00:00:00.000Z';
+  const SECONDS = Date.parse(EXPIRES) / 1000;
+  const waiting = (over: Partial<Parameters<typeof runFinishRun>[1]> = {}) =>
+    runCtx([post()], {
+      outcome: 'waiting' as const,
+      replacedTo: null,
+      approval: { expiresAt: EXPIRES, reminder: false },
+      jobUrl: 'https://t.example/jobs/9',
+      workflowName: 'Shrink shows',
+      ...over,
+    });
+  type Sent = {
+    title: string;
+    description: string;
+    url?: string;
+    fields: Array<{ name: string; value: string }>;
+  };
+  const embedOf = (plugin: { calls: Array<{ body?: unknown }> }) =>
+    (bodyOf(plugin).embeds as Sent[])[0];
+
+  it('says the result waits, with the file, sizes, deadline and job link', async () => {
+    const { ctx, plugin } = waiting();
+    expect(await go(ctx)).toEqual({ ok: true, message: 'posted to Discord' });
+    const embed = embedOf(plugin);
+    expect(embed?.title).toBe('Waiting for your approval');
+    expect(embed?.url).toBe('https://t.example/jobs/9');
+    expect(embed?.description).toBe(
+      'S01E01.mkv\nApprove or reject it on the [job page](https://t.example/jobs/9). With no answer by the deadline, the original is kept.',
+    );
+    expect(embed?.fields).toEqual([
+      { name: 'Workflow', value: 'Shrink shows', inline: true },
+      { name: 'Size', value: '1.2 GB → 0.9 GB (−25 %)', inline: true },
+      { name: 'Expires', value: `<t:${SECONDS}:f> (<t:${SECONDS}:R>)`, inline: true },
+    ]);
+  });
+
+  it('titles the reminder "Still waiting"', async () => {
+    const { ctx, plugin } = waiting({ approval: { expiresAt: EXPIRES, reminder: true } });
+    await go(ctx);
+    expect(embedOf(plugin)?.title).toBe('Still waiting for your approval');
+  });
+
+  it('without a public URL, sends no link and says where to answer', async () => {
+    const { ctx, plugin } = waiting({ jobUrl: null });
+    await go(ctx);
+    const embed = embedOf(plugin);
+    expect(embed).not.toHaveProperty('url');
+    expect(embed?.description).toContain('Approve or reject it on its job page in Transcoda.');
+    expect(JSON.stringify(embed)).not.toContain('https://');
+  });
+
+  it('still posts when the approval details are missing or the date is unreadable', async () => {
+    for (const approval of [null, undefined, { expiresAt: 'soon', reminder: 'yes' }]) {
+      const { ctx, plugin } = waiting({ approval: approval as never });
+      expect(await go(ctx)).toEqual({ ok: true, message: 'posted to Discord' });
+      const embed = embedOf(plugin);
+      expect(embed?.title).toBe('Waiting for your approval');
+      expect(embed?.fields.some((f) => f.name === 'Expires')).toBe(false);
+      expect(embed?.description).not.toContain('deadline');
+    }
+  });
+
+  it('sends under problems-only too: a person has to act', async () => {
+    const { ctx, plugin } = waiting();
+    expect(await go(ctx, { events: 'problems-only' })).toEqual({
+      ok: true,
+      message: 'posted to Discord',
+    });
+    expect(plugin.calls).toHaveLength(1);
+  });
+
+  it('mentions the role, as for a job that needs attention', async () => {
+    const { ctx, plugin } = waiting();
+    await go(ctx, { mentionRoleId: '1234567' });
+    expect(bodyOf(plugin)).toMatchObject({
+      content: '<@&1234567>',
+      allowed_mentions: { parse: [], roles: ['1234567'] },
+    });
+    const noRole = waiting();
+    await go(noRole.ctx);
+    expect(bodyOf(noRole.plugin)).not.toHaveProperty('content');
+  });
+
+  it('lists problems from earlier steps', async () => {
+    const { ctx, plugin } = waiting({ problemsSoFar: ['subtitle dropped'] });
+    await go(ctx);
+    expect(embedOf(plugin)?.fields).toContainEqual({
+      name: 'Needs attention',
+      value: 'subtitle dropped',
+      inline: false,
+    });
+  });
 });

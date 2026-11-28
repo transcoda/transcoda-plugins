@@ -35,6 +35,62 @@ function formatChange(before: number, after: number): string {
   return ` (${sign}${Math.abs(pct)} %)`;
 }
 
+export interface WaitingMessageInput {
+  path: string;
+  beforeBytes: number | null;
+  afterBytes: number | null;
+  problems: string[];
+  /** When the parked result is rejected for want of an answer (ISO 8601); null when unknown. */
+  expiresAt: string | null;
+  /** True for the reminder a day before the result expires. */
+  reminder: boolean;
+  /** The job page, where a person approves or rejects; the push's click opens it. */
+  jobUrl: string | null;
+}
+
+const HOUR_MS = 3_600_000;
+
+/** `2026-01-08 00:00 UTC (in 7 days)`; null for a date that does not parse. */
+export function formatDeadline(expiresAt: string | null, now: number): string | null {
+  if (expiresAt === null) return null;
+  const ms = Date.parse(expiresAt);
+  if (!Number.isFinite(ms)) return null;
+  const absolute = `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+  const hours = Math.round((ms - now) / HOUR_MS);
+  let relative: string;
+  if (ms <= now) relative = 'now';
+  else if (hours >= 48) relative = `in ${Math.round(hours / 24)} days`;
+  else if (hours >= 2) relative = `in ${hours} hours`;
+  else if (hours === 1) relative = 'in an hour';
+  else relative = 'in less than an hour';
+  return `${absolute} (${relative})`;
+}
+
+/** A result parked behind Approval's Waiting: what waits, how much it saves, until when, and where to answer. */
+export function buildWaitingMessage(input: WaitingMessageInput, now = Date.now()): string {
+  const lines = [
+    input.reminder ? 'Still waiting for your approval' : 'Waiting for your approval',
+    basename(input.path),
+  ];
+  if (input.beforeBytes !== null && input.afterBytes !== null) {
+    lines.push(
+      `${formatPair(input.beforeBytes, input.afterBytes)}${formatChange(input.beforeBytes, input.afterBytes)}`,
+    );
+  }
+  const deadline = formatDeadline(input.expiresAt, now);
+  if (deadline !== null) {
+    lines.push(`Expires ${deadline}; with no answer by then, the original is kept.`);
+  }
+  lines.push(
+    input.jobUrl === null
+      ? 'Approve or reject it on its job page in Transcoda.'
+      : 'Approve or reject it on the job page (tap to open).',
+  );
+  // Last, so a long problem list is what gets cut, never where to answer.
+  if (input.problems.length > 0) lines.push('Problems:', ...input.problems);
+  return truncateBytes(lines.join('\n'), MAX_MESSAGE_BYTES);
+}
+
 export function buildMessage(input: MessageInput): string {
   const lines = [basename(input.path)];
   if (input.beforeBytes !== null && input.afterBytes !== null) {

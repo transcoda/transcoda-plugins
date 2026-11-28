@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { buildEmbed, formatSize, truncate } from './embed.ts';
+import { buildEmbed, buildWaitingEmbed, formatDeadline, formatSize, truncate } from './embed.ts';
 
 const base = {
   workflowName: 'Shrink shows',
@@ -165,4 +165,73 @@ it('keeps the whole embed within 6000 characters by shortening the file name (fo
   ).length;
   expect(total).toBeLessThanOrEqual(6000);
   expect(e.description.endsWith('…')).toBe(true);
+});
+
+describe('buildWaitingEmbed', () => {
+  const waiting = {
+    workflowName: 'Shrink shows',
+    path: '/data/shows/Example Show/S01E01.mkv',
+    beforeBytes: 1_200_000_000,
+    afterBytes: 900_000_000,
+    problems: [] as string[],
+    expiresAt: '2026-01-08T00:00:00.000Z' as string | null,
+    reminder: false,
+    jobUrl: null as string | null,
+  };
+
+  it('formats the deadline as Discord timestamps, or nothing for a bad date', () => {
+    expect(formatDeadline('2026-01-08T00:00:00.000Z')).toBe('<t:1767830400:f> (<t:1767830400:R>)');
+    expect(formatDeadline('not a date')).toBeNull();
+    expect(formatDeadline(null)).toBeNull();
+  });
+
+  it('has its own colour and no Result field', () => {
+    const e = buildWaitingEmbed(waiting);
+    expect(e.color).toBe(0x1565c0);
+    expect(e.fields.some((f) => f.name === 'Result')).toBe(false);
+  });
+
+  it('omits the size when it is unknown', () => {
+    const e = buildWaitingEmbed({ ...waiting, beforeBytes: null });
+    expect(e.fields.some((f) => f.name === 'Size')).toBe(false);
+  });
+
+  it('stays within Discord limits for any input (property)', () => {
+    const text = (max: number) => fc.string({ unit: 'binary', maxLength: max, size: 'max' });
+    const bytes = fc.option(fc.nat({ max: 2 ** 52 }), { nil: null });
+    const points = (s: string) => Array.from(s).length;
+    fc.assert(
+      fc.property(
+        fc.record({
+          workflowName: text(1500),
+          path: text(5000),
+          beforeBytes: bytes,
+          afterBytes: bytes,
+          problems: fc.array(text(300), { maxLength: 8 }),
+          expiresAt: fc.option(
+            fc.oneof(
+              fc.date({ noInvalidDate: true }).map((d) => d.toISOString()),
+              text(40),
+            ),
+            {
+              nil: null,
+            },
+          ),
+          reminder: fc.boolean(),
+          jobUrl: fc.option(fc.webUrl(), { nil: null }),
+        }),
+        (i) => {
+          const e = buildWaitingEmbed(i);
+          expect(points(e.title)).toBeLessThanOrEqual(256);
+          expect(points(e.description)).toBeLessThanOrEqual(4096);
+          let total = points(e.title) + points(e.description);
+          for (const f of e.fields) {
+            expect(points(f.value)).toBeLessThanOrEqual(1024);
+            total += points(f.name) + points(f.value);
+          }
+          expect(total).toBeLessThanOrEqual(6000);
+        },
+      ),
+    );
+  });
 });
