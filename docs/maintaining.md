@@ -38,6 +38,8 @@ scripts/
   build-catalog.mjs        GitHub releases -> catalog index.json (one signed entry per version)
   check-blocklist.mjs      validates catalog/blocklist.json
   verify-catalog.mjs       checks every bundle an index lists (checksum and signature) before it is signed
+  check-lockfile.mjs       fails when pnpm-lock.yaml resolves a package from anywhere but the npm
+                           registry or a pinned commit of transcoda/.github (CI runs it before installing)
 catalog/
   blocklist.json           hand-edited blocklist source; CI signs and publishes it
 .github/
@@ -131,7 +133,7 @@ pnpm bundle
 ```
 
 - `pnpm check`: typecheck, lint (Biome), manifest rules, release-note lint, script tests,
-  blocklist, file-size budget, tests (Vitest).
+  blocklist, lockfile sources, file-size budget, tests (Vitest).
 - `node scripts/check-bundles.mjs` (after `pnpm bundle`): static check of every built bundle.
 - `pnpm bundle`: builds every plugin to `plugins/<name>/dist/<name>-<version>.js` plus
   `<name>-<version>.js.sha256` (`sha256sum` format; verify with `sha256sum --check`).
@@ -185,8 +187,12 @@ Every plugin is versioned independently with semver in its own `package.json`. T
    tag got no release run (release tags can't be deleted and pushed again), start it by hand from
    `main`: `gh workflow run release.yml --ref main -f tag=<name>-v<version>`.
 
-The release workflow checks that the tag matches the manifest version, runs `pnpm check`, builds
-the bundle, verifies the checksum, signs the bundle, attests its build provenance
+The release workflow has two jobs. `build` (no environment, read-only token) checks that the tag
+matches the manifest version, runs `pnpm check`, builds the bundle, verifies the checksum, runs the
+host check, renders the release notes and uploads the unsigned bundle as an artifact. `release`
+(the `plugin-signing` environment) checks out the tag for `scripts/sign.mjs` only, installs
+nothing and restores no cache, downloads that artifact, verifies the checksum again, signs the
+bundle, attests its build provenance
 (`actions/attest-build-provenance`) and creates a GitHub release with
 `<name>-<version>.js`, `<name>-<version>.js.sha256`, `<name>-<version>.js.sig`,
 `<name>-<version>.manifest.json` and `<name>-<version>.intoto.jsonl` attached; the catalog
@@ -233,7 +239,13 @@ secrets of the GitHub **environment** `plugin-signing` (not repository secrets, 
 job or workflow can read them): `PLUGIN_SIGNING_KEY` (the private key, PKCS8 PEM) and
 `PLUGIN_SIGNING_KEY_ID` (the key id, `A-Za-z0-9._-`, at most 64 characters). Only the
 `release` job in `release.yml` and the `publish` job in `catalog.yml` declare that
-environment, and every action those jobs use is pinned to a full commit SHA.
+environment, and every action those jobs use is pinned to a full commit SHA. Neither job runs
+`pnpm install` or restores a cache: the `build` job before each one installs, tests and builds
+with a read-only token and hands its output over as an artifact, so no dependency code runs next
+to the key. The signing jobs run only `scripts/sign.mjs` and `scripts/verify-catalog.mjs`, which
+import `node:` modules only; keep it that way. Every `actions/checkout` sets `persist-credentials: false`,
+except in the two jobs that push with git: `remove-notes` in `release.yml` (the notes branch) and
+`publish` in `catalog.yml` (the `catalog` branch).
 
 Settings the maintainer configures once (Settings > Environments > New environment >
 `plugin-signing`):
@@ -260,8 +272,9 @@ PEM. Until a build of Transcoda pins the key, it refuses the official catalog. `
 - **Bundles.** The release workflow signs `<name>-<version>.js`, verifies the signature again
   and uploads `<name>-<version>.js.sig` next to the bundle. The signature covers the bundle's
   exact bytes.
-- **Catalog.** `.github/workflows/catalog.yml` builds `index.json` from the releases (each
-  version lists its `signature` url), checks that every listed bundle matches its checksum
+- **Catalog.** `.github/workflows/catalog.yml` validates the blocklist and builds `index.json`
+  from the releases (each version lists its `signature` url) in its `build` job; its `publish`
+  job checks that every listed bundle matches its checksum
   and verifies against the key, signs the index, and pushes `index.json`, `blocklist.json` and
   their `.sig` files to the `catalog` branch. It runs after a successful Release, on an edit
   of `catalog/blocklist.json` on `main`, or by hand from `main`. A failed index build does not
