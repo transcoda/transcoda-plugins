@@ -294,7 +294,12 @@ undo a newer approval). It has no concurrency group: GitHub keeps one pending ru
 cancels the one before, so a label or edit event right after a push could otherwise cancel the
 removal. `evaluate` then runs one at a time per pull request (`pr-gate-<number>`), so an older
 evaluation never posts after a newer one. Each evaluation first sets the status to `pending`, so
-one that fails half-way leaves a blocking status rather than an earlier success.
+one that fails half-way leaves a blocking status rather than an earlier success. An evaluation
+started by a review (`workflow_run`) queues by head commit instead, since the workflow can't tell
+the pull request's number when it picks the group, so it can run beside one for the same pull
+request. To keep the last status from older inputs, each evaluation reads the pull request again
+after posting: if its head, base, labels or reviews moved meanwhile, it evaluates again (up to
+three times, then posts `failure`).
 
 The gate does not wait for CodeRabbit's approval (`reviews.auto_approvals.enabled` in
 `.coderabbit.yaml` stays on, but it is a paid feature and has no effect on our plan). When the head commit has no CodeRabbit
