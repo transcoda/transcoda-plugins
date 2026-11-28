@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-11-26T23:33:18.909Z",
+  "generated": "2026-11-28T15:01:30.162Z",
   "plugins": [
     {
       "name": "bazarr",
@@ -232,8 +232,28 @@
       "name": "radarr",
       "title": "Radarr",
       "description": "Radarr plugin: reads a movie's original language, rescans the movie after a file is replaced and replaces a damaged file.",
-      "latest": "1.1.1",
+      "latest": "1.2.0",
       "versions": [
+        {
+          "version": "1.2.0",
+          "sdk": "^1.1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/radarr-v1.2.0/radarr-1.2.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/radarr-v1.2.0/radarr-1.2.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/radarr-v1.2.0/radarr-1.2.0.js.sig",
+          "sha256": "003442cdb4c029d5c6c8ab05505daea336fb16b9c40bc33b3365713384809d94",
+          "size": 263816,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/73467455",
+          "releasedAt": "2026-11-28T15:01:08.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Radarr URL"
+            }
+          ]
+        },
         {
           "version": "1.1.1",
           "sdk": "^1.1",
@@ -344,8 +364,28 @@
       "name": "sonarr",
       "title": "Sonarr",
       "description": "Sonarr plugin: reads a series' original language, rescans the series after a file is replaced and replaces a damaged file.",
-      "latest": "1.1.1",
+      "latest": "1.2.0",
       "versions": [
+        {
+          "version": "1.2.0",
+          "sdk": "^1.1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/sonarr-v1.2.0/sonarr-1.2.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/sonarr-v1.2.0/sonarr-1.2.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/sonarr-v1.2.0/sonarr-1.2.0.js.sig",
+          "sha256": "b599a1f099a2b271a89fe397f577e08151eca565bdb520ffa4b12d5a6f2b67e5",
+          "size": 265287,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/73467342",
+          "releasedAt": "2026-11-28T15:00:47.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Sonarr URL"
+            }
+          ]
+        },
         {
           "version": "1.1.1",
           "sdk": "^1.1",
