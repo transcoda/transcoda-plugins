@@ -122,7 +122,7 @@ required check keeps its name when the matrix changes.
 
 ## Development
 
-Requires Node 26 and the pnpm version in `packageManager` (`npm i -g corepack && corepack enable` picks it up; Node 26 no longer bundles corepack).
+Requires Node 26 and the pnpm version in `packageManager` (`npm i -g corepack && corepack enable` picks it up; Node 26 no longer bundles corepack). The field carries the npm tarball's SHA-512 as hex (`pnpm@<version>+sha512.<hex>`), which corepack checks before it runs that pnpm; Renovate's pnpm pull request updates both. By hand: `curl -fsSL https://registry.npmjs.org/pnpm/-/pnpm-<version>.tgz | shasum -a 512`, which matches the `pnpm@<version>` integrity in `pnpm-lock.yaml`.
 
 ```bash
 pnpm install
@@ -180,6 +180,12 @@ Renovate moves the package and the action pins together in one pull request.
 
 pnpm 12 blocks dependency install scripts; `allowBuilds` in `pnpm-workspace.yaml` lists the
 ones that are deliberately left disabled.
+
+`minimumReleaseAge: 4320` in `pnpm-workspace.yaml` makes pnpm take only npm versions at least 3
+days old whenever it resolves (`pnpm add`, `pnpm update`, Renovate's lockfile maintenance), the
+same wait Renovate keeps. `@transcoda/sdk` is excluded (`minimumReleaseAgeExclude`) so a new SDK
+release can be adopted the day it is out. A security fix younger than 3 days does not resolve:
+add it to the exclude list in the fix's pull request and take it out again later.
 
 ## Versioning and releases
 
@@ -243,15 +249,27 @@ fails unless:
 
 - **A high-risk change carries `risk-approved`.** A pull request that changes `.github/`,
   `scripts/` (signing, the catalog, the blocklist check, the release notes, every check),
-  `catalog/` (the blocklist, which a merge publishes signed), any `package.json`, `.npmrc` or
-  `plugins/*/tsdown.config.ts`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.node-version`,
-  `renovate.json` or `.coderabbit.yaml` (`RISKY` in the script) needs the label. A maintainer
-  adds it by hand after reviewing the head commit, and it counts only when it was added after
-  that commit was pushed. Every push removes it; re-review and add it again. Agents never add
+  `catalog/` (the blocklist, which a merge publishes signed), any `package.json` or `.npmrc`,
+  any `*.config.*` file (every `tsdown.config.ts` and `vitest.config.ts`), `pnpm-lock.yaml`,
+  `pnpm-workspace.yaml`, `.node-version`, `renovate.json`, `.coderabbit.yaml`, agent and editor
+  settings (`AGENTS.md`, and CLAUDE.md, .mcp.json and the .claude, .vscode, .cursor and
+  .devcontainer folders wherever they appear), `.gitattributes` or `.gitmodules` (`RISKY` in the
+  script) needs the label. A maintainer adds it by hand after reviewing the head commit, and it
+  counts only when it was added after that commit was pushed to this pull request. Every push
+  removes it, and so do reopening the pull request and changing its base; re-review and add it
+  again. Agents never add
   this label, the owner does.
-- **An external pull request is approved by both CodeRabbit and the owner on its head commit.**
-  External means from a fork, or opened by anyone but the owner account. A later push makes
-  both approvals stale.
+- **An external pull request is reviewed by CodeRabbit and approved by the owner on its head
+  commit.** External means opened by anyone but the owner account (login and account type
+  matched exactly; a look-alike name is external), from a fork or not. The owner's own pull
+  requests, a fork's included, need neither CodeRabbit nor an approval (the owner can't approve
+  their own), only the label on high-risk paths. CodeRabbit
+  must have submitted a review (any state) of the current head commit, its latest review there
+  must not request changes, and no review thread CodeRabbit started on the pull request may be
+  unresolved, outdated ones included (read through GraphQL `reviewThreads`). The owner's
+  approving review must be on the head commit too. A later push makes both stale. CodeRabbit
+  cannot approve here: its auto-approval is a paid feature, and for a fork it reads its config
+  from the fork's branch.
 - **Renovate's pull requests need the owner's approval on the head commit**, not CodeRabbit's
   (plus the label, since they change dependency files). Only a pull request opened by the
   `renovate[bot]` app (a Bot account) from a branch of this repository counts; a fork or a
@@ -263,15 +281,37 @@ fails unless:
 
 It runs on `pull_request_target`, so GitHub runs `main`'s copy of the workflow and the script:
 the job checks out `main`, installs nothing and reads the pull request only through the API,
-with `pull-requests: write` (to remove the label), `issues: read` and `statuses: write`. The
+with `pull-requests: write` (only in the job that removes the label), `issues: read`,
+`actions: read` and `statuses: write`. The
 result is a commit status on the head commit (a check run of `pull_request_target` would attach
 to `main`'s commit), posted with the workflow's token. `pr-review.yml` runs on
 `pull_request_review` with no permissions and does nothing; its completion starts the gate again
 through `workflow_run`, from `main`, which finds the pull request by its head commit through the
-API. To re-evaluate by hand: `gh workflow run pr-gate.yml --ref main -f pr=<number>`.
+API. Resolving a review thread starts no workflow (GitHub Actions has no trigger for it), so the
+gate sees it at the next review, label or push event; to re-evaluate by hand: `gh workflow run
+pr-gate.yml --ref main -f pr=<number>`.
 
-CodeRabbit approves once its blocking comments are resolved (`reviews.auto_approvals.enabled` in
-`.coderabbit.yaml`; everything else at its defaults). When the head commit has no CodeRabbit
+When the head commit was pushed: the workflow's `run-name` titles every run after its event
+(`PR gate #<number> synchronize`; also `opened`, `reopened`, and `base` for a new base). The
+script takes the newest such run of this pull request (on its head branch and repository) as the
+push time; GitHub stamps a run when the event happens. If that run is for another commit, or there
+is none, the push time is now, so no earlier label counts.
+
+The workflow has two jobs. `invalidate` runs only for a push (or an open, reopen or new base) and
+removes the label, unless it was added after the push that started the run (a late run must not
+undo a newer approval). It has no concurrency group: GitHub keeps one pending run per group and
+cancels the one before, so a label or edit event right after a push could otherwise cancel the
+removal. `evaluate` then runs one at a time per pull request (`pr-gate-<number>`), so an older
+evaluation never posts after a newer one. Each evaluation first sets the status to `pending`, so
+one that fails half-way leaves a blocking status rather than an earlier success. An evaluation
+started by a review (`workflow_run`) queues by head commit instead, since the workflow can't tell
+the pull request's number when it picks the group, so it can run beside one for the same pull
+request. To keep the last status from older inputs, each evaluation reads the pull request again
+after posting: if its head, base, labels or reviews moved meanwhile, it evaluates again (up to
+three times, then posts `failure`).
+
+The gate does not wait for CodeRabbit's approval (`reviews.auto_approvals.enabled` in
+`.coderabbit.yaml` stays on, but it is a paid feature and has no effect on our plan). When the head commit has no CodeRabbit
 review (it skips or pauses some, and its free plan has limits), comment `@coderabbitai review` on
 the pull request, and again after new pushes.
 
@@ -286,7 +326,9 @@ job or workflow can read them): `PLUGIN_SIGNING_KEY` (the private key, PKCS8 PEM
 environment, and every action those jobs use is pinned to a full commit SHA. Neither job runs
 `pnpm install` or restores a cache: the `build` job before each one installs, tests and builds
 with a read-only token and hands its output over as an artifact, so no dependency code runs next
-to the key. The signing jobs run only `scripts/sign.mjs` and `scripts/verify-catalog.mjs`, which
+to the key. Those two `build` jobs use no Actions cache either (`cache-mode: none`, and the setup
+action's `cache: 'false'`): what gets signed comes from a clean install, never from a pnpm store
+an earlier run cached, and they write no cache. CI and the nightly keep the pnpm cache. The signing jobs run only `scripts/sign.mjs` and `scripts/verify-catalog.mjs`, which
 import `node:` modules only; keep it that way. Every `actions/checkout` sets `persist-credentials: false`,
 except in the two jobs that push with git: `remove-notes` in `release.yml` (the notes branch) and
 `publish` in `catalog.yml` (the `catalog` branch).
