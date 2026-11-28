@@ -181,6 +181,12 @@ Renovate moves the package and the action pins together in one pull request.
 pnpm 12 blocks dependency install scripts; `allowBuilds` in `pnpm-workspace.yaml` lists the
 ones that are deliberately left disabled.
 
+`minimumReleaseAge: 4320` in `pnpm-workspace.yaml` makes pnpm take only npm versions at least 3
+days old whenever it resolves (`pnpm add`, `pnpm update`, Renovate's lockfile maintenance), the
+same wait Renovate keeps. `@transcoda/sdk` is excluded (`minimumReleaseAgeExclude`) so a new SDK
+release can be adopted the day it is out. A security fix younger than 3 days does not resolve:
+add it to the exclude list in the fix's pull request and take it out again later.
+
 ## Versioning and releases
 
 Every plugin is versioned independently with semver in its own `package.json`. To release:
