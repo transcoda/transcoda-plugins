@@ -2,8 +2,9 @@
 // (@transcoda/dev-config) from a pinned commit of transcoda/.github. Anything else (another
 // registry, a tarball on some other host, a git or local-directory dependency) fails, so a
 // pull request cannot swap in a package from elsewhere by editing the lockfile.
-// - pnpm-lock.yaml: each `resolution: {...}` is integrity only (the registry), or a tarball on an
-//   allowed URL. No git, directory or file: resolutions, and every URL in the file is allowed.
+// - pnpm-lock.yaml: each `resolution: {...}` is integrity only (the registry), or a git-hosted
+//   tarball (`gitHosted: true`) on an allowed URL. No git, directory or file: resolutions, no
+//   tarball on a registry package, and every URL in the file is allowed.
 //   The check reads the lines as pnpm writes them and fails on what it cannot read that way:
 //   double quotes or backslashes (quoted or escaped keys), a `resolution` or `tarball` key in
 //   any other form.
@@ -62,6 +63,11 @@ export function checkPnpmLock(text) {
     const tarball = fields.get('tarball');
     if (tarball !== undefined && !allowedUrl(tarball)) {
       problems.push(`${at}: tarball ${tarball} is not on an allowed host`);
+    }
+    // pnpm writes a tarball only for a git-hosted package; a registry package is fetched by name,
+    // version and integrity, so a tarball there would swap in another file.
+    if (tarball !== undefined && fields.get('gitHosted') !== 'true') {
+      problems.push(`${at}: tarball on a package that is not git-hosted`);
     }
     if (!fields.has('integrity')) problems.push(`${at}: resolution has no integrity hash`);
   }
