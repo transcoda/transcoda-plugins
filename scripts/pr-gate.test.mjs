@@ -175,6 +175,37 @@ describe('decide', () => {
     });
   });
 
+  it("passes release notes with the owner's approval, and fails them without it", () => {
+    const owner = approvals([review(OWNER, 'APPROVED')]);
+    assert.deepEqual(decide(facts({ author: 'release-notes', ...owner })), {
+      state: 'success',
+      description: `no high-risk paths; ${OWNER} approved`,
+    });
+    assert.deepEqual(
+      decide(facts({ author: 'release-notes', ...approvals([review(CODERABBIT, 'APPROVED')]) })),
+      { state: 'failure', description: `release notes: needs ${OWNER} to approve the head commit` },
+    );
+  });
+
+  it('release notes on a high-risk path need the label too', () => {
+    const owner = approvals([review(OWNER, 'APPROVED')]);
+    assert.equal(
+      decide(facts({ author: 'release-notes', risky: ['catalog/blocklist.json'], ...owner })).state,
+      'failure',
+    );
+    assert.equal(
+      decide(
+        facts({
+          author: 'release-notes',
+          risky: ['catalog/blocklist.json'],
+          label: label(),
+          ...owner,
+        }),
+      ).state,
+      'success',
+    );
+  });
+
   it('reports both rules when both fail, within 140 characters', () => {
     const v = decide(facts({ author: 'external', risky: ['.github/CODEOWNERS', 'renovate.json'] }));
     assert.equal(
@@ -267,6 +298,28 @@ describe('authorOf', () => {
     assert.equal(authorOf(pr(OWNER, 'someone/transcoda-plugins'), REPO), 'external');
     assert.equal(authorOf(pr(OWNER, null), REPO), 'external');
     assert.equal(authorOf(pr('someone', REPO), REPO), 'external');
+  });
+
+  it('release notes only as github-actions[bot] on a release-notes/ branch of this repository', () => {
+    const notes = (login, headRepo, type, ref) => ({
+      ...pr(login, headRepo, type),
+      head: { sha: HEAD, ref, repo: headRepo === null ? null : { full_name: headRepo } },
+    });
+    const ACTIONS = 'github-actions[bot]';
+    assert.equal(
+      authorOf(notes(ACTIONS, REPO, 'Bot', 'release-notes/sonarr-v1.2.0'), REPO),
+      'release-notes',
+    );
+    assert.equal(authorOf(notes(ACTIONS, REPO, 'Bot', 'renovate/x'), REPO), 'external');
+    assert.equal(
+      authorOf(notes(ACTIONS, 'someone/transcoda-plugins', 'Bot', 'release-notes/x'), REPO),
+      'external',
+    );
+    assert.equal(authorOf(notes(ACTIONS, REPO, 'User', 'release-notes/x'), REPO), 'external');
+    assert.equal(
+      authorOf(notes('github-actions', REPO, 'User', 'release-notes/x'), REPO),
+      'external',
+    );
   });
 
   it('Renovate only as the renovate[bot] app on a branch of this repository', () => {
