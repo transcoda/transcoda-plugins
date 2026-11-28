@@ -10,6 +10,7 @@ import {
   headSeenAt,
   LABEL,
   labelAdded,
+  labelPredatesPush,
   OWNER,
   PUSH_TITLE,
   RENOVATE,
@@ -445,6 +446,16 @@ describe('labelAdded', () => {
   });
 });
 
+describe('labelPredatesPush', () => {
+  it('removes only a label added no later than the push that started the run', () => {
+    assert.equal(labelPredatesPush({ at: BEFORE }, PUSHED), true);
+    assert.equal(labelPredatesPush({ at: PUSHED }, PUSHED), true);
+    // A run that starts late must not remove a label added after a newer push.
+    assert.equal(labelPredatesPush({ at: AFTER }, PUSHED), false);
+    assert.equal(labelPredatesPush(null, PUSHED), false);
+  });
+});
+
 describe('headSeenAt', () => {
   const pr = {
     number: 7,
@@ -505,6 +516,13 @@ describe('headSeenAt', () => {
     );
     assert.ok(workflow.includes("format('PR gate #{0} {1}', github.event.pull_request.number,"));
     assert.ok(workflow.includes("github.event.changes.base && 'base' || github.event.action"));
+    // The label removal never waits in a concurrency group; evaluations queue per pull request.
+    const invalidate = workflow.slice(
+      workflow.indexOf('  invalidate:'),
+      workflow.indexOf('  evaluate:'),
+    );
+    assert.ok(!invalidate.includes('concurrency'));
+    assert.ok(workflow.includes('group: pr-gate-${{ github.event.pull_request.number'));
     for (const action of ['opened', 'reopened', 'synchronize', 'base']) {
       assert.ok(PUSH_TITLE.test(`PR gate #12 ${action}`), action);
     }

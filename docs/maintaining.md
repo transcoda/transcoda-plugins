@@ -272,8 +272,8 @@ fails unless:
 
 It runs on `pull_request_target`, so GitHub runs `main`'s copy of the workflow and the script:
 the job checks out `main`, installs nothing and reads the pull request only through the API,
-with `pull-requests: write` (to remove the label), `issues: read`, `actions: read` and
-`statuses: write`. The
+with `pull-requests: write` (only in the job that removes the label), `issues: read`,
+`actions: read` and `statuses: write`. The
 result is a commit status on the head commit (a check run of `pull_request_target` would attach
 to `main`'s commit), posted with the workflow's token. `pr-review.yml` runs on
 `pull_request_review` with no permissions and does nothing; its completion starts the gate again
@@ -286,10 +286,15 @@ When the head commit was pushed: the workflow's `run-name` titles every run afte
 (`PR gate #<number> synchronize`; also `opened`, `reopened`, and `base` for a new base). The
 script takes the newest such run of this pull request (on its head branch and repository) as the
 push time; GitHub stamps a run when the event happens. If that run is for another commit, or there
-is none, the push time is now, so no earlier label counts. Push runs (and opens, reopens, new
-bases) get a concurrency group of their own: GitHub keeps one pending run per group and cancels
-the one before, so a label or edit event right after a push would otherwise cancel the run that
-removes the label.
+is none, the push time is now, so no earlier label counts.
+
+The workflow has two jobs. `invalidate` runs only for a push (or an open, reopen or new base) and
+removes the label, unless it was added after the push that started the run (a late run must not
+undo a newer approval). It has no concurrency group: GitHub keeps one pending run per group and
+cancels the one before, so a label or edit event right after a push could otherwise cancel the
+removal. `evaluate` then runs one at a time per pull request (`pr-gate-<number>`), so an older
+evaluation never posts after a newer one. Each evaluation first sets the status to `pending`, so
+one that fails half-way leaves a blocking status rather than an earlier success.
 
 The gate does not wait for CodeRabbit's approval (`reviews.auto_approvals.enabled` in
 `.coderabbit.yaml` stays on, but it is a paid feature and has no effect on our plan). When the head commit has no CodeRabbit
