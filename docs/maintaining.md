@@ -122,7 +122,7 @@ required check keeps its name when the matrix changes.
 
 ## Development
 
-Requires Node 26 and the pnpm version in `packageManager` (`npm i -g corepack && corepack enable` picks it up; Node 26 no longer bundles corepack).
+Requires Node 26 and the pnpm version in `packageManager` (`npm i -g corepack && corepack enable` picks it up; Node 26 no longer bundles corepack). The field carries the npm tarball's SHA-512 as hex (`pnpm@<version>+sha512.<hex>`), which corepack checks before it runs that pnpm; Renovate's pnpm pull request updates both. By hand: `curl -fsSL https://registry.npmjs.org/pnpm/-/pnpm-<version>.tgz | shasum -a 512`, which matches the `pnpm@<version>` integrity in `pnpm-lock.yaml`.
 
 ```bash
 pnpm install
