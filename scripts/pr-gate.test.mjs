@@ -382,11 +382,23 @@ describe('authorOf', () => {
     changed_files: 1,
   });
 
-  it('our own branch is the owner; a fork, a deleted fork or another author is external', () => {
+  it('the owner from any head, a fork included; another author is external', () => {
     assert.equal(authorOf(pr(OWNER, REPO), REPO), 'owner');
-    assert.equal(authorOf(pr(OWNER, 'someone/transcoda-plugins'), REPO), 'external');
-    assert.equal(authorOf(pr(OWNER, null), REPO), 'external');
+    assert.equal(authorOf(pr(OWNER, `${OWNER}/transcoda-plugins`), REPO), 'owner');
+    assert.equal(authorOf(pr(OWNER, null), REPO), 'owner');
     assert.equal(authorOf(pr('someone', REPO), REPO), 'external');
+  });
+
+  it('a look-alike of the owner stays external, from a fork or not', () => {
+    for (const login of [OWNER.toUpperCase(), `${OWNER}-bot`, ` ${OWNER}`, `${OWNER}[bot]`]) {
+      assert.equal(authorOf(pr(login, `${login}/transcoda-plugins`), REPO), 'external', login);
+      assert.equal(authorOf(pr(login, REPO), REPO), 'external', login);
+    }
+    assert.equal(authorOf(pr(OWNER, 'someone/transcoda-plugins', 'Bot'), REPO), 'external');
+    assert.equal(
+      authorOf(pr(OWNER, 'someone/transcoda-plugins', 'Organization'), REPO),
+      'external',
+    );
   });
 
   it('release notes only as github-actions[bot] on a release-notes/ branch of this repository', () => {

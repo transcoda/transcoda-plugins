@@ -61,15 +61,17 @@ export function riskyPaths(files) {
 }
 
 /**
- * Who opened the pull request. `owner`: OWNER, from a branch of this repository. `renovate`: the
- * Renovate app (login exactly RENOVATE and a Bot account), from a branch of this repository.
+ * Who opened the pull request. `owner`: OWNER (login exactly OWNER and a User account), from any
+ * head, a fork included: the owner can't approve their own pull request, and their own work needs
+ * no outside review. `renovate`: the Renovate app (login exactly RENOVATE and a Bot account), from
+ * a branch of this repository.
  * `release-notes`: the pull request release.yml's remove-notes job opens (ACTIONS_BOT, a Bot
  * account, from a `release-notes/` branch of this repository). Anything else, a fork, a
  * look-alike name or another branch included, is `external`.
  */
 export function authorOf(pr, repository) {
-  if (pr.head.repo?.full_name !== repository) return 'external';
   if (pr.user?.login === OWNER && pr.user.type === 'User') return 'owner';
+  if (pr.head.repo?.full_name !== repository) return 'external';
   if (pr.user?.login === RENOVATE && pr.user.type === 'Bot') return 'renovate';
   if (
     pr.user?.login === ACTIONS_BOT &&

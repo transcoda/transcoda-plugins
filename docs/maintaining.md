@@ -254,7 +254,10 @@ fails unless:
   again. Agents never add
   this label, the owner does.
 - **An external pull request is reviewed by CodeRabbit and approved by the owner on its head
-  commit.** External means from a fork, or opened by anyone but the owner account. CodeRabbit
+  commit.** External means opened by anyone but the owner account (login and account type
+  matched exactly; a look-alike name is external), from a fork or not. The owner's own pull
+  requests, a fork's included, need neither CodeRabbit nor an approval (the owner can't approve
+  their own), only the label on high-risk paths. CodeRabbit
   must have submitted a review (any state) of the current head commit, its latest review there
   must not request changes, and no review thread CodeRabbit started on the pull request may be
   unresolved, outdated ones included (read through GraphQL `reviewThreads`). The owner's
