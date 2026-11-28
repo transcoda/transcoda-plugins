@@ -286,7 +286,9 @@ job or workflow can read them): `PLUGIN_SIGNING_KEY` (the private key, PKCS8 PEM
 environment, and every action those jobs use is pinned to a full commit SHA. Neither job runs
 `pnpm install` or restores a cache: the `build` job before each one installs, tests and builds
 with a read-only token and hands its output over as an artifact, so no dependency code runs next
-to the key. The signing jobs run only `scripts/sign.mjs` and `scripts/verify-catalog.mjs`, which
+to the key. Those two `build` jobs use no Actions cache either (`cache-mode: none`, and the setup
+action's `cache: 'false'`): what gets signed comes from a clean install, never from a pnpm store
+an earlier run cached, and they write no cache. CI and the nightly keep the pnpm cache. The signing jobs run only `scripts/sign.mjs` and `scripts/verify-catalog.mjs`, which
 import `node:` modules only; keep it that way. Every `actions/checkout` sets `persist-credentials: false`,
 except in the two jobs that push with git: `remove-notes` in `release.yml` (the notes branch) and
 `publish` in `catalog.yml` (the `catalog` branch).
