@@ -72,7 +72,17 @@ jobs:
           files=(".changes/$PLUGIN"/*.md ".changes/$PLUGIN"-*.md)
           echo "files=${files[*]}" >> "$GITHUB_OUTPUT"
           echo "notes: ${files[*]:-(none)}"
-      - run: node scripts/check-lockfile.mjs
+      # The checker as of this run's workflow commit, so an older tag without it is checked too.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .workflow
+          sparse-checkout: scripts/check-lockfile.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check the lockfile's sources
+        run: |
+          node .workflow/scripts/check-lockfile.mjs .
+          rm -rf .workflow
       - uses: ./.github/actions/setup
         with:
           core-ref: ${{ env.CORE_REF }}
@@ -99,7 +109,8 @@ jobs:
             plugins/${{ steps.tag.outputs.plugin }}/dist/${{ steps.tag.outputs.plugin }}-${{ steps.tag.outputs.version }}.manifest.json
             plugins/${{ steps.tag.outputs.plugin }}/dist/release-notes.md
           if-no-files-found: error
-          retention-days: 1
+          # Longer than the plugin-signing environment's longest approval wait (30 days).
+          retention-days: 35
 
   # Signs the bundle the build job made, attests it and creates the release. The only job that
   # sees the signing key: it checks out the tag for scripts/sign.mjs (node: modules only) and

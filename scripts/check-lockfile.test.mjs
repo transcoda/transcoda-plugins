@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { allowedUrl, checkLockfiles, checkNpmrc, checkPnpmLock } from './check-lockfile.mjs';
+import {
+  allowedUrl,
+  checkLockfiles,
+  checkNpmrc,
+  checkPnpmLock,
+  checkWorkspace,
+} from './check-lockfile.mjs';
 
 const repoRoot = join(fileURLToPath(import.meta.url), '..', '..');
 const SHA = '43cbb990910eca37108711aedaa1b939835a1941';
@@ -49,6 +55,7 @@ describe('checkPnpmLock', () => {
       '{integrity: sha512-abc==, tarball: https://evil.example.invalid/pkg-1.0.0.tgz}',
     );
     assert.deepEqual(checkPnpmLock(text), [
+      'line 4: https://evil.example.invalid/pkg-1.0.0.tgz is not on an allowed host',
       'line 4: tarball https://evil.example.invalid/pkg-1.0.0.tgz is not on an allowed host',
     ]);
   });
@@ -70,16 +77,58 @@ describe('checkPnpmLock', () => {
     const text = lock('{tarball: https://registry.npmjs.org/pkg/-/pkg-1.0.0.tgz}', '');
     assert.deepEqual(checkPnpmLock(text), [
       'line 4: resolution has no integrity hash',
-      'line 6: resolution is not a one-line {...} map',
+      "line 6: a resolution or tarball key not in pnpm's one-line form",
+    ]);
+  });
+
+  it('fails quoted or escaped keys and block-style resolutions, which pnpm does not write', () => {
+    const quoted = [
+      '  pkg@1.0.0:',
+      '    "resolution": {integrity: sha512-abc==, "tarball": https://evil.example.invalid/x.tgz}',
+      "    'resolution': {integrity: sha512-abc==}",
+      '    resolution: {integrity: sha512-abc==, "tar\\u0062all": https://registry.npmjs.org/x.tgz}',
+      '    resolution:',
+      '      tarball: https://registry.npmjs.org/x.tgz',
+    ].join('\n');
+    assert.deepEqual(checkPnpmLock(quoted), [
+      'line 2: double quote or backslash, which pnpm does not write',
+      "line 3: a resolution or tarball key not in pnpm's one-line form",
+      'line 4: double quote or backslash, which pnpm does not write',
+      "line 5: a resolution or tarball key not in pnpm's one-line form",
+      "line 6: a resolution or tarball key not in pnpm's one-line form",
+    ]);
+  });
+
+  it('fails a URL on another host anywhere but a deprecation message', () => {
+    const text = [
+      "  'pkg@https://evil.example.invalid/pkg.tgz':",
+      '    resolution: {integrity: sha512-abc==}',
+      '    deprecated: moved, see https://example.invalid/notes',
+    ].join('\n');
+    assert.deepEqual(checkPnpmLock(text), [
+      'line 1: https://evil.example.invalid/pkg.tgz is not on an allowed host',
     ]);
   });
 });
 
 describe('checkNpmrc', () => {
-  it('passes no registry or the npm registry, and fails another one', () => {
+  it('passes no registry or the npm registry, and fails another one or one it cannot read', () => {
     assert.deepEqual(checkNpmrc('save-exact=true\nregistry=https://registry.npmjs.org\n'), []);
     assert.deepEqual(checkNpmrc('@transcoda:registry=https://npm.example.invalid/'), [
-      'line 1: @transcoda:registry is https://npm.example.invalid/, not https://registry.npmjs.org/',
+      'line 1: @transcoda:registry=https://npm.example.invalid/ is not registry=https://registry.npmjs.org/',
     ]);
+    assert.equal(checkNpmrc('"registry"=https://npm.example.invalid/').length, 1);
+    assert.equal(checkNpmrc('registry = https://registry.npmjs.org/').length, 1);
+  });
+});
+
+describe('checkWorkspace', () => {
+  it('fails registries and pnpmfiles in pnpm-workspace.yaml', () => {
+    assert.deepEqual(checkWorkspace("packages:\n  - 'plugins/*'\n"), []);
+    assert.equal(
+      checkWorkspace('registries:\n  default: https://npm.example.invalid/\npnpmfile: x.cjs\n')
+        .length,
+      2,
+    );
   });
 });

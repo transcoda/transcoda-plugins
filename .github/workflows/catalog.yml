@@ -74,7 +74,8 @@ jobs:
           name: catalog-unsigned
           path: ${{ env.OUT }}
           if-no-files-found: error
-          retention-days: 1
+          # Longer than the plugin-signing environment's longest approval wait (30 days).
+          retention-days: 35
 
   # Signs what the build job made and pushes it to the catalog branch. The only job that sees the
   # signing key: it installs nothing, restores no cache and runs only scripts/sign.mjs and

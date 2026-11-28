@@ -3,14 +3,19 @@
 // registry, a tarball on some other host, a git or local-directory dependency) fails, so a
 // pull request cannot swap in a package from elsewhere by editing the lockfile.
 // - pnpm-lock.yaml: each `resolution: {...}` is integrity only (the registry), or a tarball on an
-//   allowed URL. No git, directory or file: resolutions.
-// - .npmrc: no `registry=` (or `@scope:registry=`) other than the npm registry, since an
-//   integrity-only resolution is fetched from whatever registry is configured.
-// It has no dependencies (node: modules only), so CI runs it before the installs as well as in
-// `pnpm check`. Core runs the same check (its scripts/check-lockfile.ts).
+//   allowed URL. No git, directory or file: resolutions, and every URL in the file is allowed.
+//   The check reads the lines as pnpm writes them and fails on what it cannot read that way:
+//   double quotes or backslashes (quoted or escaped keys), a `resolution` or `tarball` key in
+//   any other form.
+// - .npmrc and pnpm-workspace.yaml: no registry other than the npm registry (an integrity-only
+//   resolution is fetched from whatever registry is configured), and no pnpmfile (it could
+//   rewrite what gets installed).
+// It has no dependencies, so CI runs it before `pnpm install` as well as in `pnpm check`.
+// `node scripts/check-lockfile.mjs [root]` checks another checkout (the release workflow
+// checks an older tag with this copy). Core has the same check (scripts/check-lockfile.ts).
 // Exports the checks for tests; the CLI runs only when executed directly.
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const REGISTRY = 'https://registry.npmjs.org/';
@@ -18,65 +23,96 @@ const ALLOWED_URLS = [
   /^https:\/\/registry\.npmjs\.org\/[^\s]+$/,
   /^https:\/\/codeload\.github\.com\/transcoda\/\.github\/tar\.gz\/[0-9a-f]{40}$/,
 ];
+const RESOLUTION_FIELDS = ['integrity', 'tarball', 'gitHosted'];
 
 export const allowedUrl = (url) => ALLOWED_URLS.some((re) => re.test(url));
 
 /** Problems in a pnpm-lock.yaml's text, each prefixed with its line number. */
 export function checkPnpmLock(text) {
   const problems = [];
-  const lines = text.split('\n');
-  for (const [i, line] of lines.entries()) {
+  for (const [i, line] of text.split('\n').entries()) {
     const at = `line ${i + 1}`;
-    const tarballs = [...line.matchAll(/\btarball:\s*([^\s,}]+)/g)].map((m) => m[1] ?? '');
-    for (const url of tarballs) {
-      if (!allowedUrl(url)) problems.push(`${at}: tarball ${url} is not on an allowed host`);
+    if (/["\\]/.test(line)) {
+      problems.push(`${at}: double quote or backslash, which pnpm does not write`);
+      continue;
     }
-    if (!/^\s*resolution:/.test(line)) continue;
-    const body = /^\s*resolution:\s*\{(.*)\}\s*$/.exec(line)?.[1];
-    if (body === undefined) {
-      problems.push(`${at}: resolution is not a one-line {...} map`);
+    // A deprecation message is text pnpm shows, not a source; any other URL must be allowed.
+    if (!/^\s*deprecated:/.test(line)) {
+      for (const [url] of line.matchAll(/[a-z][a-z0-9+.-]*:\/\/[^\s,}']+/gi)) {
+        if (!allowedUrl(url)) problems.push(`${at}: ${url} is not on an allowed host`);
+      }
+    }
+    const resolution = /^\s*resolution: \{([^{}]*)\}$/.exec(line);
+    if (!resolution) {
+      if (/(resolution|tarball)'?\s*:/.test(line)) {
+        problems.push(`${at}: a resolution or tarball key not in pnpm's one-line form`);
+      }
       continue;
     }
     const fields = new Map(
-      body.split(',').map((part) => {
-        const [key = '', ...rest] = part.split(':');
-        return [key.trim(), rest.join(':').trim()];
+      (resolution[1] ?? '').split(', ').map((part) => {
+        const [key = '', ...rest] = part.split(': ');
+        return [key, rest.join(': ')];
       }),
     );
-    for (const key of fields.keys()) {
-      if (!['integrity', 'tarball', 'gitHosted'].includes(key)) {
-        problems.push(`${at}: resolution field ${key} (${fields.get(key)}) is not allowed`);
-      }
+    for (const [key, value] of fields) {
+      if (!RESOLUTION_FIELDS.includes(key))
+        problems.push(`${at}: resolution field ${key} (${value}) is not allowed`);
+    }
+    const tarball = fields.get('tarball');
+    if (tarball !== undefined && !allowedUrl(tarball)) {
+      problems.push(`${at}: tarball ${tarball} is not on an allowed host`);
     }
     if (!fields.has('integrity')) problems.push(`${at}: resolution has no integrity hash`);
   }
   return problems;
 }
 
-/** Problems in an .npmrc's text: a registry other than the npm registry. */
+/** Problems in an .npmrc's text: any registry setting but the npm registry itself. */
 export function checkNpmrc(text) {
   const problems = [];
   for (const [i, line] of text.split('\n').entries()) {
-    const m = /^\s*((?:@[^:\s]+:)?registry)\s*=\s*(\S+)\s*$/.exec(line);
-    if (m && m[2]?.replace(/\/?$/, '/') !== REGISTRY) {
-      problems.push(`line ${i + 1}: ${m[1]} is ${m[2]}, not ${REGISTRY}`);
+    if (!/registry/i.test(line)) continue;
+    const m = /^((?:@[a-z0-9][a-z0-9._-]*:)?registry)=(\S+)$/.exec(line.trim());
+    if (!m || m[2]?.replace(/\/?$/, '/') !== REGISTRY) {
+      problems.push(`line ${i + 1}: ${line.trim()} is not registry=${REGISTRY}`);
     }
   }
   return problems;
 }
 
-/** Every problem in the repository's lockfiles and .npmrc, prefixed with the file. */
+/** Problems in a pnpm-workspace.yaml's text: registries and pnpmfiles are set nowhere. */
+export function checkWorkspace(text) {
+  return text
+    .split('\n')
+    .flatMap((line, i) =>
+      /registr|pnpmfile/i.test(line)
+        ? [`line ${i + 1}: ${line.trim()} (registries and pnpmfiles are not allowed)`]
+        : [],
+    );
+}
+
+/** Every problem in the repository's lockfiles and package-manager settings, prefixed with the file. */
 export function checkLockfiles(root) {
   const read = (file) => readFileSync(join(root, file), 'utf8');
   const prefixed = (file, problems) => problems.map((p) => `${file} ${p}`);
-  const problems = prefixed('pnpm-lock.yaml', checkPnpmLock(read('pnpm-lock.yaml')));
+  const problems = [
+    ...prefixed('pnpm-lock.yaml', checkPnpmLock(read('pnpm-lock.yaml'))),
+    ...prefixed('pnpm-workspace.yaml', checkWorkspace(read('pnpm-workspace.yaml'))),
+  ];
   if (existsSync(join(root, '.npmrc')))
     problems.push(...prefixed('.npmrc', checkNpmrc(read('.npmrc'))));
+  for (const file of ['.pnpmfile.cjs', '.pnpmfile.mjs']) {
+    if (existsSync(join(root, file)))
+      problems.push(`${file}: a pnpmfile can rewrite what gets installed`);
+  }
   return problems;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const root = join(fileURLToPath(import.meta.url), '..', '..');
+  const root = process.argv[2]
+    ? resolve(process.argv[2])
+    : join(fileURLToPath(import.meta.url), '..', '..');
   const problems = checkLockfiles(root);
   if (problems.length > 0) {
     console.error('Lockfile sources outside the npm registry and transcoda/.github:');
