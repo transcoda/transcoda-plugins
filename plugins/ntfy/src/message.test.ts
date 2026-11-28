@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   basename,
   buildMessage,
+  buildWaitingMessage,
+  formatDeadline,
   MAX_MESSAGE_BYTES,
   MAX_TITLE_CHARS,
   renderTitle,
@@ -164,6 +166,61 @@ describe('message limits (properties)', () => {
       fc.property(fc.array(seg, { maxLength: 4 }), seg, fc.nat(3), (dirs, name, n) => {
         expect(basename(`/${[...dirs, name].join('/')}${'/'.repeat(n)}`)).toBe(name);
       }),
+    );
+  });
+});
+
+describe('waiting for approval', () => {
+  const NOW = Date.parse('2026-01-01T00:00:00.000Z');
+
+  it('formats the deadline in UTC with how long is left', () => {
+    const at = (iso: string) => formatDeadline(iso, NOW);
+    expect(at('2026-01-08T00:00:00.000Z')).toBe('2026-01-08 00:00 UTC (in 7 days)');
+    expect(at('2026-01-02T00:00:00.000Z')).toBe('2026-01-02 00:00 UTC (in 24 hours)');
+    expect(at('2026-01-01T01:00:00.000Z')).toBe('2026-01-01 01:00 UTC (in an hour)');
+    expect(at('2026-01-01T00:10:00.000Z')).toBe('2026-01-01 00:10 UTC (in less than an hour)');
+    expect(at('2025-12-31T00:00:00.000Z')).toBe('2025-12-31 00:00 UTC (now)');
+    expect(at('not a date')).toBeNull();
+    expect(formatDeadline(null, NOW)).toBeNull();
+  });
+
+  it('leaves out the size when it is unknown', () => {
+    const m = buildWaitingMessage(
+      {
+        path: '/data/a.mkv',
+        beforeBytes: null,
+        afterBytes: 1,
+        problems: [],
+        expiresAt: null,
+        reminder: false,
+        jobUrl: null,
+      },
+      NOW,
+    );
+    expect(m).toBe(
+      'Waiting for your approval\na.mkv\nApprove or reject it on its job page in Transcoda.',
+    );
+  });
+
+  it('stays within the byte limit for any input (property)', () => {
+    const text = fc.string({ unit: 'binary', maxLength: 500 });
+    fc.assert(
+      fc.property(
+        fc.record({
+          path: text,
+          beforeBytes: fc.option(fc.nat({ max: 2 ** 52 }), { nil: null }),
+          afterBytes: fc.option(fc.nat({ max: 2 ** 52 }), { nil: null }),
+          problems: fc.array(text, { maxLength: 30 }),
+          expiresAt: fc.option(text, { nil: null }),
+          reminder: fc.boolean(),
+          jobUrl: fc.option(fc.webUrl(), { nil: null }),
+        }),
+        (input) => {
+          const m = buildWaitingMessage(input, NOW);
+          expect(Buffer.byteLength(m)).toBeLessThanOrEqual(MAX_MESSAGE_BYTES);
+          expect(m).not.toMatch(/NaN|undefined/);
+        },
+      ),
     );
   });
 });

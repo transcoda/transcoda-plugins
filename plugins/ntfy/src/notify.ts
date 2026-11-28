@@ -7,7 +7,7 @@ import {
 } from '@transcoda/sdk';
 import { z } from 'zod';
 import { serverUrl } from './integration.ts';
-import { basename, buildMessage, renderTitle } from './message.ts';
+import { basename, buildMessage, buildWaitingMessage, renderTitle } from './message.ts';
 
 const TOPIC = /^[-_A-Za-z0-9]{1,64}$/;
 
@@ -69,8 +69,65 @@ export async function publish(plugin: PluginContext, p: Publish): Promise<Publis
   }
 }
 
+/** The outcome as text; an outcome this plugin does not know is shown as it comes, an empty one as "finished". */
+export function outcomeText(outcome: unknown): string {
+  return typeof outcome === 'string' && outcome.trim() !== '' ? outcome : 'finished';
+}
+
 function outcomeWord(ctx: FinishRunContext): string {
-  return ctx.problemsSoFar.length > 0 ? `${ctx.outcome} · needs attention` : ctx.outcome;
+  const outcome = outcomeText(ctx.outcome);
+  return ctx.problemsSoFar.length > 0 ? `${outcome} · needs attention` : outcome;
+}
+
+/** Behind Approval's Waiting (SDK 1.5): when the result expires and whether this is the reminder. */
+export function approvalOf(ctx: object): { expiresAt: string | null; reminder: boolean } {
+  const approval = (ctx as { approval?: unknown }).approval;
+  if (approval === null || typeof approval !== 'object')
+    return { expiresAt: null, reminder: false };
+  const { expiresAt, reminder } = approval as { expiresAt?: unknown; reminder?: unknown };
+  return {
+    expiresAt: typeof expiresAt === 'string' ? expiresAt : null,
+    reminder: reminder === true,
+  };
+}
+
+/** A person has to act on a waiting result, so its push is at least high priority. */
+export const WAITING_MIN_PRIORITY = 4;
+const MAX_TAGS = 10;
+
+/** The waiting tag (an emoji ntfy shows before the title) first, then the node's own tags. */
+function waitingTags(tags: string[], reminder: boolean): string[] {
+  const tag = reminder ? 'alarm_clock' : 'hourglass_flowing_sand';
+  return [tag, ...tags.filter((t) => t !== tag)].slice(0, MAX_TAGS);
+}
+
+async function sendWaiting(
+  ctx: FinishRunContext,
+  settings: { topic: string; title: string; priority: number; tags: string[] },
+): Promise<FinishRunResult> {
+  const { expiresAt, reminder } = approvalOf(ctx);
+  const result = await publish(ctx.plugin, {
+    topic: settings.topic,
+    message: buildWaitingMessage({
+      path: ctx.newPath,
+      beforeBytes: ctx.beforeBytes,
+      afterBytes: ctx.afterBytes,
+      problems: ctx.problemsSoFar,
+      expiresAt,
+      reminder,
+      jobUrl: ctx.jobUrl,
+    }),
+    title: renderTitle(settings.title, {
+      workflow: workflowNameOf(ctx),
+      file: basename(ctx.newPath),
+      outcome: reminder ? 'still waiting for approval' : 'waiting for approval',
+    }),
+    priority: Math.max(settings.priority, WAITING_MIN_PRIORITY),
+    tags: waitingTags(settings.tags, reminder),
+    click: ctx.jobUrl,
+  });
+  if (result.ok) return { ok: true, message: `sent to ${settings.topic}` };
+  return { ok: false, message: result.message, retryable: result.retryable };
 }
 
 /** The host's workflow name; "job" only for an older core whose run context lacks it. */
@@ -85,7 +142,7 @@ export const notify = defineNode({
   kind: 'finish',
   finishPhase: 'notify',
   title: 'Notify (ntfy)',
-  description: 'Sends a push through ntfy when a job is done.',
+  description: 'Sends a push through ntfy when a job is done or a result waits for approval.',
   icon: 'bell',
   inputs: [{ id: 'file', label: 'File', type: 'file' }],
   outputs: [],
@@ -101,7 +158,9 @@ export const notify = defineNode({
     events: z
       .enum(['done', 'problems-only'])
       .default('done')
-      .describe('Send on every finished job, or only when the job needs attention'),
+      .describe(
+        'Send on every finished job, or only when the job needs attention (a result waiting for approval always does)',
+      ),
   }),
   async finish(_ctx, settings) {
     return {
@@ -116,6 +175,8 @@ export const notify = defineNode({
     };
   },
   async run(ctx, settings): Promise<FinishRunResult> {
+    // A result waiting for approval needs a person, so it is sent under problems-only too.
+    if (ctx.outcome === 'waiting') return sendWaiting(ctx, settings);
     if (settings.events === 'problems-only' && ctx.problemsSoFar.length === 0) {
       return { ok: true, message: 'no problems; nothing sent' };
     }

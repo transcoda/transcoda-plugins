@@ -1,6 +1,6 @@
 import { definePlugin, FetchRateLimited, nodeMetadata } from '@transcoda/sdk';
 import { runFinish, runFinishRun } from '@transcoda/sdk/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { notify } from './notify.ts';
 import { bodyOf, ctxWith, publishOk, runContext, timingOut } from './test-util.ts';
 
@@ -238,5 +238,126 @@ describe('ntfy:notify run', () => {
     );
     const body = bodyOf(ctx);
     expect(Buffer.byteLength(body.message)).toBeLessThanOrEqual(4000);
+  });
+
+  it('treats an outcome it does not know as text, and a missing one as finished', async () => {
+    const odd = ctxWith();
+    await runFinishRun(notify, { ...runContext(odd), outcome: 'frobnicated' } as never, {
+      topic: 'media',
+      title: '{{outcome}}',
+    });
+    expect(bodyOf(odd).title).toBe('frobnicated');
+    expect(bodyOf(odd).message).toContain('frobnicated · 1.2 GB');
+    const none = ctxWith();
+    await runFinishRun(notify, { ...runContext(none), outcome: undefined } as never, {
+      topic: 'media',
+      title: '{{outcome}}',
+    });
+    expect(bodyOf(none).title).toBe('finished');
+  });
+});
+
+describe('ntfy:notify run behind Approval Waiting', () => {
+  const EXPIRES = '2026-01-08T00:00:00.000Z';
+  const waiting = (ctx: ReturnType<typeof ctxWith>, over: Parameters<typeof runContext>[1] = {}) =>
+    runContext(ctx, {
+      outcome: 'waiting',
+      replacedTo: null,
+      approval: { expiresAt: EXPIRES, reminder: false },
+      jobUrl: 'https://transcoda.example/jobs/j1',
+      ...over,
+    });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('says the result waits, with the file, sizes, deadline and a click to the job', async () => {
+    const ctx = ctxWith();
+    const res = await runFinishRun(notify, waiting(ctx), settings);
+    expect(res).toEqual({ ok: true, message: 'sent to media' });
+    expect(ctx.calls[0]?.body).toMatchObject({
+      topic: 'media',
+      title: 'Transcoda: job',
+      priority: 4,
+      tags: ['hourglass_flowing_sand'],
+      click: 'https://transcoda.example/jobs/j1',
+    });
+    expect(bodyOf(ctx).message).toBe(
+      [
+        'Waiting for your approval',
+        'S01E01.mkv',
+        '1.2 GB → 0.9 GB (−25 %)',
+        'Expires 2026-01-08 00:00 UTC (in 7 days); with no answer by then, the original is kept.',
+        'Approve or reject it on the job page (tap to open).',
+      ].join('\n'),
+    );
+  });
+
+  it('marks the reminder', async () => {
+    vi.setSystemTime(new Date('2026-01-07T00:00:00.000Z'));
+    const ctx = ctxWith();
+    await runFinishRun(notify, waiting(ctx, { approval: { expiresAt: EXPIRES, reminder: true } }), {
+      topic: 'media',
+      title: '{{outcome}}',
+      tags: ['tada'],
+    });
+    const body = bodyOf(ctx);
+    expect(body.title).toBe('still waiting for approval');
+    expect(body.tags).toEqual(['alarm_clock', 'tada']);
+    expect(body.message.split('\n')[0]).toBe('Still waiting for your approval');
+    expect(body.message).toContain('Expires 2026-01-08 00:00 UTC (in 24 hours)');
+  });
+
+  it('without a public URL, sends no click and says where to answer', async () => {
+    const ctx = ctxWith();
+    await runFinishRun(notify, waiting(ctx, { jobUrl: null }), settings);
+    expect(ctx.calls[0]?.body).not.toHaveProperty('click');
+    expect(bodyOf(ctx).message).toContain('Approve or reject it on its job page in Transcoda.');
+  });
+
+  it('sends under problems-only too: a person has to act', async () => {
+    const ctx = ctxWith();
+    const res = await runFinishRun(notify, waiting(ctx), {
+      topic: 'media',
+      events: 'problems-only',
+    });
+    expect(res).toEqual({ ok: true, message: 'sent to media' });
+    expect(ctx.calls).toHaveLength(1);
+  });
+
+  it('raises the priority to at least high, keeps a higher one, and caps the tags at 10', async () => {
+    const low = ctxWith();
+    await runFinishRun(notify, waiting(low), { topic: 'media', priority: 1 });
+    expect(bodyOf(low).priority).toBe(4);
+    const urgent = ctxWith();
+    const tags = Array.from({ length: 10 }, (_, i) => `t${i}`);
+    await runFinishRun(notify, waiting(urgent), { topic: 'media', priority: 5, tags });
+    expect(bodyOf(urgent).priority).toBe(5);
+    expect(bodyOf(urgent).tags).toEqual(['hourglass_flowing_sand', ...tags.slice(0, 9)]);
+  });
+
+  it('still sends when the approval details are missing or the date is unreadable', async () => {
+    for (const approval of [null, { expiresAt: 'soon', reminder: 'yes' }]) {
+      const ctx = ctxWith();
+      const res = await runFinishRun(
+        notify,
+        waiting(ctx, { approval: approval as never }),
+        settings,
+      );
+      expect(res.ok).toBe(true);
+      expect(bodyOf(ctx).message.startsWith('Waiting for your approval\n')).toBe(true);
+      expect(bodyOf(ctx).message).not.toContain('Expires');
+    }
+  });
+
+  it('lists problems from earlier steps', async () => {
+    const ctx = ctxWith();
+    await runFinishRun(notify, waiting(ctx, { problemsSoFar: ['subtitle dropped'] }), settings);
+    expect(bodyOf(ctx).message).toContain('Problems:\nsubtitle dropped');
   });
 });
