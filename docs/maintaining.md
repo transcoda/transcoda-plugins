@@ -197,8 +197,8 @@ Every plugin is versioned independently with semver in its own `package.json`. T
    tag got no release run (release tags can't be deleted and pushed again), start it by hand from
    `main`: `gh workflow run release.yml --ref main -f tag=<name>-v<version>`.
 
-The release workflow has two jobs. `build` (no environment, read-only token) checks that the tag
-matches the manifest version, runs `pnpm check`, builds the bundle, verifies the checksum, runs the
+The release workflow has two jobs. `build` (no environment, read-only token) first checks that the
+tag points at a commit on `main`, then that it matches the manifest version, runs `pnpm check`, builds the bundle, verifies the checksum, runs the
 host check, renders the release notes and uploads the unsigned bundle as an artifact. `release`
 (the `plugin-signing` environment) checks out the tag for `scripts/sign.mjs` only, installs
 nothing and restores no cache, downloads that artifact, verifies the checksum again, signs the
