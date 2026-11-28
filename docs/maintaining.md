@@ -256,6 +256,10 @@ fails unless:
   (plus the label, since they change dependency files). Only a pull request opened by the
   `renovate[bot]` app (a Bot account) from a branch of this repository counts; a fork or a
   look-alike name is external.
+- **The release workflow's "Release notes: remove the notes <tag> published" pull requests**
+  are treated the same way: the owner's approval, and the label if they touch a high-risk path.
+  Only `github-actions[bot]` (a Bot account) from a `release-notes/` branch of this repository
+  counts.
 
 It runs on `pull_request_target`, so GitHub runs `main`'s copy of the workflow and the script:
 the job checks out `main`, installs nothing and reads the pull request only through the API,
