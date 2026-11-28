@@ -250,8 +250,12 @@ fails unless:
   that commit was pushed. Every push removes it; re-review and add it again. Agents never add
   this label, the owner does.
 - **An external pull request is approved by both CodeRabbit and the owner on its head commit.**
-  External means from a fork, or opened by anyone but the owner account (Renovate's pull
-  requests count as external). A later push makes both approvals stale.
+  External means from a fork, or opened by anyone but the owner account. A later push makes
+  both approvals stale.
+- **Renovate's pull requests need the owner's approval on the head commit**, not CodeRabbit's
+  (plus the label, since they change dependency files). Only a pull request opened by the
+  `renovate[bot]` app (a Bot account) from a branch of this repository counts; a fork or a
+  look-alike name is external.
 
 It runs on `pull_request_target`, so GitHub runs `main`'s copy of the workflow and the script:
 the job checks out `main`, installs nothing and reads the pull request only through the API,
