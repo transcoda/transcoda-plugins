@@ -3,7 +3,11 @@ packages:
   - 'packages/*'
 allowBuilds:
   esbuild: false
-# Our own SDK is published from transcoda/transcoda's CI with provenance, so it
-# skips pnpm's default one-day wait for new releases. Every other package keeps it.
+# A new version of any npm package must be 3 days old before pnpm installs it (resolving or
+# updating the lockfile), the same wait Renovate keeps; pnpm's own default is one day.
+minimumReleaseAge: 4320
+# Our own SDK is published from transcoda/transcoda's CI with provenance, so it skips the wait
+# and a fresh SDK release can be adopted at once. Every other package keeps it.
+# @transcoda/dev-config comes from git, which the wait does not cover.
 minimumReleaseAgeExclude:
   - '@transcoda/sdk'
