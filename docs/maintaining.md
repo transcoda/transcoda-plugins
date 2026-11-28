@@ -320,7 +320,8 @@ PEM. Until a build of Transcoda pins the key, it refuses the official catalog. `
   from the releases (each version lists its `signature` url) in its `build` job; its `publish`
   job checks that every listed bundle matches its checksum
   and verifies against the key, signs the index, and pushes `index.json`, `blocklist.json` and
-  their `.sig` files to the `catalog` branch. It runs after a successful Release, on an edit
+  their `.sig` files to the `catalog` branch. It runs after a successful Release run (one started by a tag push or by hand in this repository;
+  any other Release run is ignored), on an edit
   of `catalog/blocklist.json` on `main`, or by hand from `main`. A failed index build does not
   keep the blocklist from being published; the job still fails and the branch keeps its
   previous `index.json`.
