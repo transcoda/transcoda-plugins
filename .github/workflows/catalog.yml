@@ -23,23 +23,27 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  # Validates the blocklist and builds the index, unsigned. No environment and a read-only token:
+  # the install runs here, away from the signing key.
+  build:
     if: >-
       github.event_name == 'push' ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Holds PLUGIN_SIGNING_KEY / PLUGIN_SIGNING_KEY_ID as environment secrets (see docs/maintaining.md).
-    environment: plugin-signing
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      index: ${{ steps.index.outcome }}
     steps:
       # The runner context is not available in job-level env, so OUT is set here.
       - run: echo "OUT=$RUNNER_TEMP/catalog-out" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          persist-credentials: false
+      - run: node scripts/check-lockfile.mjs
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -48,11 +52,7 @@ jobs:
       # The core checkout is not needed: the scripts depend only on `semver`.
       - run: pnpm install --frozen-lockfile
       - run: node scripts/check-blocklist.mjs
-      - name: Sign the blocklist
-        id: blocklist
-        env:
-          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
-          PLUGIN_SIGNING_KEY_ID: ${{ secrets.PLUGIN_SIGNING_KEY_ID }}
+      - name: Stamp the blocklist
         run: |
           mkdir -p "$OUT"
           node -e "
@@ -61,20 +61,58 @@ jobs:
             doc.generated = new Date().toISOString();
             fs.writeFileSync(process.argv[1], JSON.stringify(doc, null, 2) + '\n');
           " "$OUT/blocklist.json"
-          node scripts/sign.mjs sign "$OUT/blocklist.json" --key-id "$PLUGIN_SIGNING_KEY_ID"
-          public=$(node --input-type=module -e "import { publicKeyHex } from './scripts/sign.mjs'; console.log(publicKeyHex(process.env.PLUGIN_SIGNING_KEY))")
-          echo "public=$public" >> "$GITHUB_OUTPUT"
-      # A failure here must not keep the blocklist from being published; the last step
-      # fails the job afterwards.
+      # A failure here must not keep the blocklist from being published; the sign job fails the
+      # run afterwards.
       - name: Build the index
         id: index
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/build-catalog.mjs --out "$OUT/index.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalog-unsigned
+          path: ${{ env.OUT }}
+          if-no-files-found: error
+          retention-days: 1
+
+  # Signs what the build job made and pushes it to the catalog branch. The only job that sees the
+  # signing key: it installs nothing, restores no cache and runs only scripts/sign.mjs and
+  # scripts/verify-catalog.mjs (node: modules only). It keeps the checkout's credentials because it
+  # pushes the catalog branch.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds PLUGIN_SIGNING_KEY / PLUGIN_SIGNING_KEY_ID as environment secrets (see docs/maintaining.md).
+    environment: plugin-signing
+    permissions:
+      contents: write
+    steps:
+      - run: echo "OUT=$RUNNER_TEMP/catalog-out" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: catalog-unsigned
+          path: ${{ env.OUT }}
+      - name: Sign the blocklist
+        id: blocklist
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+          PLUGIN_SIGNING_KEY_ID: ${{ secrets.PLUGIN_SIGNING_KEY_ID }}
+        run: |
+          node scripts/sign.mjs sign "$OUT/blocklist.json" --key-id "$PLUGIN_SIGNING_KEY_ID"
+          public=$(node --input-type=module -e "import { publicKeyHex } from './scripts/sign.mjs'; console.log(publicKeyHex(process.env.PLUGIN_SIGNING_KEY))")
+          echo "public=$public" >> "$GITHUB_OUTPUT"
       - name: Verify every bundle, then sign the index
         id: sign_index
-        if: steps.index.outcome == 'success'
+        if: needs.build.outputs.index == 'success'
         continue-on-error: true
         env:
           PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
@@ -87,6 +125,7 @@ jobs:
         if: ${{ !cancelled() && steps.blocklist.outcome == 'success' }}
         env:
           TRIGGER: ${{ github.event_name }}
+          SIGNED_INDEX: ${{ steps.sign_index.outcome }}
         run: |
           if git ls-remote --exit-code --heads origin catalog >/dev/null 2>&1; then
             git fetch origin catalog
@@ -96,7 +135,7 @@ jobs:
           fi
           files="blocklist.json blocklist.json.sig"
           cp "$OUT/blocklist.json" "$OUT/blocklist.json.sig" .
-          if [ "${{ steps.sign_index.outcome }}" = success ]; then
+          if [ "$SIGNED_INDEX" = success ]; then
             cp "$OUT/index.json" "$OUT/index.json.sig" .
             files="$files index.json index.json.sig"
           fi
@@ -108,7 +147,7 @@ jobs:
           git commit -m "catalog: $TRIGGER ($plugins plugins, $entries blocklist entries)"
           git push origin catalog
       - name: Fail when the index was not published
-        if: ${{ !cancelled() && (steps.index.outcome == 'failure' || steps.sign_index.outcome == 'failure') }}
+        if: ${{ !cancelled() && (needs.build.outputs.index == 'failure' || steps.sign_index.outcome == 'failure') }}
         run: |
           echo "::error::the index build or its verification failed; the blocklist was published, index.json on the catalog branch is unchanged"
           exit 1

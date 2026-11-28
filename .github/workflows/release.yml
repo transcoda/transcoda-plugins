@@ -26,24 +26,24 @@ env:
   CORE_REF: main
 
 jobs:
-  release:
+  # Checks the tag, tests and bundles the plugin, and uploads the unsigned bundle with its release
+  # notes. No environment and a read-only token: the installs and every test run here, away from
+  # the signing key.
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Holds PLUGIN_SIGNING_KEY / PLUGIN_SIGNING_KEY_ID as environment secrets (see docs/maintaining.md).
-    environment: plugin-signing
     permissions:
-      contents: write
-      # Build provenance attestation for the bundle (actions/attest-build-provenance).
-      id-token: write
-      attestations: write
+      contents: read
     outputs:
       plugin: ${{ steps.tag.outputs.plugin }}
+      version: ${{ steps.tag.outputs.version }}
       notes: ${{ steps.notes.outputs.files }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # A run by hand builds the tag, never the branch it was started from.
           ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          persist-credentials: false
       - name: Parse tag
         id: tag
         env:
@@ -72,6 +72,7 @@ jobs:
           files=(".changes/$PLUGIN"/*.md ".changes/$PLUGIN"-*.md)
           echo "files=${files[*]}" >> "$GITHUB_OUTPUT"
           echo "notes: ${files[*]:-(none)}"
+      - run: node scripts/check-lockfile.mjs
       - uses: ./.github/actions/setup
         with:
           core-ref: ${{ env.CORE_REF }}
@@ -80,13 +81,64 @@ jobs:
       - name: Verify checksum
         working-directory: plugins/${{ steps.tag.outputs.plugin }}/dist
         run: sha256sum --check *.js.sha256
+      # Before signing now (it reads only the .js), so a failure still stops the release.
+      - name: Check the bundle in core's host
+        run: node scripts/host-check.mjs
+      # The release notes from .changes/<plugin>/, rendered here because the renderer needs the
+      # installed @transcoda/dev-config; the release job only pastes them in.
+      - name: Render the release notes
+        env:
+          PLUGIN: ${{ steps.tag.outputs.plugin }}
+        run: node scripts/release-notes.mjs "$PLUGIN" > "plugins/$PLUGIN/dist/release-notes.md"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-bundle
+          path: |
+            plugins/${{ steps.tag.outputs.plugin }}/dist/${{ steps.tag.outputs.plugin }}-${{ steps.tag.outputs.version }}.js
+            plugins/${{ steps.tag.outputs.plugin }}/dist/${{ steps.tag.outputs.plugin }}-${{ steps.tag.outputs.version }}.js.sha256
+            plugins/${{ steps.tag.outputs.plugin }}/dist/${{ steps.tag.outputs.plugin }}-${{ steps.tag.outputs.version }}.manifest.json
+            plugins/${{ steps.tag.outputs.plugin }}/dist/release-notes.md
+          if-no-files-found: error
+          retention-days: 1
+
+  # Signs the bundle the build job made, attests it and creates the release. The only job that
+  # sees the signing key: it checks out the tag for scripts/sign.mjs (node: modules only) and
+  # installs nothing, restores no cache and runs no package code.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds PLUGIN_SIGNING_KEY / PLUGIN_SIGNING_KEY_ID as environment secrets (see docs/maintaining.md).
+    environment: plugin-signing
+    permissions:
+      contents: write
+      # Build provenance attestation for the bundle (actions/attest-build-provenance).
+      id-token: write
+      attestations: write
+    env:
+      PLUGIN: ${{ needs.build.outputs.plugin }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-bundle
+          path: plugins/${{ needs.build.outputs.plugin }}/dist
+      - name: Verify checksum
+        working-directory: plugins/${{ needs.build.outputs.plugin }}/dist
+        run: sha256sum --check *.js.sha256
       - name: Sign bundle
         id: sign
         env:
           PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
           PLUGIN_SIGNING_KEY_ID: ${{ secrets.PLUGIN_SIGNING_KEY_ID }}
-          PLUGIN: ${{ steps.tag.outputs.plugin }}
-          VERSION: ${{ steps.tag.outputs.version }}
         run: |
           node scripts/sign.mjs sign "plugins/$PLUGIN/dist/$PLUGIN-$VERSION.js" --key-id "$PLUGIN_SIGNING_KEY_ID"
           public=$(node --input-type=module -e "import { publicKeyHex } from './scripts/sign.mjs'; console.log(publicKeyHex(process.env.PLUGIN_SIGNING_KEY))")
@@ -94,22 +146,16 @@ jobs:
       - name: Verify signature
         env:
           PUBLIC_KEY: ${{ steps.sign.outputs.public }}
-          PLUGIN: ${{ steps.tag.outputs.plugin }}
-          VERSION: ${{ steps.tag.outputs.version }}
         run: node scripts/sign.mjs verify "plugins/$PLUGIN/dist/$PLUGIN-$VERSION.js" --public "$PUBLIC_KEY"
-      - name: Check the bundle in core's host
-        run: node scripts/host-check.mjs
       - name: Attest build provenance
         id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: plugins/${{ steps.tag.outputs.plugin }}/dist/${{ steps.tag.outputs.plugin }}-${{ steps.tag.outputs.version }}.js
+          subject-path: plugins/${{ needs.build.outputs.plugin }}/dist/${{ needs.build.outputs.plugin }}-${{ needs.build.outputs.version }}.js
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.ref_name }}
-          PLUGIN: ${{ steps.tag.outputs.plugin }}
-          VERSION: ${{ steps.tag.outputs.version }}
           ATTESTATION_URL: ${{ steps.attest.outputs.attestation-url }}
           ATTESTATION_BUNDLE: ${{ steps.attest.outputs.bundle-path }}
           BY_HAND: ${{ inputs.tag != '' && github.sha || '' }}
@@ -121,7 +167,8 @@ jobs:
           prerelease=()
           [[ "$VERSION" == *-* ]] && prerelease=(--prerelease)
           # Body: the core version, the attestation line the catalog reads, then the release notes
-          # from .changes/<plugin>/ (the remove-notes job then opens a pull request deleting them).
+          # the build job rendered from .changes/<plugin>/ (the remove-notes job then opens a pull
+          # request deleting them).
           {
             echo "Built against core \`$CORE_REF\`."
             echo
@@ -130,7 +177,7 @@ jobs:
               echo
               echo "Released by a run started by hand from \`main\` (\`${BY_HAND:0:7}\`), so the attestation names \`main\` as its source; the bundle is built from the tag \`$TAG\`."
             fi
-            notes=$(node scripts/release-notes.mjs "$PLUGIN")
+            notes=$(cat "$dist/release-notes.md")
             if [[ -n "$notes" ]]; then echo; echo "$notes"; fi
           } > "$RUNNER_TEMP/release-notes.md"
           gh release create "$TAG" "$dist/$PLUGIN-$VERSION.js" "$dist/$PLUGIN-$VERSION.js.sha256" \
@@ -142,8 +189,8 @@ jobs:
   # the plugin does not publish them again. Runs outside the plugin-signing environment, and never
   # fails the run: the catalog workflow publishes only after a successful Release run.
   remove-notes:
-    needs: release
-    if: ${{ needs.release.outputs.notes != '' }}
+    needs: [build, release]
+    if: ${{ needs.build.outputs.notes != '' }}
     continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -151,6 +198,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      # Keeps the checkout's credentials: this job pushes the branch. It runs no repository code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
@@ -158,8 +206,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.ref_name }}
-          PLUGIN: ${{ needs.release.outputs.plugin }}
-          NOTES: ${{ needs.release.outputs.notes }}
+          PLUGIN: ${{ needs.build.outputs.plugin }}
+          NOTES: ${{ needs.build.outputs.notes }}
         run: |
           # Only the notes the tag held: a note merged to main after the tag belongs to the next release.
           read -ra notes <<< "$NOTES"
