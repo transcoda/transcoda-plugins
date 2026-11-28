@@ -32,6 +32,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # No Actions cache at all, enforced by the cache service: a release is built from a clean
+    # install, and writes no cache another run could restore.
+    cache-mode: none
     permissions:
       contents: read
     outputs:
@@ -99,6 +102,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           core-ref: ${{ env.CORE_REF }}
+          cache: 'false'
       - run: pnpm check
       - run: pnpm --filter "./plugins/${{ steps.tag.outputs.plugin }}" bundle
       - name: Verify checksum

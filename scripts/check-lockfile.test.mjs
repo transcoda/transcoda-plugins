@@ -57,6 +57,7 @@ describe('checkPnpmLock', () => {
     assert.deepEqual(checkPnpmLock(text), [
       'line 4: https://evil.example.invalid/pkg-1.0.0.tgz is not on an allowed host',
       'line 4: tarball https://evil.example.invalid/pkg-1.0.0.tgz is not on an allowed host',
+      'line 4: tarball on a package that is not git-hosted',
     ]);
   });
 
@@ -73,9 +74,23 @@ describe('checkPnpmLock', () => {
     assert.match(problems, /line 8: tarball file:pkg-1.0.0.tgz is not on an allowed host/);
   });
 
+  it('fails a tarball on a package that is not git-hosted, even on the registry', () => {
+    const text = lock(
+      '{integrity: sha512-abc==, tarball: https://registry.npmjs.org/evil/-/evil-1.0.0.tgz}',
+      `{integrity: sha512-def==, tarball: https://codeload.github.com/transcoda/.github/tar.gz/${SHA}}`,
+      `{gitHosted: false, integrity: sha512-def==, tarball: https://codeload.github.com/transcoda/.github/tar.gz/${SHA}}`,
+    );
+    assert.deepEqual(checkPnpmLock(text), [
+      'line 4: tarball on a package that is not git-hosted',
+      'line 6: tarball on a package that is not git-hosted',
+      'line 8: tarball on a package that is not git-hosted',
+    ]);
+  });
+
   it('fails a resolution without an integrity hash, or one it cannot read', () => {
     const text = lock('{tarball: https://registry.npmjs.org/pkg/-/pkg-1.0.0.tgz}', '');
     assert.deepEqual(checkPnpmLock(text), [
+      'line 4: tarball on a package that is not git-hosted',
       'line 4: resolution has no integrity hash',
       "line 6: a resolution or tarball key not in pnpm's one-line form",
     ]);
