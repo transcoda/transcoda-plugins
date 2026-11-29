@@ -143,6 +143,30 @@ function originOf(base: string): string {
   }
 }
 
+const SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+
+/**
+ * The Apprise URLs one by one, for counting and the shape check only (the field is sent as it is).
+ * A comma separates two URLs only when a scheme follows it, so a comma inside one URL
+ * (`mailto://…?to=a@example.com,b@example.com`) stays part of it.
+ */
+export function splitUrls(urls: string): string[] {
+  const parts: string[] = [];
+  for (const word of urls.split(/\s+/)) {
+    let current: string | null = null;
+    for (const piece of word.split(',')) {
+      if (current !== null && !SCHEME.test(piece)) {
+        current = `${current},${piece}`;
+        continue;
+      }
+      if (current !== null) parts.push(current);
+      current = piece === '' ? null : piece;
+    }
+    if (current !== null) parts.push(current);
+  }
+  return parts;
+}
+
 export type Target =
   | { kind: 'urls'; urls: string; count: number }
   | { kind: 'key'; key: string }
@@ -172,8 +196,8 @@ export function targetOf(ctx: PluginContext): Target {
     return { kind: 'key', key: configKey };
   }
   if (nonEmpty(urls)) {
-    const parts = urls.split(/[\s,]+/).filter((p) => p !== '');
-    if (!parts.every((p) => /^[a-z][a-z0-9+.-]*:\/\//i.test(p))) {
+    const parts = splitUrls(urls);
+    if (!parts.every((p) => SCHEME.test(p))) {
       return {
         kind: 'invalid',
         message:

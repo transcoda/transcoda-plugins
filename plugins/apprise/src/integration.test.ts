@@ -1,7 +1,7 @@
 import { integrationMetadata, secretPaths } from '@transcoda/sdk';
 import { runTest } from '@transcoda/sdk/testing';
 import { describe, expect, it } from 'vitest';
-import { integration } from './integration.ts';
+import { integration, splitUrls } from './integration.ts';
 import { ctxWith, jsonUrls, statusOk, throwing, withKey } from './test-util.ts';
 
 describe('apprise integration', () => {
@@ -93,5 +93,26 @@ describe('apprise integration', () => {
     expect(res).toMatchObject({ ok: false, kind: 'other' });
     expect(res.message.startsWith(message)).toBe(true);
     expect(ctx.calls).toHaveLength(0);
+  });
+
+  it('splits Apprise URLs on spaces, and on a comma only when another URL follows', () => {
+    expect(
+      splitUrls(
+        ' tgram://a/1,json://b/2\n mailto://u@example.invalid?to=a@example.invalid,b@example.invalid, ',
+      ),
+    ).toEqual([
+      'tgram://a/1',
+      'json://b/2',
+      'mailto://u@example.invalid?to=a@example.invalid,b@example.invalid,',
+    ]);
+    expect(splitUrls(',,')).toEqual([]);
+    expect(splitUrls('just-a-token,tgram://a')).toEqual(['just-a-token', 'tgram://a']);
+  });
+
+  it('accepts a comma inside one Apprise URL', async () => {
+    const urls = 'mailto://u:pw@example.invalid?to=a@example.invalid,b@example.invalid';
+    const res = await runTest(integration, ctxWith({ urls }, [statusOk()]));
+    expect(res).toMatchObject({ ok: true });
+    expect(res.message).toContain('1 Apprise URL set');
   });
 });

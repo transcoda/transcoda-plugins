@@ -71,6 +71,18 @@ describe('secret hygiene', () => {
     },
   );
 
+  it.each([200, 204, 424])(
+    'keeps the Apprise URLs out of a healthy connection check and the sends after it (%i)',
+    async (status) => {
+      const { outputs, contexts } = await everyEntryPoint(() =>
+        ctxWith(withUrls, [statusOk(), stateless(status, echo)]),
+      );
+      expect(contexts.some((c) => c.calls.some((call) => call.method === 'POST'))).toBe(true);
+      expect(outputs[0]).toMatchObject({ ok: true });
+      for (const c of contexts) urlsClean(c, outputs);
+    },
+  );
+
   it.each([200, 204, 400, 401, 403, 404, 424, 500])(
     'keeps the configuration key out of everything at %i',
     async (status) => {
