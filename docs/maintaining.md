@@ -209,8 +209,8 @@ bundle, attests its build provenance
 `<name>-<version>.manifest.json` and `<name>-<version>.intoto.jsonl` attached; the catalog
 workflow then publishes the new version (see "Signing and the catalog"). The release is created
 as a draft with all five files and published only after that: releases in this repository are
-immutable, so a published release's files, notes and tag can't change, and nothing is uploaded
-to it afterwards. A file missing from a published release can't be added; release the next
+immutable, so a published release's files and tag can't change and nothing is uploaded to it
+afterwards (its title and notes stay editable). A file missing from a published release can't be added; release the next
 version instead. If the run fails between the two steps, a draft is left behind: delete it, then
 re-run the job (the job refuses a tag that already has a release, draft or not). Immutability is
 a repository setting (Settings → General → Releases → Enable release immutability); core's

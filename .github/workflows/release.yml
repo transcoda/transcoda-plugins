@@ -210,7 +210,10 @@ jobs:
           } > "$RUNNER_TEMP/release-notes.md"
           # Releases are immutable once published (docs/maintaining.md): create a draft with every
           # file, then publish it. Nothing is added to or replaced on a published release.
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          # Lists drafts too (this token can write); a failed lookup fails the step instead of
+          # reading as "no release".
+          existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == env.TAG) | .id')"
+          if [ -n "$existing" ]; then
             echo "::error::a release for $TAG already exists"; exit 1
           fi
           gh release create "$TAG" "$dist/$PLUGIN-$VERSION.js" "$dist/$PLUGIN-$VERSION.js.sha256" \
