@@ -7,7 +7,7 @@ agents tend to skip.
 ## Repo map
 
 ```
-plugins/<name>/          one plugin each: bazarr, discord, example, jellyfin, ntfy, radarr, seerr,
+plugins/<name>/          one plugin each: apprise, bazarr, discord, example, jellyfin, ntfy, radarr, seerr,
                          sonarr, tmdb. The directory name is the plugin name and the release tag prefix.
   package.json           @transcoda/plugin-<name>, version, transcoda.sdk range, transcoda.title
   src/index.ts           default export definePlugin(...); everything the bundle holds starts here
