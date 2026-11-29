@@ -1,0 +1,23 @@
+{
+  "Items": [
+    {
+      "Name": "Shows",
+      "Locations": ["/shows"],
+      "CollectionType": "tvshows",
+      "ItemId": "11",
+      "Id": "11",
+      "Guid": "00000000000000000000000000000011",
+      "RefreshStatus": "Idle"
+    },
+    {
+      "Name": "Movies",
+      "Locations": ["/movies", "/movies-4k"],
+      "CollectionType": "movies",
+      "ItemId": "12",
+      "Id": "12",
+      "Guid": "00000000000000000000000000000012",
+      "RefreshStatus": "Idle"
+    }
+  ],
+  "TotalRecordCount": 2
+}

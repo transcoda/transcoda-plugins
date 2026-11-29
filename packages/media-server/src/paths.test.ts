@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { isWithin, parentDir } from './find-item.ts';
+import { isWithin, parentDir } from './paths.ts';
 
 describe('isWithin', () => {
   it('matches the folder itself and paths inside it', () => {

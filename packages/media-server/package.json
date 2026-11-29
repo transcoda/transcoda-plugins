@@ -1,0 +1,19 @@
+{
+  "name": "@transcoda/plugin-media-server-common",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Shared media server code: path helpers, and the Jellyfin/Emby item lookup and refresh step. Source-only; the plugin bundles inline it.",
+  "license": "GPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@transcoda/sdk": "1.5.0",
+    "zod": "4.6.7"
+  }
+}

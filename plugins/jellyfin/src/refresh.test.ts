@@ -44,6 +44,12 @@ describe('jellyfin:refresh', () => {
     expect(meta.kind).toBe('finish');
     expect(meta.finishPhase).toBe('media-server');
     expect(meta.hooks).toEqual(['finish', 'run']);
+    // The node is shared with Emby; Jellyfin's own wording stays as it was.
+    expect(meta.type).toBe('jellyfin:refresh');
+    expect(meta.title).toBe('Refresh in Jellyfin');
+    expect(meta.description).toBe(
+      'After the file is replaced, asks Jellyfin to rescan it (or the whole library) and to read the new file.',
+    );
   });
 
   it('finish returns one optional plugin action', async () => {
