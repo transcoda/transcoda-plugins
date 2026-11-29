@@ -38,10 +38,7 @@ scripts/
   sign.mjs                 ed25519 keygen / sign / verify (bundles, catalog index, blocklist)
   build-catalog.mjs        GitHub releases -> catalog index.json (one signed entry per version)
   check-blocklist.mjs      validates catalog/blocklist.json
-  pr-gate.mjs              decides the `pr-gate` status (see "The pr-gate check")
   verify-catalog.mjs       checks every bundle an index lists (checksum and signature) before it is signed
-  check-lockfile.mjs       fails when pnpm-lock.yaml resolves a package from anywhere but the npm
-                           registry or a pinned commit of transcoda/.github (CI runs it before installing)
 catalog/
   blocklist.json           hand-edited blocklist source; CI signs and publishes it
 .github/
@@ -57,6 +54,10 @@ catalog/
   workflows/catalog.yml    builds and signs index.json and blocklist.json, pushes to branch `catalog`
   workflows/pr-gate.yml    the `pr-gate` status (see "The pr-gate check"); pr-review.yml re-runs it
                            after a review
+  (shared)                 the lockfile source check and the pr-gate status are transcoda/.github's
+                           `lockfile` and `pr-gate` actions, pinned by commit; `pnpm check-lockfile`
+                           runs the same check (`transcoda-check-lockfile` from @transcoda/dev-config).
+                           CI runs it before installing
   CODEOWNERS               every pull request needs the owner's review
 ```
 
@@ -253,8 +254,8 @@ A plugin bumps its major version when it drops support for an SDK major; widenin
 ## The pr-gate check
 
 `.github/workflows/pr-gate.yml` posts a commit status `pr-gate` on every pull request's head
-commit (`scripts/pr-gate.mjs`, tests beside it). Core runs the same gate with its own list. It
-fails unless:
+commit, through transcoda/.github's `pr-gate` action (pinned by commit; its code, tests and
+README are there). Core runs the same action with its own list. It fails unless:
 
 - **A high-risk change carries `risk-approved`.** A pull request that changes `.github/`,
   `scripts/` (signing, the catalog, the blocklist check, the release notes, every check),
@@ -262,8 +263,8 @@ fails unless:
   any `*.config.*` file (every `tsdown.config.ts` and `vitest.config.ts`), `pnpm-lock.yaml`,
   `pnpm-workspace.yaml`, `.node-version`, `renovate.json`, `.coderabbit.yaml`, agent and editor
   settings (`AGENTS.md`, and CLAUDE.md, .mcp.json and the .claude, .vscode, .cursor and
-  .devcontainer folders wherever they appear), `.gitattributes` or `.gitmodules` (`RISKY` in the
-  script) needs the label. A maintainer adds it by hand after reviewing the head commit, and it
+  .devcontainer folders wherever they appear), `.gitattributes` or `.gitmodules` (the `risky`
+  globs in `pr-gate.yml`) needs the label. A maintainer adds it by hand after reviewing the head commit, and it
   counts only when it was added after that commit was pushed to this pull request. Every push
   removes it, and so do reopening the pull request and changing its base; re-review and add it
   again. Agents never add
@@ -288,8 +289,9 @@ fails unless:
   Only `github-actions[bot]` (a Bot account) from a `release-notes/` branch of this repository
   counts.
 
-It runs on `pull_request_target`, so GitHub runs `main`'s copy of the workflow and the script:
-the job checks out `main`, installs nothing and reads the pull request only through the API,
+It runs on `pull_request_target`, so GitHub runs `main`'s copy of the workflow, and the action
+comes from its pinned commit of transcoda/.github: the job checks out nothing, installs nothing
+and reads the pull request only through the API,
 with `pull-requests: write` (only in the job that removes the label), `issues: read`,
 `actions: read` and `statuses: write`. The
 result is a commit status on the head commit (a check run of `pull_request_target` would attach
@@ -302,7 +304,7 @@ pr-gate.yml --ref main -f pr=<number>`.
 
 When the head commit was pushed: the workflow's `run-name` titles every run after its event
 (`PR gate #<number> synchronize`; also `opened`, `reopened`, and `base` for a new base). The
-script takes the newest such run of this pull request (on its head branch and repository) as the
+action takes the newest such run of this pull request (on its head branch and repository) as the
 push time; GitHub stamps a run when the event happens. If that run is for another commit, or there
 is none, the push time is now, so no earlier label counts.
 

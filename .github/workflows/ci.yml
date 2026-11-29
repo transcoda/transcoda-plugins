@@ -36,7 +36,7 @@ jobs:
       # Before the installs: every package comes from the npm registry or transcoda/.github's
       # pinned tooling, so an edited lockfile cannot fetch (and run) a package from elsewhere.
       # pnpm check runs it again. It needs nothing installed.
-      - run: node scripts/check-lockfile.mjs
+      - uses: transcoda/.github/actions/lockfile@6cbab13a1460137b6f20094173bc49b4c39b83e8 # v1.3.0
       - uses: ./.github/actions/setup
         with:
           core-ref: ${{ matrix.core }}
@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: transcoda/.github/actions/file-size@43cbb990910eca37108711aedaa1b939835a1941 # v1.1.0
+      - uses: transcoda/.github/actions/file-size@6cbab13a1460137b6f20094173bc49b4c39b83e8 # v1.3.0
         with:
           max-lines: 1200
           allowlist: .github/file-size-allowlist.json
