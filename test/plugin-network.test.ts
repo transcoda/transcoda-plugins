@@ -4,6 +4,7 @@
 // installed SDK exports `pluginNetwork` (1.3.0), the parity check below runs too.
 import * as sdk from '@transcoda/sdk';
 import { describe, expect, it } from 'vitest';
+import apprise from '../plugins/apprise/src/index.ts';
 import bazarr from '../plugins/bazarr/src/index.ts';
 import discord from '../plugins/discord/src/index.ts';
 import jellyfin from '../plugins/jellyfin/src/index.ts';
@@ -18,6 +19,7 @@ import { pluginNetwork } from '../scripts/plugin-network.mjs';
 const url = (label: string) => [{ setting: 'url', label }];
 
 const EXPECTED = [
+  [apprise, url('Apprise API server')],
   [bazarr, url('Bazarr URL')],
   [discord, [{ origin: 'https://discord.com' }]],
   [jellyfin, url('Jellyfin URL')],

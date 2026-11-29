@@ -240,6 +240,18 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@types/node@26.6.6)(vite@8.3.4(@types/node@26.6.6))
 
+  plugins/apprise:
+    devDependencies:
+      '@transcoda/plugin-test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
+      '@transcoda/sdk':
+        specifier: 1.5.0
+        version: 1.5.0
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   plugins/bazarr:
     devDependencies:
       '@transcoda/plugin-arr-common':

@@ -49,4 +49,17 @@ describe('assertSecretHygiene', () => {
       }),
     ).toThrow();
   });
+
+  it('allows a whole secret as the value of the named body field, and nowhere else in the body', () => {
+    const urls = `tgram://${KEY}/1`;
+    const opts = { secretInBody: { field: 'urls', value: urls } };
+    assertSecretHygiene(ctxWith({ body: { urls, body: 'hi' } }), [KEY, urls], [], opts);
+    expect(() =>
+      assertSecretHygiene(ctxWith({ body: { urls, body: KEY } }), [KEY, urls], [], opts),
+    ).toThrow();
+    expect(() =>
+      assertSecretHygiene(ctxWith({ body: { urls: `x ${urls}` } }), KEY, [], opts),
+    ).toThrow();
+    expect(() => assertSecretHygiene(ctxWith({ body: { urls } }), KEY)).toThrow();
+  });
 });

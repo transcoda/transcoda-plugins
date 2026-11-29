@@ -7,8 +7,9 @@ agents tend to skip.
 ## Repo map
 
 ```
-plugins/<name>/          one plugin each: bazarr, discord, emby, example, jellyfin, ntfy, plex,
-                         radarr, seerr, sonarr, tmdb. The directory name is the plugin name and the release tag prefix.
+plugins/<name>/          one plugin each: apprise, bazarr, discord, emby, example, jellyfin, ntfy,
+                         plex, radarr, seerr, sonarr, tmdb. The directory name is the plugin name and the
+                         release tag prefix.
   package.json           @transcoda/plugin-<name>, version, transcoda.sdk range, transcoda.title
   src/index.ts           default export definePlugin(...); everything the bundle holds starts here
   src/*.test.ts          tests, next to the code they test

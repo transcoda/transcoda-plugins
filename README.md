@@ -20,6 +20,7 @@ Jellyfin a file changed, get a push when a job is done.
 | **TMDB** | Looks a title up on TMDB to find its original language. | TMDB API key |
 | **ntfy** | Sends a push when a job is done or a result waits for your approval, and optionally when a job fails. | Server URL and topic |
 | **Discord** | Posts the same message to a channel. | Webhook URL |
+| **Apprise** | Sends the same message to Telegram, email, Gotify, Pushover, Slack, Matrix and the other services [Apprise](https://github.com/caronc/apprise) supports, through an Apprise API server you run. | Apprise API server URL, and Apprise URLs or a configuration key |
 
 ## Installing
 
