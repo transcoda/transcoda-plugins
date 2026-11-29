@@ -1,0 +1,69 @@
+{
+  "MediaContainer": {
+    "size": 3,
+    "allowSync": false,
+    "title1": "Plex Library",
+    "Directory": [
+      {
+        "allowSync": true,
+        "filters": true,
+        "refreshing": false,
+        "key": "1",
+        "type": "show",
+        "title": "TV Shows",
+        "agent": "tv.plex.agents.series",
+        "scanner": "Plex TV Series",
+        "language": "en-US",
+        "uuid": "00000000-0000-4000-8000-000000000001",
+        "updatedAt": 1764000000,
+        "createdAt": 1700000000,
+        "scannedAt": 1764000000,
+        "content": true,
+        "directory": true,
+        "contentChangedAt": 1234,
+        "hidden": 0,
+        "Location": [{ "id": 1, "path": "/tv" }]
+      },
+      {
+        "allowSync": true,
+        "filters": true,
+        "refreshing": false,
+        "key": "2",
+        "type": "movie",
+        "title": "Movies",
+        "agent": "tv.plex.agents.movie",
+        "scanner": "Plex Movie",
+        "language": "en-US",
+        "uuid": "00000000-0000-4000-8000-000000000002",
+        "updatedAt": 1764000000,
+        "createdAt": 1700000000,
+        "scannedAt": 1764000000,
+        "content": true,
+        "directory": true,
+        "contentChangedAt": 1235,
+        "hidden": 0,
+        "Location": [{ "id": 2, "path": "/movies" }, { "id": 3, "path": "/movies-4k" }]
+      },
+      {
+        "allowSync": true,
+        "filters": true,
+        "refreshing": false,
+        "key": "3",
+        "type": "movie",
+        "title": "Kids Movies",
+        "agent": "tv.plex.agents.movie",
+        "scanner": "Plex Movie",
+        "language": "en-US",
+        "uuid": "00000000-0000-4000-8000-000000000003",
+        "updatedAt": 1764000000,
+        "createdAt": 1700000000,
+        "scannedAt": 1764000000,
+        "content": true,
+        "directory": true,
+        "contentChangedAt": 1236,
+        "hidden": 0,
+        "Location": [{ "id": 4, "path": "/movies/Kids" }]
+      }
+    ]
+  }
+}

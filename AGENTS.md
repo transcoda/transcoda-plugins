@@ -7,14 +7,17 @@ agents tend to skip.
 ## Repo map
 
 ```
-plugins/<name>/          one plugin each: apprise, bazarr, discord, example, jellyfin, ntfy, radarr, seerr,
-                         sonarr, tmdb. The directory name is the plugin name and the release tag prefix.
+plugins/<name>/          one plugin each: apprise, bazarr, discord, emby, example, jellyfin, ntfy,
+                         plex, radarr, seerr, sonarr, tmdb. The directory name is the plugin name and the
+                         release tag prefix.
   package.json           @transcoda/plugin-<name>, version, transcoda.sdk range, transcoda.title
   src/index.ts           default export definePlugin(...); everything the bundle holds starts here
   src/*.test.ts          tests, next to the code they test
   src/test-util.ts       the plugin's test helpers (the only name allowed; index.ts never imports it)
 packages/arr-common/     code Sonarr and Radarr share (client, commands, errors, integration test,
                          paths, replace); inlined into their bundles, never released on its own
+packages/media-server/   code the media server plugins share: path helpers (Plex, Jellyfin, Emby),
+                         and the item lookup and refresh step Jellyfin and Emby share; inlined too
 packages/test-utils/     test-only helpers every plugin's tests share (assertSecretHygiene); never
                          imported by plugin source, so never in a bundle
 test/                    setup.ts (stubs fetch: no test reaches the network), fixtures/<service>/

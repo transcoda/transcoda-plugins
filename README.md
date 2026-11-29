@@ -13,6 +13,8 @@ Jellyfin a file changed, get a push when a job is done.
 | **Sonarr** | Reads a series' original language; rescans the series after a file is replaced; replaces a damaged file; queues a file the moment Sonarr imports it (a webhook in Sonarr). | URL and API key |
 | **Radarr** | The same for movies. | URL and API key |
 | **Jellyfin** | Rescans a file or the whole library after a file is replaced, and has Jellyfin read the new file. | URL and API key |
+| **Emby** | The same for Emby. | URL and API key |
+| **Plex** | Scans the folder of a file (or the whole library that holds it) after a file is replaced, moved or copied. | URL and Plex token |
 | **Bazarr** | Checks which subtitles a file has, fetches missing ones before a rewrite, rescans after. | URL and API key |
 | **Seerr** | Tells you whether a title was requested, by whom and when (Jellyseerr, Overseerr). | URL and API key |
 | **TMDB** | Looks a title up on TMDB to find its original language. | TMDB API key |
@@ -41,9 +43,8 @@ To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Missing an app?
 
-Emby and Plex are wanted as community plugins: nobody on the team runs them, so there are no
-official ones. Anyone can build a plugin with the SDK; `plugins/example` is a minimal one to start
-from. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Anyone can build a plugin with the SDK; `plugins/example` is a minimal one to start from. See
+[CONTRIBUTING.md](CONTRIBUTING.md), and open an issue first so we can agree on what it does.
 
 Maintainers: layout, releases, signing and the blocklist are in
 [`docs/maintaining.md`](docs/maintaining.md).

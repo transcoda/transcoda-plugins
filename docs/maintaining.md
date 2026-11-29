@@ -11,7 +11,8 @@ plugins/<name>/            one plugin per directory (kebab-case; also the releas
   src/index.ts             default export: definePlugin(...); named export `nodes`
   src/test-util.ts         the plugin's test helpers, imported only by its tests
   tsdown.config.ts         uses scripts/plugin-bundle-config.ts
-packages/<name>/           shared code (for example arr-common for Sonarr and Radarr); inlined
+packages/<name>/           shared code (arr-common for Sonarr and Radarr, media-server for Jellyfin,
+                           Emby and Plex); inlined
                            into the bundles that use it, never released on its own
 packages/test-utils/       test-only helpers (assertSecretHygiene); plugin source never imports it
 test/
@@ -156,7 +157,7 @@ pnpm bundle
 ### Property tests
 
 Some tests are properties checked on random input with [fast-check](https://fast-check.dev):
-path matching (`packages/arr-common`, Jellyfin), the Discord and ntfy length limits, title
+path matching (`packages/arr-common`, `packages/media-server`, Plex), the Discord and ntfy length limits, title
 parsing (TMDB), failure reasons, the catalog and the blocklist check. Each property runs
 `FC_NUM_RUNS` cases (100 when unset, so `pnpm check` stays fast; the nightly runs 10000) from a
 new random seed every run; `test/fast-check.mjs` sets this for Vitest (through `test/setup.ts`)
