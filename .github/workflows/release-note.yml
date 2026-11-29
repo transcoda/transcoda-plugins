@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: transcoda/.github/actions/release-note@43cbb990910eca37108711aedaa1b939835a1941 # v1.1.0
+      - uses: transcoda/.github/actions/release-note@6cbab13a1460137b6f20094173bc49b4c39b83e8 # v1.3.0
         with:
           layout: per-folder
           folders: plugins

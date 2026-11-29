@@ -50,7 +50,7 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - run: node scripts/check-lockfile.mjs
+      - uses: transcoda/.github/actions/lockfile@6cbab13a1460137b6f20094173bc49b4c39b83e8 # v1.3.0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

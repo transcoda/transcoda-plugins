@@ -88,17 +88,8 @@ jobs:
           files=(".changes/$PLUGIN"/*.md ".changes/$PLUGIN"-*.md)
           echo "files=${files[*]}" >> "$GITHUB_OUTPUT"
           echo "notes: ${files[*]:-(none)}"
-      # The checker as of this run's workflow commit, so an older tag without it is checked too.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: .workflow
-          sparse-checkout: scripts/check-lockfile.mjs
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-      - name: Check the lockfile's sources
-        run: |
-          node .workflow/scripts/check-lockfile.mjs .
-          rm -rf .workflow
+      # The checker pinned in this run's workflow, so an older tag without it is checked too.
+      - uses: transcoda/.github/actions/lockfile@6cbab13a1460137b6f20094173bc49b4c39b83e8 # v1.3.0
       - uses: ./.github/actions/setup
         with:
           core-ref: ${{ env.CORE_REF }}
