@@ -207,7 +207,15 @@ bundle, attests its build provenance
 (`actions/attest-build-provenance`) and creates a GitHub release with
 `<name>-<version>.js`, `<name>-<version>.js.sha256`, `<name>-<version>.js.sig`,
 `<name>-<version>.manifest.json` and `<name>-<version>.intoto.jsonl` attached; the catalog
-workflow then publishes the new version (see "Signing and the catalog"). The `.intoto.jsonl` is
+workflow then publishes the new version (see "Signing and the catalog"). The release is created
+as a draft with all five files and published only after that: releases in this repository are
+immutable, so a published release's files and tag can't change and nothing is uploaded to it
+afterwards (its title and notes stay editable). A file missing from a published release can't be added; release the next
+version instead. If the run fails between the two steps, a draft is left behind: delete it, then
+re-run the job (the job refuses a tag that already has a release, draft or not). Immutability is
+a repository setting (Settings → General → Releases → Enable release immutability); core's
+[`docs/dev/ci-release.md`](https://github.com/transcoda/transcoda/blob/main/docs/dev/ci-release.md#immutable-releases)
+has the steps. The `.intoto.jsonl` is
 the attestation's Sigstore bundle (the signed SLSA build provenance of the `.js`); check a
 download with `gh attestation verify <name>-<version>.js --bundle <name>-<version>.intoto.jsonl
 --repo transcoda/transcoda-plugins --signer-workflow
