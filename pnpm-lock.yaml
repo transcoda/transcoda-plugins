@@ -222,6 +222,15 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/media-server:
+    devDependencies:
+      '@transcoda/sdk':
+        specifier: 1.5.0
+        version: 1.5.0
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/test-utils:
     devDependencies:
       '@transcoda/sdk':
@@ -258,6 +267,21 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  plugins/emby:
+    devDependencies:
+      '@transcoda/plugin-media-server-common':
+        specifier: workspace:*
+        version: link:../../packages/media-server
+      '@transcoda/plugin-test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
+      '@transcoda/sdk':
+        specifier: 1.5.0
+        version: 1.5.0
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   plugins/example:
     devDependencies:
       '@transcoda/sdk':
@@ -269,6 +293,9 @@ importers:
 
   plugins/jellyfin:
     devDependencies:
+      '@transcoda/plugin-media-server-common':
+        specifier: workspace:*
+        version: link:../../packages/media-server
       '@transcoda/plugin-test-utils':
         specifier: workspace:*
         version: link:../../packages/test-utils
@@ -281,6 +308,21 @@ importers:
 
   plugins/ntfy:
     devDependencies:
+      '@transcoda/plugin-test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
+      '@transcoda/sdk':
+        specifier: 1.5.0
+        version: 1.5.0
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
+  plugins/plex:
+    devDependencies:
+      '@transcoda/plugin-media-server-common':
+        specifier: workspace:*
+        version: link:../../packages/media-server
       '@transcoda/plugin-test-utils':
         specifier: workspace:*
         version: link:../../packages/test-utils

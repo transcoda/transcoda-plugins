@@ -1,11 +1,5 @@
+import { type MediaBrowserApi, stripTrailingSlashes } from '@transcoda/plugin-media-server-common';
 import type { PluginContext, PluginFetchInput, PluginFetchResponse } from '@transcoda/sdk';
-
-/** Drops trailing slashes in linear time (a `/\/+$/` regex is quadratic on many slashes). */
-function stripTrailingSlashes(s: string): string {
-  let end = s.length;
-  while (end > 0 && s.charCodeAt(end - 1) === 47) end--;
-  return s.slice(0, end);
-}
 
 export type JellyfinHeader = 'mediabrowser' | 'emby';
 
@@ -66,3 +60,12 @@ async function request(
 export const jellyfinGet = (ctx: PluginContext, path: string) => request(ctx, 'GET', path);
 export const jellyfinPost = (ctx: PluginContext, path: string, body?: PluginFetchInput['body']) =>
   request(ctx, 'POST', path, body);
+
+export const jellyfinApi: MediaBrowserApi = {
+  name: 'Jellyfin',
+  get: jellyfinGet,
+  post: jellyfinPost,
+  libraries: { path: '/Library/VirtualFolders' },
+  queryCase: 'camel',
+  rereadExtra: { regenerateTrickplay: 'false' },
+};

@@ -1,0 +1,23 @@
+{
+  "name": "@transcoda/plugin-plex",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Plex plugin: asks Plex to scan the folder of a file, or its library, after Transcoda replaces, moves or copies a file.",
+  "license": "GPL-3.0-only",
+  "transcoda": {
+    "sdk": "^1.2",
+    "title": "Plex"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bundle": "tsdown && node ../../scripts/finalize-bundle.mjs"
+  },
+  "devDependencies": {
+    "@transcoda/plugin-media-server-common": "workspace:*",
+    "@transcoda/plugin-test-utils": "workspace:*",
+    "@transcoda/sdk": "1.5.0",
+    "zod": "4.6.7"
+  }
+}
