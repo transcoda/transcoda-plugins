@@ -189,8 +189,8 @@ importers:
         specifier: 2.6.8
         version: 2.6.8
       '@transcoda/dev-config':
-        specifier: github:transcoda/.github#v1.3.0
-        version: https://codeload.github.com/transcoda/.github/tar.gz/6cbab13a1460137b6f20094173bc49b4c39b83e8
+        specifier: github:transcoda/.github#v1.3.1
+        version: https://codeload.github.com/transcoda/.github/tar.gz/4646a9e660e8bddc8e9acebd2bab8c39c6ecdcc5
       '@transcoda/sdk':
         specifier: 1.5.0
         version: 1.5.0
@@ -708,9 +708,9 @@ packages:
   '@rolldown/pluginutils@1.0.1':
     resolution: {integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==}
 
-  '@transcoda/dev-config@https://codeload.github.com/transcoda/.github/tar.gz/6cbab13a1460137b6f20094173bc49b4c39b83e8':
-    resolution: {gitHosted: true, integrity: sha512-bMH5zpVyB3u+Vq+pjd7JXAgluc6GmC6OeGyLEYp2zAPVRLfEmdQQrXXzR7zbfdMObl82YP/Pvz10gikvqsReWw==, tarball: https://codeload.github.com/transcoda/.github/tar.gz/6cbab13a1460137b6f20094173bc49b4c39b83e8}
-    version: 1.3.0
+  '@transcoda/dev-config@https://codeload.github.com/transcoda/.github/tar.gz/4646a9e660e8bddc8e9acebd2bab8c39c6ecdcc5':
+    resolution: {gitHosted: true, integrity: sha512-mTCOsiX4jZYCG6b4rbgnG8vTx/DkiBUoVjh0jNQqJsVy8XZYMT9mjbdEsGQSDkS6WiPgtq+7Q2MppS1xeIukYw==, tarball: https://codeload.github.com/transcoda/.github/tar.gz/4646a9e660e8bddc8e9acebd2bab8c39c6ecdcc5}
+    version: 1.3.1
     hasBin: true
 
   '@transcoda/sdk@1.5.0':
@@ -1469,7 +1469,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.1': {}
 
-  '@transcoda/dev-config@https://codeload.github.com/transcoda/.github/tar.gz/6cbab13a1460137b6f20094173bc49b4c39b83e8': {}
+  '@transcoda/dev-config@https://codeload.github.com/transcoda/.github/tar.gz/4646a9e660e8bddc8e9acebd2bab8c39c6ecdcc5': {}
 
   '@transcoda/sdk@1.5.0':
     dependencies:

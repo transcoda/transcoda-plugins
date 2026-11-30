@@ -312,8 +312,10 @@ The workflow has two jobs. `invalidate` runs only for a push (or an open, reopen
 removes the label, unless it was added after the push that started the run (a late run must not
 undo a newer approval). It has no concurrency group: GitHub keeps one pending run per group and
 cancels the one before, so a label or edit event right after a push could otherwise cancel the
-removal. `evaluate` then runs one at a time per pull request (`pr-gate-<number>`), so an older
-evaluation never posts after a newer one. Each evaluation first sets the status to `pending`, so
+removal. `evaluate` runs even when `invalidate` failed or was cancelled, and is given its result:
+it then posts `failure` instead of a verdict, since the label may still be on after the push.
+`evaluate` runs one at a time per pull request (`pr-gate-<number>`), so an older evaluation never
+posts after a newer one. Each evaluation first sets the status to `pending`, so
 one that fails half-way leaves a blocking status rather than an earlier success. An evaluation
 started by a review (`workflow_run`) queues by head commit instead, since the workflow can't tell
 the pull request's number when it picks the group, so it can run beside one for the same pull

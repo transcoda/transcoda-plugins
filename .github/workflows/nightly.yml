@@ -34,7 +34,7 @@ jobs:
       # 'true' when this repo's main moved since the last completed nightly, when core's main got a
       # commit since that run started, when there is no earlier run, or for a run by hand.
       - id: changed
-        uses: transcoda/.github/actions/nightly-changed@6cbab13a1460137b6f20094173bc49b4c39b83e8 # v1.3.0
+        uses: transcoda/.github/actions/nightly-changed@4646a9e660e8bddc8e9acebd2bab8c39c6ecdcc5 # v1.3.1
         with:
           also-watch: transcoda/transcoda
 
@@ -123,7 +123,7 @@ jobs:
         # No report when the check job failed before the tests: the action counts the missing file
         # as a run that failed.
         continue-on-error: true
-      - uses: transcoda/.github/actions/nightly-issues@6cbab13a1460137b6f20094173bc49b4c39b83e8 # v1.3.0
+      - uses: transcoda/.github/actions/nightly-issues@4646a9e660e8bddc8e9acebd2bab8c39c6ecdcc5 # v1.3.1
         with:
           reports: .nightly/vitest.json
           run-failed: ${{ needs.check.result != 'success' }}
