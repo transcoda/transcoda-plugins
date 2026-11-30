@@ -70,7 +70,9 @@ describe('onJobFailed', () => {
     });
     await expect(hooks.onJobFailed?.(ctx, job)).resolves.toBeUndefined();
     expect(ctx.logs.some(([, m]) => m.includes('Slack answered 500'))).toBe(true);
-    expect(ctx.logs.every(([, m]) => !m.includes('hooks.slack.com'))).toBe(true);
+    expect(ctx.logs.every(([, m]) => !m.includes('tokEN123') && !m.includes('/services/'))).toBe(
+      true,
+    );
     const bare = fakePluginContext({ settings: { webhookUrl: HOOK, notifyOnFailed: true } });
     await expect(hooks.onJobFailed?.(bare, job)).resolves.toBeUndefined();
   });
