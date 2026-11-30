@@ -9,6 +9,7 @@ export {
 } from './client.ts';
 export { coalesce, coalesceReset } from './coalesce.ts';
 export { type CommandOutcome, runCommand } from './command.ts';
+export { arrDiscovery } from './discovery.ts';
 export { describeFailure } from './errors.ts';
 export {
   type BlocklistItem,

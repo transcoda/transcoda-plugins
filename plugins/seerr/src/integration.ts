@@ -74,5 +74,22 @@ export const integration = defineIntegration({
     allowInsecureTls: allowInsecureTls().describe('Accept a self-signed certificate'),
   }),
   allowedOrigins: ['$settings.url'],
+  // The anonymous status (an empty checkUpdateAvailable skips Seerr's own update check), under
+  // each of its Docker names; the version is the one it reports.
+  discovery: {
+    setting: 'url',
+    hostnames: ['jellyseerr', 'overseerr', 'seerr'],
+    ports: [5055],
+    probes: [
+      {
+        path: '/api/v1/status?checkUpdateAvailable=',
+        json: [
+          { field: 'version', present: true },
+          { field: 'commitTag', present: true },
+        ],
+      },
+    ],
+    version: { probe: 0, field: 'version' },
+  },
   test,
 });

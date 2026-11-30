@@ -33,5 +33,10 @@ console.log(
     triggers: (plugin.triggers ?? []).map((t) => t.id),
     hooks: HOOKS.filter((h) => typeof plugin.hooks?.[h] === 'function'),
     network: pluginNetwork(plugin.integration),
+    // How core finds the integration's service on the network (SDK 1.7.0), as the plugin declares
+    // it; core checks it and compares it with the bundle's own at start. None: no key.
+    ...(plugin.integration?.discovery !== undefined
+      ? { discovery: plugin.integration.discovery }
+      : {}),
   }),
 );

@@ -113,5 +113,13 @@ export const integration = defineIntegration({
   }),
   allowedOrigins: ['$settings.url'],
   requires: { product: 'bazarr', minVersion: '1.4.0' },
+  // Bazarr's unauthenticated ping; the *arr apps refuse /api/** without a key, so the path tells
+  // them apart. No version or name: those need the key. Never `/`, which can carry the key.
+  discovery: {
+    setting: 'url',
+    hostnames: ['bazarr'],
+    ports: [6767],
+    probes: [{ path: '/api/system/ping', json: [{ field: 'status', equals: 'OK' }] }],
+  },
   test,
 });

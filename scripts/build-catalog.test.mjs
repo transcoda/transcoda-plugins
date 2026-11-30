@@ -111,6 +111,29 @@ it('a manifest whose network is not a list fails the build', () => {
   assert.throws(() => buildCatalog([bad], packages, now), /demo 1\.0\.0: manifest network/);
 });
 
+it("copies a manifest's discovery into its version; a manifest without one adds none", () => {
+  const listed = release('demo', '1.1.0');
+  const discovery = {
+    setting: 'url',
+    hostnames: ['demo'],
+    ports: [8080],
+    probes: [{ path: '/ping', json: [{ field: 'status', equals: 'OK' }] }],
+  };
+  listed.manifest.discovery = discovery;
+  const index = buildCatalog([listed, release('demo', '1.0.0')], packages, now);
+  const [demo] = index.plugins;
+  assert.deepEqual(demo.versions[0].discovery, discovery);
+  assert.equal('discovery' in demo.versions[1], false);
+});
+
+for (const bad of [null, 'demo', ['demo']]) {
+  it(`a manifest whose discovery is ${JSON.stringify(bad)} fails the build`, () => {
+    const r = release('demo', '1.0.0');
+    r.manifest.discovery = bad;
+    assert.throws(() => buildCatalog([r], packages, now), /demo 1\.0\.0: manifest discovery/);
+  });
+}
+
 it('a plugin with only prereleases is omitted', () => {
   const index = buildCatalog(
     [release('demo', '1.0.0-rc.1', { prerelease: true }), release('other', '2.0.0')],

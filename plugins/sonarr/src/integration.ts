@@ -1,4 +1,4 @@
-import { arrIntegrationTest } from '@transcoda/plugin-arr-common';
+import { arrDiscovery, arrIntegrationTest } from '@transcoda/plugin-arr-common';
 import { allowInsecureTls, defineIntegration, pathMappings, secret, url } from '@transcoda/sdk';
 import { z } from 'zod';
 
@@ -15,5 +15,6 @@ export const integration = defineIntegration({
   }),
   allowedOrigins: ['$settings.url'],
   requires: { product: 'sonarr', minVersion: '4.0.0' },
+  discovery: arrDiscovery('Sonarr', 8989),
   test: (ctx) => arrIntegrationTest(ctx, 'Sonarr'),
 });

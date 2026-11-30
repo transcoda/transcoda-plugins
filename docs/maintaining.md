@@ -89,7 +89,7 @@ default export (the bare name; `package.json` keeps `@transcoda/plugin-example`)
 
 ## The SDK dependency
 
-Plugins get the SDK from npm, exact-pinned (`"@transcoda/sdk": "1.5.0"` today) to the same version
+Plugins get the SDK from npm, exact-pinned (`"@transcoda/sdk": "1.7.0"` today) to the same version
 in the root `package.json` and in every plugin's and package's `devDependencies` (it is bundled, so
 never a runtime dependency). Move the pin in one pull request across every package when a new SDK
 release is out; the SDK's own release steps are in core's
@@ -151,7 +151,10 @@ pnpm bundle
   `scripts/plugin-network.mjs` exactly as the SDK (1.3.0+) does; the catalog copies it into each
   version and Transcoda shows it in the install dialog. Core refuses a bundle whose own list
   differs from its manifest, so keep the two derivations identical
-  (`test/plugin-network.test.ts`).
+  (`test/plugin-network.test.ts`). The manifest's `discovery` (SDK 1.7.0+) is the integration's
+  own description of how core finds its service on the network, copied as it is; the catalog
+  copies it into each version too, and core refuses a bundle or entry whose `discovery` differs
+  from its manifest. Older cores ignore the field, so declaring it needs no higher `sdk` range.
 - `pnpm format`: apply Biome formatting and import sorting.
 - One plugin only: `pnpm --filter ./plugins/example bundle`.
 

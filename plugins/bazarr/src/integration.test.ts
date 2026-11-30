@@ -1,4 +1,4 @@
-import { runTest } from '@transcoda/sdk/testing';
+import { runDiscoveryMatch, runTest } from '@transcoda/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { integration } from './integration.ts';
 import { BASE, ctxWith, fetchFailure, fixture } from './test-util.ts';
@@ -113,5 +113,24 @@ describe('bazarr integration', () => {
   it('compares versions numerically, not as text', async () => {
     const ctx = ctxWith([{ match: { url: STATUS }, body: status('v1.10.2') }]);
     expect(await runTest(integration, ctx)).toMatchObject({ ok: true, version: '1.10.2' });
+  });
+});
+
+describe('discovery', () => {
+  const spec = () => integration.discovery ?? { setting: '', ports: [], probes: [] };
+  it('core finds Bazarr by its unauthenticated ping, without a version or name', () => {
+    expect(spec()).toMatchObject({ setting: 'url', hostnames: ['bazarr'], ports: [6767] });
+    expect(runDiscoveryMatch(spec(), { '/api/system/ping': { body: { status: 'OK' } } })).toEqual({
+      match: true,
+      version: null,
+      name: null,
+    });
+  });
+
+  it('an *arr app refusing /api without a key is not Bazarr, and the page that can hold the key is never asked', () => {
+    expect(runDiscoveryMatch(spec(), { '/api/system/ping': { status: 401, body: '' } }).match).toBe(
+      false,
+    );
+    expect(spec().probes.map((p) => p.path)).toEqual(['/api/system/ping']);
   });
 });

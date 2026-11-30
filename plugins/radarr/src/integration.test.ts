@@ -1,4 +1,4 @@
-import { runTest } from '@transcoda/sdk/testing';
+import { runDiscoveryMatch, runTest } from '@transcoda/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { integration } from './integration.ts';
 import { BASE, ctxWith, fixture } from './test-util.ts';
@@ -113,5 +113,36 @@ describe('radarr integration', () => {
       { match: { url: STATUS }, body: { appName: 'Radarr', version: '3.2.2.5080' } },
     ]);
     expect(await runTest(integration, ctx)).toMatchObject({ ok: false, kind: 'too-old' });
+  });
+});
+
+describe('discovery', () => {
+  const login = (product: string) => `<html><head><title>Login - ${product}</title></head></html>`;
+  it('core finds Radarr by its Docker name and port, its ping and its login page', () => {
+    expect(integration.discovery).toMatchObject({
+      setting: 'url',
+      hostnames: ['radarr'],
+      ports: [7878],
+    });
+    const found = runDiscoveryMatch(
+      integration.discovery ?? { setting: '', ports: [], probes: [] },
+      {
+        '/ping': { body: { status: 'OK' } },
+        '/login': { body: login('Radarr') },
+        '/Content/manifest.json': { body: { name: 'Example Radarr' } },
+      },
+    );
+    expect(found).toEqual({ match: true, version: null, name: 'Example Radarr' });
+  });
+
+  it('a Sonarr on the same port is not Radarr', () => {
+    const found = runDiscoveryMatch(
+      integration.discovery ?? { setting: '', ports: [], probes: [] },
+      {
+        '/ping': { body: { status: 'OK' } },
+        '/login': { body: login('Sonarr') },
+      },
+    );
+    expect(found.match).toBe(false);
   });
 });

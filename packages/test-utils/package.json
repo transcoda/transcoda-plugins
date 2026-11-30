@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@transcoda/sdk": "1.5.0",
+    "@transcoda/sdk": "1.7.0",
     "vitest": "5.1.1"
   }
 }
