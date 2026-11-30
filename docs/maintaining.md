@@ -236,6 +236,19 @@ request with no user-facing change gets the `no user-facing change` label instea
 for one of the two. The release workflow pastes the plugin's notes into the release, grouped
 New, Improved, Fixed and Breaking.
 
+The catalog carries them on to Transcoda: `scripts/build-catalog.mjs` reads them back from each
+release body (`parseNotes`, which follows `renderGroups` in `@transcoda/dev-config/changes`, the
+renderer `scripts/release-notes.mjs` uses) into the version's optional `notes`, a list of
+`{ "type": "breaking" | "new" | "improved" | "fixed", "text": "..." }` in that order. Transcoda's
+Plugins page shows them as "What's new". The text is plain text: inline Markdown is reduced to its
+text (a link to its link text; code spans, `**bold**` and `__bold__` lose their markers;
+backslash escapes are undone), and a single `*` or `_` stays as it is. A version has at most 20
+notes of at most 500 characters each (a longer one is cut and ends in `…`). A release without
+notes, or one whose body was written before this, gets no `notes` field. Editing a published
+release's notes on GitHub changes the catalog at its next run. Older cores ignore the field, as
+they did `network` and `discovery`: core's schema is a plain `z.object`, which drops keys it does
+not know.
+
 The notes have to go once they are published, or the plugin's next release publishes them again.
 The release workflow does that: after the release, its `remove-notes` job takes the note files the
 tag held (the same `.changes/<plugin>/*.md` and `.changes/<plugin>-*.md` the release body was
@@ -375,7 +388,8 @@ PEM. Until a build of Transcoda pins the key, it refuses the official catalog. `
   and uploads `<name>-<version>.js.sig` next to the bundle. The signature covers the bundle's
   exact bytes.
 - **Catalog.** `.github/workflows/catalog.yml` validates the blocklist and builds `index.json`
-  from the releases (each version lists its `signature` url) in its `build` job; its `publish`
+  from the releases (each version lists its `signature` url, and its release notes as `notes`,
+  see "Release notes") in its `build` job; its `publish`
   job checks that every listed bundle matches its checksum
   and verifies against the key, signs the index, and pushes `index.json`, `blocklist.json` and
   their `.sig` files to the `catalog` branch. It runs after a successful Release run (one started by a tag push or by hand in this repository;
