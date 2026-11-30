@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-11-30T20:07:50.249Z",
+  "generated": "2026-11-30T22:23:15.673Z",
   "plugins": [
     {
       "name": "bazarr",
@@ -46,7 +46,13 @@
                 ]
               }
             ]
-          }
+          },
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda 0.11 and later can find Bazarr 1.5.2 or later for you: Auto-discover in the plugin's settings looks for it under its usual Docker name and port, and fills in its URL. You still enter the API key yourself. For older Bazarr versions, enter the URL by hand."
+            }
+          ]
         },
         {
           "version": "1.0.1",
@@ -66,6 +72,16 @@
               "setting": "url",
               "label": "Bazarr URL"
             }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "Bazarr plugin: check which subtitles Bazarr has for a file, ask Bazarr to fetch missing ones right before the file is rewritten so they can be embedded, and ask it to rescan after the replace. Enter your Bazarr URL and API key on the Plugins page."
+            },
+            {
+              "type": "improved",
+              "text": "Transcoda now shows where this plugin connects before you install or update it: the Bazarr URL you enter in its settings."
+            }
           ]
         },
         {
@@ -80,7 +96,13 @@
           "sha256": "e8a408ce8d9368b130733998b55f036170e168cafd6ddcf0c102beac2ff7bc4a",
           "size": 418282,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58181018",
-          "releasedAt": "2026-10-21T11:26:32.000Z"
+          "releasedAt": "2026-10-21T11:26:32.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "Bazarr plugin: check which subtitles Bazarr has for a file, ask Bazarr to fetch missing ones right before the file is rewritten so they can be embedded, and ask it to rescan after the replace. Enter your Bazarr URL and API key on the Plugins page."
+            }
+          ]
         }
       ]
     },
@@ -107,6 +129,12 @@
             {
               "origin": "https://discord.com"
             }
+          ],
+          "notes": [
+            {
+              "type": "improved",
+              "text": "The Discord node now says it posts \"when a job is done\", the same wording as the plugin description and the ntfy plugin."
+            }
           ]
         },
         {
@@ -126,6 +154,12 @@
             {
               "origin": "https://discord.com"
             }
+          ],
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda now shows where this plugin connects before you install or update it: discord.com."
+            }
           ]
         },
         {
@@ -140,7 +174,13 @@
           "sha256": "cf3d92dbf60214c22736bc62925b1754140dc99c8987df97a9e97bf4a37b2f84",
           "size": 391882,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58173067",
-          "releasedAt": "2026-10-21T11:02:12.000Z"
+          "releasedAt": "2026-10-21T11:02:12.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "Discord plugin: a workflow can post a message to a Discord channel through a webhook when a file is done, including the size change and anything that needs attention. Optionally it also posts about failed jobs from any workflow."
+            }
+          ]
         }
       ]
     },
@@ -167,6 +207,12 @@
             {
               "setting": "url",
               "label": "Emby URL"
+            }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "The new Emby plugin asks Emby to rescan a file, or every library, after Transcoda replaced, moved or copied it, and has Emby read a file replaced in place again. Add it as a finish step after the write; Test connection checks the URL and API key and warns about a library folder that, after the path mappings, is not in one of Transcoda's libraries."
             }
           ]
         }
@@ -225,7 +271,17 @@
               "field": "ServerName"
             },
             "broadcast": "jellyfin"
-          }
+          },
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda 0.11 and later can find Jellyfin for you: Auto-discover in the plugin's settings looks for it under its usual Docker name and port, including a Jellyfin server that announces itself on the network, and fills in its URL. You still enter the API key yourself."
+            },
+            {
+              "type": "fixed",
+              "text": "The Jellyfin plugin now finds files on a Linux or macOS server whose file or folder name contains a backslash, including a library folder with one in its name."
+            }
+          ]
         },
         {
           "version": "1.0.2",
@@ -244,6 +300,12 @@
             {
               "setting": "url",
               "label": "Jellyfin URL"
+            }
+          ],
+          "notes": [
+            {
+              "type": "fixed",
+              "text": "After Transcoda replaces a file in place, Refresh in Jellyfin now has Jellyfin read the new file again. Before, Jellyfin could keep the old file's audio and subtitle tracks, and playback failed on the tracks that no longer existed."
             }
           ]
         },
@@ -265,6 +327,16 @@
               "setting": "url",
               "label": "Jellyfin URL"
             }
+          ],
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda now shows where this plugin connects before you install or update it: the Jellyfin URL you enter in its settings."
+            },
+            {
+              "type": "fixed",
+              "text": "The help text for path mappings now names the two sides the right way round: first the path as Jellyfin sees it, then the same folder as Transcoda sees it."
+            }
           ]
         },
         {
@@ -279,7 +351,13 @@
           "sha256": "f0f346bcd48bd169f868cfdc0e9c13934a4984f162a05b0053612976204ebbb4",
           "size": 353033,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58173959",
-          "releasedAt": "2026-10-21T11:04:58.000Z"
+          "releasedAt": "2026-10-21T11:04:58.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "Jellyfin plugin: after a file is replaced, a workflow can ask Jellyfin to rescan it so the new tracks show up (Jellyfin applies the change within about a minute). Map paths when Jellyfin sees your library under another folder, for example /data/shows → /shows."
+            }
+          ]
         }
       ]
     },
@@ -307,6 +385,12 @@
               "setting": "url",
               "label": "ntfy server"
             }
+          ],
+          "notes": [
+            {
+              "type": "improved",
+              "text": "The plugin and its node now say they send a push \"when a job is done\", the same wording the Discord plugin uses."
+            }
           ]
         },
         {
@@ -327,6 +411,12 @@
               "setting": "url",
               "label": "ntfy server"
             }
+          ],
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda now shows where this plugin connects before you install or update it: the ntfy server you enter in its settings."
+            }
           ]
         },
         {
@@ -341,7 +431,13 @@
           "sha256": "f08e8c6fe5612e626cb51b945841069e7c69d8e7a407bb9ba1304d0ad7156520",
           "size": 402223,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58173802",
-          "releasedAt": "2026-10-21T11:04:29.000Z"
+          "releasedAt": "2026-10-21T11:04:29.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "ntfy plugin: a workflow can send a push through ntfy when a file is done, with the size change and anything that needs attention. Optionally it also notifies about failed jobs from any workflow, to a topic you choose yourself: there is no default topic (ntfy topics are public), so until you set one, failed jobs are not pushed."
+            }
+          ]
         }
       ]
     },
@@ -368,6 +464,12 @@
             {
               "setting": "url",
               "label": "Plex Media Server URL"
+            }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "The new Plex plugin asks Plex to scan the folder of a file, or the whole library that holds it, after Transcoda replaced, moved or copied it. Add it as a finish step after the write; Test connection checks the URL and Plex token and warns about a library folder that, after the path mappings, is not in one of Transcoda's libraries."
             }
           ]
         }
@@ -429,7 +531,13 @@
               "probe": 2,
               "field": "name"
             }
-          }
+          },
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda 0.11 and later can find Radarr for you: Auto-discover in the plugin's settings looks for it under its usual Docker name and port, and fills in its URL. You still enter the API key yourself."
+            }
+          ]
         },
         {
           "version": "1.2.0",
@@ -448,6 +556,20 @@
             {
               "setting": "url",
               "label": "Radarr URL"
+            }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "Transcoda can queue a file the moment Radarr imports or upgrades it. Add a Webhook connection in Radarr that points at Transcoda, with a Transcoda API token as the password; the plugins guide in Transcoda has the steps. Needs a Transcoda version that serves plugin triggers."
+            },
+            {
+              "type": "improved",
+              "text": "Original language (Radarr) now starts its reason with the movie's title, as the Sonarr node does, so a run's trace shows which movie was looked up. A movie that Radarr lists without a title is now still found by its folder."
+            },
+            {
+              "type": "fixed",
+              "text": "Rescan in Radarr now handles a file whose container changed (for example .mp4 to .mkv) when Radarr has already dropped the old file: it finds the movie by the new file's folder and rescans it, instead of failing with \"does not know\". A rescan whose status Radarr never reported before the time limit is now retried, the same as a rescan that timed out."
             }
           ]
         },
@@ -469,6 +591,24 @@
               "setting": "url",
               "label": "Radarr URL"
             }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "Replace damaged file: after Transcoda finds a damaged source, the plugin blocklists the release, deletes the file through Radarr (its recycle bin applies), monitors the movie again when Radarr unmonitors deleted movies, and starts a search, at most once per movie in 7 days."
+            },
+            {
+              "type": "improved",
+              "text": "Transcoda now shows where this plugin connects before you install or update it: the Radarr URL you enter in its settings."
+            },
+            {
+              "type": "improved",
+              "text": "After a rescan, the Radarr message now includes the movie's title."
+            },
+            {
+              "type": "improved",
+              "text": "When Radarr doesn't know a file, the message now shows the path Radarr was asked about, and says when that path is outside Radarr's root folders, which usually means a path mapping is missing in the Radarr settings."
+            }
           ]
         },
         {
@@ -483,7 +623,17 @@
           "sha256": "1b4e2d72bfcfff226a758573a53178bc4dc5675ef123e50216cc86cf0cf310a3",
           "size": 256223,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/60787157",
-          "releasedAt": "2026-10-28T11:22:41.000Z"
+          "releasedAt": "2026-10-28T11:22:41.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "Replace damaged file: after Transcoda finds a damaged source, the plugin blocklists the release, deletes the file through Radarr (its recycle bin applies), monitors the movie again when Radarr unmonitors deleted movies, and starts a search, at most once per movie in 7 days."
+            },
+            {
+              "type": "improved",
+              "text": "After a rescan, the Radarr message now includes the movie's title."
+            }
+          ]
         },
         {
           "version": "1.0.1",
@@ -497,7 +647,13 @@
           "sha256": "d802c3631ec191bb8aa18809c72189b950ce4634aa55a264ddcc26197313908a",
           "size": 374248,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58181014",
-          "releasedAt": "2026-10-21T11:26:29.000Z"
+          "releasedAt": "2026-10-21T11:26:29.000Z",
+          "notes": [
+            {
+              "type": "improved",
+              "text": "After a rescan, the Radarr message now includes the movie's title."
+            }
+          ]
         },
         {
           "version": "1.0.0",
@@ -511,7 +667,13 @@
           "sha256": "3228983918be50e66c7f0cc4fd6f207770d6fea0d9861dd77031cf2bafa56d6d",
           "size": 374237,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58173937",
-          "releasedAt": "2026-10-21T11:04:54.000Z"
+          "releasedAt": "2026-10-21T11:04:54.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "Radarr plugin: read a movie's original language from Radarr and, after replacing a file, rescan the movie and check that Radarr still lists the file."
+            }
+          ]
         }
       ]
     },
@@ -569,7 +731,13 @@
               "probe": 0,
               "field": "version"
             }
-          }
+          },
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda 0.11 and later can find Seerr (Jellyseerr or Overseerr) for you: Auto-discover in the plugin's settings looks for it under its usual Docker name and port, and fills in its URL. You still enter the API key yourself."
+            }
+          ]
         },
         {
           "version": "1.0.1",
@@ -589,6 +757,16 @@
               "setting": "url",
               "label": "Seerr URL"
             }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "Seerr plugin (Jellyseerr, Overseerr): a workflow can check whether a title was requested, and by whom, and treat requested titles differently."
+            },
+            {
+              "type": "improved",
+              "text": "Transcoda now shows where this plugin connects before you install or update it: the Seerr URL you enter in its settings."
+            }
           ]
         },
         {
@@ -603,7 +781,13 @@
           "sha256": "06b08f48ed66dfe22acf41e3d1ae0e8e741293427bbd55c341319ee826045c27",
           "size": 359737,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58181023",
-          "releasedAt": "2026-10-21T11:26:33.000Z"
+          "releasedAt": "2026-10-21T11:26:33.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "Seerr plugin (Jellyseerr, Overseerr): a workflow can check whether a title was requested, and by whom, and treat requested titles differently."
+            }
+          ]
         }
       ]
     },
@@ -629,6 +813,12 @@
           "network": [
             {
               "origin": "https://hooks.slack.com"
+            }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "New Slack plugin: Notify (Slack) posts to a Slack channel through an incoming webhook when a job is done, and can also report failed jobs. Like the Discord plugin it can post on every finished job or only when a job needs attention, always tells you when a result waits for your approval (with the deadline and a link to the job page), and can mention a member or a user group. It only ever connects to hooks.slack.com."
             }
           ]
         }
@@ -690,7 +880,13 @@
               "probe": 2,
               "field": "name"
             }
-          }
+          },
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda 0.11 and later can find Sonarr for you: Auto-discover in the plugin's settings looks for it under its usual Docker name and port, and fills in its URL. You still enter the API key yourself."
+            }
+          ]
         },
         {
           "version": "1.2.0",
@@ -709,6 +905,16 @@
             {
               "setting": "url",
               "label": "Sonarr URL"
+            }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "Transcoda can queue a file the moment Sonarr imports or upgrades it. Add a Webhook connection in Sonarr that points at Transcoda, with a Transcoda API token as the password; the plugins guide in Transcoda has the steps. Needs a Transcoda version that serves plugin triggers."
+            },
+            {
+              "type": "improved",
+              "text": "The Sonarr plugin now keeps only what it needs from Sonarr's series list between lookups, as the Radarr plugin does, so it uses less memory with a large library."
             }
           ]
         },
@@ -730,6 +936,24 @@
               "setting": "url",
               "label": "Sonarr URL"
             }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "Replace damaged file: after Transcoda finds a damaged source, the plugin blocklists the release, deletes the file through Sonarr (its recycle bin applies), monitors the episodes again when Sonarr unmonitors deleted episodes, and starts a search, at most once per episode in 7 days."
+            },
+            {
+              "type": "improved",
+              "text": "Transcoda now shows where this plugin connects before you install or update it: the Sonarr URL you enter in its settings."
+            },
+            {
+              "type": "improved",
+              "text": "When Sonarr doesn't know a file, the message now shows the path Sonarr was asked about, and says when that path is outside Sonarr's root folders, which usually means a path mapping is missing in the Sonarr settings."
+            },
+            {
+              "type": "fixed",
+              "text": "After a rescan, the Sonarr message names only the episode in the file (for example S01E04), not every episode of the series."
+            }
           ]
         },
         {
@@ -744,7 +968,17 @@
           "sha256": "edc4b0d43ec27bfbc53e46e2feb7d5a463b9a51f10f86499f8f5a2c9e7d635ff",
           "size": 257982,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/60786750",
-          "releasedAt": "2026-10-28T11:21:42.000Z"
+          "releasedAt": "2026-10-28T11:21:42.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "Replace damaged file: after Transcoda finds a damaged source, the plugin blocklists the release, deletes the file through Sonarr (its recycle bin applies), monitors the episodes again when Sonarr unmonitors deleted episodes, and starts a search, at most once per episode in 7 days."
+            },
+            {
+              "type": "fixed",
+              "text": "After a rescan, the Sonarr message names only the episode in the file (for example S01E04), not every episode of the series."
+            }
+          ]
         },
         {
           "version": "1.0.1",
@@ -758,7 +992,13 @@
           "sha256": "45e421fc078ce4d0bdeaa3816d45fb1166edfab62c40b7a203250f7a84a9c3a9",
           "size": 375386,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58180846",
-          "releasedAt": "2026-10-21T11:26:16.000Z"
+          "releasedAt": "2026-10-21T11:26:16.000Z",
+          "notes": [
+            {
+              "type": "fixed",
+              "text": "After a rescan, the Sonarr message names only the episode in the file (for example S01E04), not every episode of the series."
+            }
+          ]
         },
         {
           "version": "1.0.0",
@@ -772,7 +1012,13 @@
           "sha256": "d8808772d2f8d648c16a7b4a102a9948e08d437c9de37b70dc49a04d0f20abda",
           "size": 375198,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58173958",
-          "releasedAt": "2026-10-21T11:04:57.000Z"
+          "releasedAt": "2026-10-21T11:04:57.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "Sonarr plugin: a workflow can read a series' original language from Sonarr and, after replacing a file, rescan the series and check that Sonarr still lists the file. Enter your Sonarr URL and API key on the Plugins page and map paths if Sonarr sees your library under another folder."
+            }
+          ]
         }
       ]
     },
@@ -799,6 +1045,12 @@
             {
               "origin": "https://api.themoviedb.org"
             }
+          ],
+          "notes": [
+            {
+              "type": "improved",
+              "text": "The error for a language code TMDB returns that Transcoda does not know now uses American spelling (\"unrecognized\")."
+            }
           ]
         },
         {
@@ -818,6 +1070,16 @@
             {
               "origin": "https://api.themoviedb.org"
             }
+          ],
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda now shows where this plugin connects before you install or update it: api.themoviedb.org."
+            },
+            {
+              "type": "fixed",
+              "text": "Titles that end in an abbreviation, such as \"Sherlock Jr.\", keep their period when TMDB is searched."
+            }
           ]
         },
         {
@@ -832,7 +1094,13 @@
           "sha256": "56b70cdd5effbf826cfa72ad0073006ce3b44c63b3ef70b86bb7aac8cb1a2610",
           "size": 398320,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58181034",
-          "releasedAt": "2026-10-21T11:26:37.000Z"
+          "releasedAt": "2026-10-21T11:26:37.000Z",
+          "notes": [
+            {
+              "type": "fixed",
+              "text": "Titles that end in an abbreviation, such as \"Sherlock Jr.\", keep their period when TMDB is searched."
+            }
+          ]
         },
         {
           "version": "1.0.0",
@@ -846,7 +1114,13 @@
           "sha256": "887fbea205916c19508647786b3b13bd367b265d11c63a10c978e780b4118e9b",
           "size": 398116,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58173932",
-          "releasedAt": "2026-10-21T11:04:53.000Z"
+          "releasedAt": "2026-10-21T11:04:53.000Z",
+          "notes": [
+            {
+              "type": "new",
+              "text": "TMDB plugin: for libraries without Sonarr or Radarr, a workflow can look a title up on TMDB to find its original language. Bring your own free TMDB API key. This product uses the TMDB API but is not endorsed or certified by TMDB."
+            }
+          ]
         }
       ]
     }
