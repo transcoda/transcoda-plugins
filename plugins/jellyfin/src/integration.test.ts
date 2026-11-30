@@ -1,5 +1,5 @@
 import { FetchTimeout, integrationMetadata } from '@transcoda/sdk';
-import { fakePluginContext, runTest } from '@transcoda/sdk/testing';
+import { fakePluginContext, runDiscoveryMatch, runTest } from '@transcoda/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_MAPPINGS, integration } from './integration.ts';
 import { BASE, jellyfinFixture, settings } from './test-util.ts';
@@ -153,5 +153,30 @@ describe('jellyfin integration test()', () => {
       kind: 'other',
       message: 'Jellyfin answered 500 to the system info request',
     });
+  });
+});
+
+describe('discovery', () => {
+  const spec = () => integration.discovery ?? { setting: '', ports: [], probes: [] };
+  it('core finds Jellyfin by its public system info and its broadcast, with version and name', () => {
+    expect(spec()).toMatchObject({
+      setting: 'url',
+      hostnames: ['jellyfin'],
+      ports: [8096],
+      broadcast: 'jellyfin',
+    });
+    expect(
+      runDiscoveryMatch(spec(), {
+        '/System/Info/Public': { body: jellyfinFixture('system-info-public') },
+      }),
+    ).toEqual({ match: true, version: '12.2.0', name: 'Example Jellyfin' });
+  });
+
+  it('Emby, which answers the same path, is not Jellyfin', () => {
+    const emby = {
+      ...(jellyfinFixture('system-info-public') as object),
+      ProductName: 'Emby Server',
+    };
+    expect(runDiscoveryMatch(spec(), { '/System/Info/Public': { body: emby } }).match).toBe(false);
   });
 });

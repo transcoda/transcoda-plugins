@@ -95,5 +95,18 @@ export const integration = defineIntegration({
   }),
   allowedOrigins: ['$settings.url'],
   requires: { product: 'jellyfin', minVersion: '10.8.0' },
+  // The anonymous public system info (Emby answers the same path as "Emby Server"), and
+  // Jellyfin's own UDP announcement; the version and server name are the ones it reports.
+  discovery: {
+    setting: 'url',
+    hostnames: ['jellyfin'],
+    ports: [8096],
+    probes: [
+      { path: '/System/Info/Public', json: [{ field: 'ProductName', equals: 'Jellyfin Server' }] },
+    ],
+    version: { probe: 0, field: 'Version' },
+    name: { probe: 0, field: 'ServerName' },
+    broadcast: 'jellyfin',
+  },
   test,
 });

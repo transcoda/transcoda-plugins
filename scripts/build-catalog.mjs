@@ -46,6 +46,13 @@ export function buildCatalog(releases, packages, now) {
     if (network !== undefined && !Array.isArray(network)) {
       throw new Error(`${label}: manifest network must be a list`);
     }
+    const { discovery } = release.manifest;
+    if (
+      discovery !== undefined &&
+      (discovery === null || typeof discovery !== 'object' || Array.isArray(discovery))
+    ) {
+      throw new Error(`${label}: manifest discovery must be an object`);
+    }
     const { coreTested, attestation } = parseBody(release.body);
     const entry = {
       version,
@@ -61,6 +68,9 @@ export function buildCatalog(releases, packages, now) {
       // Where the build may send requests (SDK 1.3.0 manifests); core checks it against the
       // manifest at install. Manifests built before that have none, and neither does the entry.
       ...(network !== undefined ? { network } : {}),
+      // How core finds the service on the network (SDK 1.7.0 manifests); core compares it with
+      // the manifest at install, so the entry carries it exactly when the manifest does.
+      ...(discovery !== undefined ? { discovery } : {}),
     };
     const prerelease = release.prerelease || semver.prerelease(version) !== null;
     const list = byPlugin.get(name) ?? [];

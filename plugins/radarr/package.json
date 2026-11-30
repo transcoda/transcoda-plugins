@@ -17,7 +17,7 @@
   "devDependencies": {
     "@transcoda/plugin-arr-common": "workspace:*",
     "@transcoda/plugin-test-utils": "workspace:*",
-    "@transcoda/sdk": "1.5.0",
+    "@transcoda/sdk": "1.7.0",
     "zod": "4.6.7"
   }
 }

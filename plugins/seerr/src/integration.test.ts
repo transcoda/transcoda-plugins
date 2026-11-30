@@ -1,5 +1,5 @@
 import { integrationMetadata } from '@transcoda/sdk';
-import { fakePluginContext, runTest } from '@transcoda/sdk/testing';
+import { fakePluginContext, runDiscoveryMatch, runTest } from '@transcoda/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { integration } from './integration.ts';
 import { fixture, get, settings } from './test-util.ts';
@@ -82,5 +82,30 @@ describe('seerr integration', () => {
     expect(await runTest(integration, http)).toMatchObject({ ok: false, kind: 'other' });
     const dropped = fakePluginContext({ settings, responses: [get(STATUS, fixture('status'))] });
     expect(await runTest(integration, dropped)).toMatchObject({ ok: false, kind: 'unreachable' });
+  });
+});
+
+describe('discovery', () => {
+  const spec = () => integration.discovery ?? { setting: '', ports: [], probes: [] };
+  const STATUS = '/api/v1/status?checkUpdateAvailable=';
+  it('core finds Seerr under each of its Docker names, with the version it reports', () => {
+    expect(spec()).toMatchObject({
+      setting: 'url',
+      hostnames: ['jellyseerr', 'overseerr', 'seerr'],
+      ports: [5055],
+    });
+    expect(
+      runDiscoveryMatch(spec(), { [STATUS]: { body: JSON.stringify(fixture('status')) } }),
+    ).toEqual({
+      match: true,
+      version: '3.5.0',
+      name: null,
+    });
+  });
+
+  it('an answer without a commit tag is not Seerr', () => {
+    expect(runDiscoveryMatch(spec(), { [STATUS]: { body: { version: '3.5.0' } } }).match).toBe(
+      false,
+    );
   });
 });

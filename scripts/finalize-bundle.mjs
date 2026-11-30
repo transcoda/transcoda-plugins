@@ -87,6 +87,7 @@ const manifest = {
   triggers: announced.triggers,
   hooks: announced.hooks,
   network: announced.network,
+  ...(announced.discovery !== undefined ? { discovery: announced.discovery } : {}),
 };
 writeFileSync(
   `dist/${basename(dir)}-${pkg.version}.manifest.json`,

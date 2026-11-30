@@ -100,6 +100,33 @@ it('a plugin without an integration reaches nothing', () => {
   assert.deepEqual(manifest.network, []);
 });
 
+it("discovery is the integration's own description, and absent without one", () => {
+  const discovery = {
+    setting: 'url',
+    hostnames: ['demo'],
+    ports: [8080],
+    probes: [{ path: '/ping', json: [{ field: 'status', equals: 'OK' }] }],
+  };
+  const dir = plugin({
+    ...good,
+    integration: {
+      id: 'demo',
+      settings: { shape: { url: { description: 'Demo URL' } } },
+      allowedOrigins: ['$settings.url'],
+      discovery,
+    },
+  });
+  const r = run(dir);
+  assert.equal(r.status, 0, r.stderr);
+  const manifest = JSON.parse(readFileSync(join(dir, 'dist', 'demo-1.0.0.manifest.json'), 'utf8'));
+  assert.deepEqual(manifest.discovery, discovery);
+
+  const none = plugin(good);
+  assert.equal(run(none).status, 0);
+  const plain = JSON.parse(readFileSync(join(none, 'dist', 'demo-1.0.0.manifest.json'), 'utf8'));
+  assert.equal('discovery' in plain, false);
+});
+
 for (const [what, announce, pattern] of [
   ['name', { ...good, name: 'other' }, /manifest name 'other'/],
   ['version', { ...good, version: '1.0.1' }, /manifest version '1.0.1'/],
