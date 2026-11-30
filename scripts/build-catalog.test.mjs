@@ -347,6 +347,16 @@ it('plainText drops inline Markdown: links, code spans, bold, escapes', () => {
     'a *literal* star, snake_case kept',
   );
   assert.equal(plainText('  many\t spaces  '), 'many spaces');
+  assert.equal(
+    plainText('Read [the guide](https://example.invalid/guide_(advanced)).'),
+    'Read the guide.',
+  );
+  assert.equal(plainText('[a](https://example.invalid "Title") b'), 'a b');
+  // A code span's content stays literal: no bold, escape or link handling inside it.
+  assert.equal(
+    plainText('Fix `__init__` and `\\*` and `[x](y)` detection.'),
+    'Fix __init__ and \\* and [x](y) detection.',
+  );
 });
 
 it('caps the notes: at most MAX_NOTES per version, MAX_NOTE_TEXT characters each', () => {
@@ -357,6 +367,12 @@ it('caps the notes: at most MAX_NOTES per version, MAX_NOTE_TEXT characters each
   assert.equal(notes[0].type, 'breaking');
   assert.equal(notes[0].text.length, MAX_NOTE_TEXT);
   assert.ok(notes[0].text.endsWith('\u2026'));
+  // A hand-edited body with the breaking note last still keeps it, first.
+  const late = parseNotes(
+    `### Fixed\n\n${'- fix\n'.repeat(MAX_NOTES + 1)}\n### Breaking\n\n- Must change.\n`,
+  );
+  assert.equal(late.length, MAX_NOTES);
+  assert.deepEqual(late[0], { type: 'breaking', text: 'Must change.' });
   // Never half a surrogate pair at the cut.
   const emoji = parseNotes(`### New\n\n- ${'a'.repeat(MAX_NOTE_TEXT - 2)}${'\u{1F600}'.repeat(5)}`);
   assert.ok(emoji[0].text.length <= MAX_NOTE_TEXT);

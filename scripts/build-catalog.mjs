@@ -24,11 +24,20 @@ const TYPE_OF_HEADING = new Map(TYPES.map((type) => [HEADINGS[type], type]));
  * are left as they are. Cut to MAX_NOTE_TEXT.
  */
 export function plainText(text) {
+  // Code spans first, kept aside (behind a private-use marker, removed from the input) so their
+  // content stays literal (`__init__`, `\*`).
+  const spans = [];
   const plain = text
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (_, _ticks, code) => code.trim())
+    .replace(/\uE000/g, '')
+    .replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (_, _ticks, code) => {
+      spans.push(code.trim());
+      return `\uE000${spans.length - 1}\uE000`;
+    })
+    // A link destination may hold balanced parentheses (one level).
+    .replace(/!?\[([^\]]*)\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)/g, '$1')
     .replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, '$2')
     .replace(/\\([\\`*_{}[\]()#+\-.!>~|])/g, '$1')
+    .replace(/\uE000(\d+)\uE000/g, (_, i) => spans[Number(i)])
     .replace(/\s+/g, ' ')
     .trim();
   if (plain.length <= MAX_NOTE_TEXT) return plain;
@@ -65,9 +74,12 @@ export function parseNotes(body) {
       current.text += ` ${line.trim()}`;
     }
   }
+  // Heading order (breaking first) before the cap, so a hand-edited body never loses a breaking
+  // note to it; the sort is stable, so bullets keep their order within a type.
   return notes
     .map((n) => ({ type: n.type, text: plainText(n.text) }))
     .filter((n) => n.text !== '')
+    .sort((a, b) => TYPES.indexOf(a.type) - TYPES.indexOf(b.type))
     .slice(0, MAX_NOTES);
 }
 

@@ -239,11 +239,13 @@ New, Improved, Fixed and Breaking.
 The catalog carries them on to Transcoda: `scripts/build-catalog.mjs` reads them back from each
 release body (`parseNotes`, which follows `renderGroups` in `@transcoda/dev-config/changes`, the
 renderer `scripts/release-notes.mjs` uses) into the version's optional `notes`, a list of
-`{ "type": "breaking" | "new" | "improved" | "fixed", "text": "..." }` in that order. Transcoda's
-Plugins page shows them as "What's new". The text is plain text: inline Markdown is reduced to its
-text (a link to its link text; code spans, `**bold**` and `__bold__` lose their markers;
+`{ "type": "breaking" | "new" | "improved" | "fixed", "text": "..." }`, sorted by type in that
+order (a type keeps the body's order). Transcoda's Plugins page shows them as "What's new". The
+text is plain text: inline Markdown is reduced to its text (a link to its link text; code spans
+lose their backticks but keep their content literal; `**bold**` and `__bold__` lose their markers;
 backslash escapes are undone), and a single `*` or `_` stays as it is. A version has at most 20
-notes of at most 500 characters each (a longer one is cut and ends in `…`). A release without
+notes (the first ones by type, so a breaking note is never dropped) of at most 500 characters each
+(a longer one is cut and ends in `…`). A release without
 notes, or one whose body was written before this, gets no `notes` field. Editing a published
 release's notes on GitHub changes the catalog at its next run. Older cores ignore the field, as
 they did `network` and `discovery`: core's schema is a plain `z.object`, which drops keys it does
