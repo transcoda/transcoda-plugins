@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-11-30T19:44:00.344Z",
+  "generated": "2026-11-30T20:07:50.249Z",
   "plugins": [
     {
       "name": "bazarr",
@@ -141,6 +141,34 @@
           "size": 391882,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58173067",
           "releasedAt": "2026-10-21T11:02:12.000Z"
+        }
+      ]
+    },
+    {
+      "name": "emby",
+      "title": "Emby",
+      "description": "Emby plugin: asks Emby to rescan a file or the whole library after Transcoda replaces, moves or copies a file.",
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "sdk": "^1.2",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/emby-v1.0.0/emby-1.0.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/emby-v1.0.0/emby-1.0.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/emby-v1.0.0/emby-1.0.0.js.sig",
+          "sha256": "cd74ca5eb2e716a23d2a918f8ec6da4cb687a8555c0afe9f743389ce9b7754fc",
+          "size": 257991,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74264669",
+          "releasedAt": "2026-11-30T20:06:50.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Emby URL"
+            }
+          ]
         }
       ]
     },
@@ -314,6 +342,34 @@
           "size": 402223,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58173802",
           "releasedAt": "2026-10-21T11:04:29.000Z"
+        }
+      ]
+    },
+    {
+      "name": "plex",
+      "title": "Plex",
+      "description": "Plex plugin: asks Plex to scan the folder of a file, or its library, after Transcoda replaces, moves or copies a file.",
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "sdk": "^1.2",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/plex-v1.0.0/plex-1.0.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/plex-v1.0.0/plex-1.0.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/plex-v1.0.0/plex-1.0.0.js.sig",
+          "sha256": "8eead5632505d6dfbce600e7aa636984f549939526bc77f70df6c5becad9bf29",
+          "size": 254432,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74264643",
+          "releasedAt": "2026-11-30T20:06:48.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Plex Media Server URL"
+            }
+          ]
         }
       ]
     },
