@@ -4,10 +4,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { it } from 'node:test';
+import { groupEntries, renderGroups, TYPES } from '@transcoda/dev-config/changes';
 import fc from 'fast-check';
 import semver from 'semver';
 import { configureFastCheck } from '../test/fast-check.mjs';
-import { buildCatalog } from './build-catalog.mjs';
+import { buildCatalog, MAX_NOTE_TEXT, MAX_NOTES, parseNotes, plainText } from './build-catalog.mjs';
 
 const BASE = 'https://github.com/transcoda/transcoda-plugins/releases/download';
 const HEX = (c) => c.repeat(64);
@@ -255,6 +256,146 @@ it('property: the attestation line is read only as a whole line of its own', () 
         now,
       );
       assert.equal(inline.plugins[0].versions[0].attestation, null);
+    }),
+  );
+});
+
+// A release body as release.yml writes it (core line, attestation line, the by-hand line, then
+// scripts/release-notes.mjs's output), with an invented plugin's notes.
+const BODY = [
+  'Built against core `main`.',
+  '',
+  'Attestation: https://github.com/transcoda/transcoda-plugins/attestations/1',
+  '',
+  'Released by a run started by hand from `main` (`abc1234`), so the attestation names `main` as its source; the bundle is built from the tag `demo-v1.2.0`.',
+  '',
+  '### Breaking',
+  '',
+  '- The Demo node now needs the service URL; set it in the plugin settings after updating.',
+  '',
+  '### New',
+  '',
+  '- Demo can queue a file the moment the service imports it.',
+  '',
+  '### Improved',
+  '',
+  '- Faster lookups.',
+  '- The message now shows the path the service was asked about.',
+  '',
+  '### Fixed',
+  '',
+  '- A file whose container changed (for example `.mp4` to `.mkv`) is found again.',
+  '',
+].join('\n');
+
+it('reads the notes of a release body, by type, as plain text', () => {
+  assert.deepEqual(parseNotes(BODY), [
+    {
+      type: 'breaking',
+      text: 'The Demo node now needs the service URL; set it in the plugin settings after updating.',
+    },
+    { type: 'new', text: 'Demo can queue a file the moment the service imports it.' },
+    { type: 'improved', text: 'Faster lookups.' },
+    { type: 'improved', text: 'The message now shows the path the service was asked about.' },
+    {
+      type: 'fixed',
+      text: 'A file whose container changed (for example .mp4 to .mkv) is found again.',
+    },
+  ]);
+  const [version] = buildCatalog([release('demo', '1.2.0', { body: BODY })], packages, now)
+    .plugins[0].versions;
+  assert.deepEqual(
+    version.notes.map((n) => n.type),
+    ['breaking', 'new', 'improved', 'improved', 'fixed'],
+  );
+  assert.equal(
+    version.attestation,
+    'https://github.com/transcoda/transcoda-plugins/attestations/1',
+  );
+});
+
+it('a body without notes (an older release) gives a version without notes', () => {
+  for (const body of [
+    'Built against core `m3-plugins`.',
+    'Built against core `main`.\n\nAttestation: https://github.com/transcoda/transcoda-plugins/attestations/1\n',
+    '',
+    '### Highlights\n\n- not a note heading',
+  ]) {
+    assert.deepEqual(parseNotes(body), []);
+    const [version] = buildCatalog([release('demo', '1.0.0', { body })], packages, now).plugins[0]
+      .versions;
+    assert.equal('notes' in version, false);
+  }
+  assert.deepEqual(parseNotes(undefined), []);
+});
+
+it('reads CRLF bodies, continuation lines and stops at another heading', () => {
+  const body =
+    '### Fixed\r\n\r\n- One\r\n  continued here.\r\n- Two\r\n\r\n## Checksums\r\n\r\n- not a note\r\n';
+  assert.deepEqual(parseNotes(body), [
+    { type: 'fixed', text: 'One continued here.' },
+    { type: 'fixed', text: 'Two' },
+  ]);
+});
+
+it('plainText drops inline Markdown: links, code spans, bold, escapes', () => {
+  assert.equal(plainText('See [the guide](https://example.invalid/guide).'), 'See the guide.');
+  assert.equal(plainText('Use ``a `b` c`` and `x`.'), 'Use a `b` c and x.');
+  assert.equal(plainText('**Important:** __now__ works'), 'Important: now works');
+  assert.equal(
+    plainText('a \\*literal\\* star, snake_case kept'),
+    'a *literal* star, snake_case kept',
+  );
+  assert.equal(plainText('  many\t spaces  '), 'many spaces');
+  assert.equal(
+    plainText('Read [the guide](https://example.invalid/guide_(advanced)).'),
+    'Read the guide.',
+  );
+  assert.equal(plainText('[a](https://example.invalid "Title") b'), 'a b');
+  // A code span's content stays literal: no bold, escape or link handling inside it.
+  assert.equal(
+    plainText('Fix `__init__` and `\\*` and `[x](y)` detection.'),
+    'Fix __init__ and \\* and [x](y) detection.',
+  );
+});
+
+it('caps the notes: at most MAX_NOTES per version, MAX_NOTE_TEXT characters each', () => {
+  const long = 'word '.repeat(200);
+  const body = `### Breaking\n\n- ${long}\n\n### Fixed\n\n${'- fix\n'.repeat(MAX_NOTES + 5)}`;
+  const notes = parseNotes(body);
+  assert.equal(notes.length, MAX_NOTES);
+  assert.equal(notes[0].type, 'breaking');
+  assert.equal(notes[0].text.length, MAX_NOTE_TEXT);
+  assert.ok(notes[0].text.endsWith('\u2026'));
+  // A hand-edited body with the breaking note last still keeps it, first.
+  const late = parseNotes(
+    `### Fixed\n\n${'- fix\n'.repeat(MAX_NOTES + 1)}\n### Breaking\n\n- Must change.\n`,
+  );
+  assert.equal(late.length, MAX_NOTES);
+  assert.deepEqual(late[0], { type: 'breaking', text: 'Must change.' });
+  // Never half a surrogate pair at the cut.
+  const emoji = parseNotes(`### New\n\n- ${'a'.repeat(MAX_NOTE_TEXT - 2)}${'\u{1F600}'.repeat(5)}`);
+  assert.ok(emoji[0].text.length <= MAX_NOTE_TEXT);
+  assert.doesNotMatch(emoji[0].text, /[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
+});
+
+it('property: what release-notes.mjs renders reads back as the same notes', () => {
+  // Note text as parseNote() leaves it: one line, trimmed, no Markdown markers.
+  const text = fc
+    .string({ minLength: 1, maxLength: 200 })
+    .map((s) =>
+      s
+        .replace(/[`*_[\]()\\#]/g, 'x')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    )
+    .filter((s) => s !== '');
+  const entry = fc.record({ type: fc.constantFrom(...TYPES), text });
+  fc.assert(
+    fc.property(fc.array(entry, { maxLength: MAX_NOTES }), (entries) => {
+      const grouped = groupEntries(entries);
+      const body = `Built against core \`main\`.\n\nAttestation: https://example.invalid/a\n\n${renderGroups(grouped, 3)}`;
+      assert.deepEqual(parseNotes(body), grouped);
     }),
   );
 });

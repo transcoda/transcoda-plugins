@@ -6,9 +6,82 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { HEADINGS, TYPES } from '@transcoda/dev-config/changes';
 import semver from 'semver';
 
 const SHA256 = /^[0-9a-f]{64}$/;
+
+/** At most this many notes per version; the rest are dropped (breaking ones come first). */
+export const MAX_NOTES = 20;
+/** A note's text is cut to this many characters, ending in an ellipsis. */
+export const MAX_NOTE_TEXT = 500;
+
+const TYPE_OF_HEADING = new Map(TYPES.map((type) => [HEADINGS[type], type]));
+
+/**
+ * A note's text without inline Markdown: link text instead of the link, code spans and
+ * bold without their markers, backslash escapes undone, whitespace collapsed. Single `*` or `_`
+ * are left as they are. Cut to MAX_NOTE_TEXT.
+ */
+export function plainText(text) {
+  // Code spans first, kept aside (behind a private-use marker, removed from the input) so their
+  // content stays literal (`__init__`, `\*`).
+  const spans = [];
+  const plain = text
+    .replace(/\uE000/g, '')
+    .replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (_, _ticks, code) => {
+      spans.push(code.trim());
+      return `\uE000${spans.length - 1}\uE000`;
+    })
+    // A link destination may hold balanced parentheses (one level).
+    .replace(/!?\[([^\]]*)\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+"[^"]*")?\)/g, '$1')
+    .replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, '$2')
+    .replace(/\\([\\`*_{}[\]()#+\-.!>~|])/g, '$1')
+    .replace(/\uE000(\d+)\uE000/g, (_, i) => spans[Number(i)])
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (plain.length <= MAX_NOTE_TEXT) return plain;
+  // Never end on half a surrogate pair: core counts UTF-16 code units, as this does.
+  const cut = plain.slice(0, MAX_NOTE_TEXT - 1).replace(/[\uD800-\uDBFF]$/, '');
+  return `${cut.trimEnd()}\u2026`;
+}
+
+/**
+ * The release notes in a release body, as scripts/release-notes.mjs renders them (renderGroups
+ * from @transcoda/dev-config/changes): a `### Breaking|New|Improved|Fixed` heading, then one
+ * `- ` bullet per note. A line under a bullet that is not a bullet itself continues it (a body
+ * edited by hand); any other heading ends the section. [] for a body without notes.
+ */
+export function parseNotes(body) {
+  const notes = [];
+  let type = null;
+  let current = null;
+  for (const line of (body ?? '').split(/\r?\n/)) {
+    const heading = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
+    if (heading) {
+      type = TYPE_OF_HEADING.get(heading[1]) ?? null;
+      current = null;
+      continue;
+    }
+    if (type === null) continue;
+    const bullet = /^[-*]\s+(.*)$/.exec(line);
+    if (bullet) {
+      current = { type, text: bullet[1] };
+      notes.push(current);
+    } else if (line.trim() === '') {
+      current = null;
+    } else if (current !== null) {
+      current.text += ` ${line.trim()}`;
+    }
+  }
+  // Heading order (breaking first) before the cap, so a hand-edited body never loses a breaking
+  // note to it; the sort is stable, so bullets keep their order within a type.
+  return notes
+    .map((n) => ({ type: n.type, text: plainText(n.text) }))
+    .filter((n) => n.text !== '')
+    .sort((a, b) => TYPES.indexOf(a.type) - TYPES.indexOf(b.type))
+    .slice(0, MAX_NOTES);
+}
 
 function parseBody(body) {
   const core = /Built against core `([^`\s]+)`/.exec(body ?? '')?.[1];
@@ -54,6 +127,7 @@ export function buildCatalog(releases, packages, now) {
       throw new Error(`${label}: manifest discovery must be an object`);
     }
     const { coreTested, attestation } = parseBody(release.body);
+    const notes = parseNotes(release.body);
     const entry = {
       version,
       sdk: release.manifest.sdk,
@@ -71,6 +145,9 @@ export function buildCatalog(releases, packages, now) {
       // How core finds the service on the network (SDK 1.7.0 manifests); core compares it with
       // the manifest at install, so the entry carries it exactly when the manifest does.
       ...(discovery !== undefined ? { discovery } : {}),
+      // The release notes from the release body, for core's "What's new". A release without
+      // notes has none; older cores ignore the field, as they did network and discovery.
+      ...(notes.length > 0 ? { notes } : {}),
     };
     const prerelease = release.prerelease || semver.prerelease(version) !== null;
     const list = byPlugin.get(name) ?? [];
