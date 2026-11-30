@@ -161,7 +161,7 @@ pnpm bundle
 ### Property tests
 
 Some tests are properties checked on random input with [fast-check](https://fast-check.dev):
-path matching (`packages/arr-common`, `packages/media-server`, Plex), the Discord and ntfy length limits, title
+path matching (`packages/arr-common`, `packages/media-server`, Plex), the Discord, Slack and ntfy length limits, title
 parsing (TMDB), failure reasons, the catalog and the blocklist check. Each property runs
 `FC_NUM_RUNS` cases (100 when unset, so `pnpm check` stays fast; the nightly runs 10000) from a
 new random seed every run; `test/fast-check.mjs` sets this for Vitest (through `test/setup.ts`)

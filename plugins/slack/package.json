@@ -1,0 +1,22 @@
+{
+  "name": "@transcoda/plugin-slack",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Slack plugin: posts a message to a channel through an incoming webhook when a job is done or a result waits for approval, and optionally when a job fails.",
+  "license": "GPL-3.0-only",
+  "transcoda": {
+    "sdk": "^1",
+    "title": "Slack"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bundle": "tsdown && node ../../scripts/finalize-bundle.mjs"
+  },
+  "devDependencies": {
+    "@transcoda/plugin-test-utils": "workspace:*",
+    "@transcoda/sdk": "1.7.0",
+    "zod": "4.6.7"
+  }
+}

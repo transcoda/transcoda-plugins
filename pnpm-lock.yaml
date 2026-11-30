@@ -375,6 +375,18 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  plugins/slack:
+    devDependencies:
+      '@transcoda/plugin-test-utils':
+        specifier: workspace:*
+        version: link:../../packages/test-utils
+      '@transcoda/sdk':
+        specifier: 1.7.0
+        version: 1.7.0
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   plugins/sonarr:
     devDependencies:
       '@transcoda/plugin-arr-common':
