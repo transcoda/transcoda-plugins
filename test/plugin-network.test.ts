@@ -11,6 +11,7 @@ import jellyfin from '../plugins/jellyfin/src/index.ts';
 import ntfy from '../plugins/ntfy/src/index.ts';
 import radarr from '../plugins/radarr/src/index.ts';
 import seerr from '../plugins/seerr/src/index.ts';
+import slack from '../plugins/slack/src/index.ts';
 import sonarr from '../plugins/sonarr/src/index.ts';
 import tmdb from '../plugins/tmdb/src/index.ts';
 // @ts-expect-error: a plain .mjs script without types
@@ -26,6 +27,7 @@ const EXPECTED = [
   [ntfy, url('ntfy server')],
   [radarr, url('Radarr URL')],
   [seerr, url('Seerr URL')],
+  [slack, [{ origin: 'https://hooks.slack.com' }]],
   [sonarr, url('Sonarr URL')],
   [tmdb, [{ origin: 'https://api.themoviedb.org' }]],
 ] as const;
