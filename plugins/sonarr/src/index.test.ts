@@ -7,7 +7,7 @@ describe('sonarr plugin manifest', () => {
     const m = pluginManifest(plugin);
     expect(m).toMatchObject({
       name: 'sonarr',
-      version: '1.2.0',
+      version: '1.3.0',
       sdk: '^1.1',
       nodes: ['sonarr:original-language', 'sonarr:rescan', 'sonarr:replace-damaged'],
       integration: 'sonarr',
