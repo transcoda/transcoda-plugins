@@ -1,13 +1,53 @@
 {
   "schema": 1,
-  "generated": "2026-11-28T15:01:30.162Z",
+  "generated": "2026-11-30T16:17:41.219Z",
   "plugins": [
     {
       "name": "bazarr",
       "title": "Bazarr",
       "description": "Bazarr plugin: reads which subtitles Bazarr has for a file, asks it to fetch missing ones before a rewrite, and asks it to rescan after the file is replaced.",
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": [
+        {
+          "version": "1.1.0",
+          "sdk": "^1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/bazarr-v1.1.0/bazarr-1.1.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/bazarr-v1.1.0/bazarr-1.1.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/bazarr-v1.1.0/bazarr-1.1.0.js.sig",
+          "sha256": "f2d23552c0784861348a5c19658acf8871619200b8a9f6c0668383899049be79",
+          "size": 270167,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74140248",
+          "releasedAt": "2026-11-30T15:34:04.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Bazarr URL"
+            }
+          ],
+          "discovery": {
+            "setting": "url",
+            "hostnames": [
+              "bazarr"
+            ],
+            "ports": [
+              6767
+            ],
+            "probes": [
+              {
+                "path": "/api/system/ping",
+                "json": [
+                  {
+                    "field": "status",
+                    "equals": "OK"
+                  }
+                ]
+              }
+            ]
+          }
+        },
         {
           "version": "1.0.1",
           "sdk": "^1",
@@ -47,7 +87,7 @@
     {
       "name": "discord",
       "title": "Discord",
-      "description": "Discord plugin: posts a message to a channel through a webhook when a job is done, and optionally when a job fails.",
+      "description": "Discord plugin: posts a message to a channel through a webhook when a job is done or a result waits for approval, and optionally when a job fails.",
       "latest": "1.0.2",
       "versions": [
         {
@@ -108,8 +148,57 @@
       "name": "jellyfin",
       "title": "Jellyfin",
       "description": "Jellyfin plugin: asks Jellyfin to rescan a file or the whole library after Transcoda replaces a file.",
-      "latest": "1.0.2",
+      "latest": "1.1.0",
       "versions": [
+        {
+          "version": "1.1.0",
+          "sdk": "^1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/jellyfin-v1.1.0/jellyfin-1.1.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/jellyfin-v1.1.0/jellyfin-1.1.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/jellyfin-v1.1.0/jellyfin-1.1.0.js.sig",
+          "sha256": "d033411bdee359bd9d57f8e4355c61f1bbc3f4ecff1d2117015874a61a2335e7",
+          "size": 259205,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/73859050",
+          "releasedAt": "2026-11-30T02:46:01.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Jellyfin URL"
+            }
+          ],
+          "discovery": {
+            "setting": "url",
+            "hostnames": [
+              "jellyfin"
+            ],
+            "ports": [
+              8096
+            ],
+            "probes": [
+              {
+                "path": "/System/Info/Public",
+                "json": [
+                  {
+                    "field": "ProductName",
+                    "equals": "Jellyfin Server"
+                  }
+                ]
+              }
+            ],
+            "version": {
+              "probe": 0,
+              "field": "Version"
+            },
+            "name": {
+              "probe": 0,
+              "field": "ServerName"
+            },
+            "broadcast": "jellyfin"
+          }
+        },
         {
           "version": "1.0.2",
           "sdk": "^1",
@@ -169,7 +258,7 @@
     {
       "name": "ntfy",
       "title": "ntfy",
-      "description": "ntfy plugin: sends a push through ntfy when a job is done, and optionally when a job fails.",
+      "description": "ntfy plugin: sends a push through ntfy when a job is done or a result waits for approval, and optionally when a job fails.",
       "latest": "1.0.2",
       "versions": [
         {
@@ -232,8 +321,60 @@
       "name": "radarr",
       "title": "Radarr",
       "description": "Radarr plugin: reads a movie's original language, rescans the movie after a file is replaced and replaces a damaged file.",
-      "latest": "1.2.0",
+      "latest": "1.3.0",
       "versions": [
+        {
+          "version": "1.3.0",
+          "sdk": "^1.1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/radarr-v1.3.0/radarr-1.3.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/radarr-v1.3.0/radarr-1.3.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/radarr-v1.3.0/radarr-1.3.0.js.sig",
+          "sha256": "5105e701e8583dcd9f55af72d68858c3a790ed547d45b5b423e6140aa7bb6431",
+          "size": 281429,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74140215",
+          "releasedAt": "2026-11-30T15:34:00.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Radarr URL"
+            }
+          ],
+          "discovery": {
+            "setting": "url",
+            "hostnames": [
+              "radarr"
+            ],
+            "ports": [
+              7878
+            ],
+            "probes": [
+              {
+                "path": "/ping",
+                "json": [
+                  {
+                    "field": "status",
+                    "equals": "OK"
+                  }
+                ]
+              },
+              {
+                "path": "/login",
+                "bodyIncludes": "<title>Login - Radarr</title>"
+              },
+              {
+                "path": "/Content/manifest.json",
+                "read": true
+              }
+            ],
+            "name": {
+              "probe": 2,
+              "field": "name"
+            }
+          }
+        },
         {
           "version": "1.2.0",
           "sdk": "^1.1",
@@ -322,8 +463,58 @@
       "name": "seerr",
       "title": "Seerr",
       "description": "Seerr plugin (Jellyseerr, Overseerr): checks whether a title was requested, by whom and when.",
-      "latest": "1.0.1",
+      "latest": "1.1.0",
       "versions": [
+        {
+          "version": "1.1.0",
+          "sdk": "^1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/seerr-v1.1.0/seerr-1.1.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/seerr-v1.1.0/seerr-1.1.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/seerr-v1.1.0/seerr-1.1.0.js.sig",
+          "sha256": "3547e60a5ccec7d3ddb9d09bd1fbb795f2ff44219e863e6eb0d14cfc385c0961",
+          "size": 258588,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/73859125",
+          "releasedAt": "2026-11-30T02:46:21.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Seerr URL"
+            }
+          ],
+          "discovery": {
+            "setting": "url",
+            "hostnames": [
+              "jellyseerr",
+              "overseerr",
+              "seerr"
+            ],
+            "ports": [
+              5055
+            ],
+            "probes": [
+              {
+                "path": "/api/v1/status?checkUpdateAvailable=",
+                "json": [
+                  {
+                    "field": "version",
+                    "present": true
+                  },
+                  {
+                    "field": "commitTag",
+                    "present": true
+                  }
+                ]
+              }
+            ],
+            "version": {
+              "probe": 0,
+              "field": "version"
+            }
+          }
+        },
         {
           "version": "1.0.1",
           "sdk": "^1",
@@ -364,8 +555,60 @@
       "name": "sonarr",
       "title": "Sonarr",
       "description": "Sonarr plugin: reads a series' original language, rescans the series after a file is replaced and replaces a damaged file.",
-      "latest": "1.2.0",
+      "latest": "1.3.0",
       "versions": [
+        {
+          "version": "1.3.0",
+          "sdk": "^1.1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/sonarr-v1.3.0/sonarr-1.3.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/sonarr-v1.3.0/sonarr-1.3.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/sonarr-v1.3.0/sonarr-1.3.0.js.sig",
+          "sha256": "bb589dc96e91267fa4c3f9a92721d0debf9d9b810fba6ddb04ac9159aa73bbc7",
+          "size": 282900,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74140138",
+          "releasedAt": "2026-11-30T15:33:50.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Sonarr URL"
+            }
+          ],
+          "discovery": {
+            "setting": "url",
+            "hostnames": [
+              "sonarr"
+            ],
+            "ports": [
+              8989
+            ],
+            "probes": [
+              {
+                "path": "/ping",
+                "json": [
+                  {
+                    "field": "status",
+                    "equals": "OK"
+                  }
+                ]
+              },
+              {
+                "path": "/login",
+                "bodyIncludes": "<title>Login - Sonarr</title>"
+              },
+              {
+                "path": "/Content/manifest.json",
+                "read": true
+              }
+            ],
+            "name": {
+              "probe": 2,
+              "field": "name"
+            }
+          }
+        },
         {
           "version": "1.2.0",
           "sdk": "^1.1",
