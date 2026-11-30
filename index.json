@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-11-30T16:17:41.219Z",
+  "generated": "2026-11-30T19:44:00.344Z",
   "plugins": [
     {
       "name": "bazarr",
@@ -548,6 +548,33 @@
           "size": 359737,
           "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/58181023",
           "releasedAt": "2026-10-21T11:26:33.000Z"
+        }
+      ]
+    },
+    {
+      "name": "slack",
+      "title": "Slack",
+      "description": "Slack plugin: posts a message to a channel through an incoming webhook when a job is done or a result waits for approval, and optionally when a job fails.",
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "sdk": "^1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/slack-v1.0.0/slack-1.0.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/slack-v1.0.0/slack-1.0.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/slack-v1.0.0/slack-1.0.0.js.sig",
+          "sha256": "71235deadfb62268756bf228f53c48dc623c8b2b3fdda460fa88976bdeca82f8",
+          "size": 259417,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74255769",
+          "releasedAt": "2026-11-30T19:43:11.000Z",
+          "network": [
+            {
+              "origin": "https://hooks.slack.com"
+            }
+          ]
         }
       ]
     },
