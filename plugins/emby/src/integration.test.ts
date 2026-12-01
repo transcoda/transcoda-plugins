@@ -1,5 +1,5 @@
 import { FetchTimeout, integrationMetadata } from '@transcoda/sdk';
-import { fakePluginContext, runTest } from '@transcoda/sdk/testing';
+import { fakePluginContext, runDiscoveryMatch, runTest } from '@transcoda/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { embyBase } from './auth.ts';
 import { integration } from './integration.ts';
@@ -119,5 +119,48 @@ describe('embyBase', () => {
     expect(base('http://emby:8096/emby')).toBe('http://emby:8096/emby');
     expect(base('http://emby:8096/emby/')).toBe('http://emby:8096/emby');
     expect(base('https://example.invalid/media')).toBe('https://example.invalid/media/emby');
+  });
+});
+
+describe('discovery', () => {
+  const spec = () => integration.discovery ?? { setting: '', ports: [], probes: [] };
+  const pub = embyFixture('system-info-public');
+
+  it('core finds Emby by its public system info, with version and name', () => {
+    expect(spec()).toMatchObject({ setting: 'url', hostnames: ['emby'], ports: [8096] });
+    expect(runDiscoveryMatch(spec(), { '/System/Info/Public': { body: pub } })).toEqual({
+      match: true,
+      version: '4.9.1.80',
+      name: 'Example Emby',
+    });
+  });
+
+  it('Emby sends no ProductName; matching does not need one', () => {
+    expect(pub).not.toHaveProperty('ProductName');
+  });
+
+  it('Jellyfin, which answers the same path, is not Emby', () => {
+    // Jellyfin's public system info, as in test/fixtures/jellyfin/system-info-public.json.
+    const jellyfin = {
+      LocalAddress: 'http://192.0.2.10:8096',
+      ServerName: 'Example Jellyfin',
+      Version: '12.2.0',
+      ProductName: 'Jellyfin Server',
+      OperatingSystem: '',
+      Id: '0123456789abcdef0123456789abcdef',
+      StartupWizardCompleted: true,
+    };
+    expect(runDiscoveryMatch(spec(), { '/System/Info/Public': { body: jellyfin } }).match).toBe(
+      false,
+    );
+  });
+
+  it('a server that answers without a version or id is not Emby', () => {
+    const { Version: _v, ...noVersion } = pub as Record<string, unknown>;
+    expect(
+      runDiscoveryMatch(spec(), {
+        '/System/Info/Public': { body: noVersion as typeof pub },
+      }).match,
+    ).toBe(false);
   });
 });

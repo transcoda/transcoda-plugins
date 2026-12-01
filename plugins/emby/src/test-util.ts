@@ -5,7 +5,9 @@ import { fakeHookContext, type fakePluginContext } from '@transcoda/sdk/testing'
 
 type JsonValue = PluginFetchResponse['body'];
 
-export function embyFixture(name: 'system-info' | 'virtual-folders'): JsonValue {
+export function embyFixture(
+  name: 'system-info' | 'system-info-public' | 'virtual-folders',
+): JsonValue {
   const path = fileURLToPath(new URL(`../../../test/fixtures/emby/${name}.json`, import.meta.url));
   return JSON.parse(readFileSync(path, 'utf8')) as JsonValue;
 }

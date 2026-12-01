@@ -97,5 +97,26 @@ export const integration = defineIntegration({
     allowInsecureTls: allowInsecureTls(),
   }),
   allowedOrigins: ['$settings.url'],
+  // The anonymous public system info, which Emby also answers at the root. Emby's has no
+  // ProductName; its LocalAddresses list is what tells it from Jellyfin's answer on the same path
+  // (Jellyfin has ProductName "Jellyfin Server" and no LocalAddresses). The version and server
+  // name are the ones it reports.
+  discovery: {
+    setting: 'url',
+    hostnames: ['emby'],
+    ports: [8096],
+    probes: [
+      {
+        path: '/System/Info/Public',
+        json: [
+          { field: 'Version', present: true },
+          { field: 'Id', present: true },
+        ],
+        bodyIncludes: '"LocalAddresses"',
+      },
+    ],
+    version: { probe: 0, field: 'Version' },
+    name: { probe: 0, field: 'ServerName' },
+  },
   test,
 });
