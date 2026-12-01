@@ -6,7 +6,7 @@ describe('radarr plugin', () => {
   it('has the manifest the plan fixes', () => {
     expect(pluginManifest(plugin)).toMatchObject({
       name: 'radarr',
-      version: '1.3.0',
+      version: '1.4.0',
       sdk: '^1.6',
       nodes: ['radarr:original-language', 'radarr:rescan', 'radarr:replace-damaged'],
       nodeVersions: [
