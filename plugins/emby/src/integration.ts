@@ -97,5 +97,17 @@ export const integration = defineIntegration({
     allowInsecureTls: allowInsecureTls(),
   }),
   allowedOrigins: ['$settings.url'],
+  // The anonymous public system info, which Emby also answers at the root (Jellyfin answers the
+  // same path as "Jellyfin Server"); the version and server name are the ones it reports.
+  discovery: {
+    setting: 'url',
+    hostnames: ['emby'],
+    ports: [8096],
+    probes: [
+      { path: '/System/Info/Public', json: [{ field: 'ProductName', equals: 'Emby Server' }] },
+    ],
+    version: { probe: 0, field: 'Version' },
+    name: { probe: 0, field: 'ServerName' },
+  },
   test,
 });

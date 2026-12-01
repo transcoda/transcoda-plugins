@@ -18,7 +18,7 @@ fictional (`Example Show`, `Example Movie`), addresses are documentation address
 | `arr/` | Sonarr and Radarr `system/status`, `config/mediamanagement`, `series`, `episodefile`, `episode`, `movie`, `moviefile`, `history` (movie, series), `blocklist` (one page each), and a `command` in the queued, completed and failed states |
 | `webhooks/` | What Sonarr and Radarr POST: download, upgrade, import complete, rename, test (phase 3 reads these; recorded now so the shapes are settled) |
 | `jellyfin/` | `System/Info/Public` (no auth) and `System/Info` (authenticated) |
-| `emby/` | `System/Info` and `Library/VirtualFolders/Query` (two libraries, one with two folders), from the Emby REST API reference |
+| `emby/` | `System/Info/Public` (no auth), `System/Info` and `Library/VirtualFolders/Query` (two libraries, one with two folders), from the Emby REST API reference |
 | `plex/` | `identity` (no auth) and `library/sections/all` (three libraries, one folder inside another's), from the Plex Media Server API reference, as JSON (`Accept: application/json`) |
 | `bazarr/` | `api/system/status`, `api/series`, `api/episodes` (series 1), `api/movies`, and `api/movies` for one movie (`radarrid[]=7`); `Example Show` and `Example Show 2` again, one episode with an external `en` subtitle and an embedded forced `de` one |
 | `seerr/` | Seerr (Jellyseerr/Overseerr v1 API) `status`, `auth/me`, a requested and an unrequested movie, a requested show, and a `search` with a movie, a show and a person; users are the fictional `Alex` and `alex@example.invalid` |
