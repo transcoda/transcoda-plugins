@@ -2,7 +2,7 @@
   "name": "@transcoda/plugin-emby",
   "private": true,
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Emby plugin: asks Emby to rescan a file or the whole library after Transcoda replaces, moves or copies a file.",
   "license": "GPL-3.0-only",
   "transcoda": {
