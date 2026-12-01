@@ -51,7 +51,11 @@ describe('radarr:rescan run', () => {
   it('rescans the movie and reports the file as listed', async () => {
     const ctx = ctxWith(happy());
     const res = await runFinishRun(rescan, runContext(ctx), {});
-    expect(res).toEqual({ ok: true, message: `Radarr lists ${FILE} (Example Movie (2019))` });
+    expect(res).toEqual({
+      ok: true,
+      message: `Radarr lists ${FILE} (Example Movie (2019))`,
+      output: 'listed',
+    });
     const post = ctx.calls.find((c) => c.method === 'POST');
     expect(post?.body).toEqual({ name: 'RescanMovie', movieId: 11 });
     expect(post?.timeoutMs).toBe(10_000);
@@ -69,7 +73,11 @@ describe('radarr:rescan run', () => {
     ]);
     const p = runFinishRun(rescan, runContext(ctx), {});
     await vi.advanceTimersByTimeAsync(5000);
-    expect(await p).toEqual({ ok: true, message: `Radarr lists ${FILE} (Example Movie (2019))` });
+    expect(await p).toEqual({
+      ok: true,
+      message: `Radarr lists ${FILE} (Example Movie (2019))`,
+      output: 'listed',
+    });
     expect(ctx.calls.filter((c) => c.url === POLL_URL)).toHaveLength(2);
   });
 
@@ -83,7 +91,11 @@ describe('radarr:rescan run', () => {
       { match: { url: FILE_URL }, body: listing(newPath) },
     ]);
     const res = await runFinishRun(rescan, runContext(ctx, { newPath }), {});
-    expect(res).toEqual({ ok: true, message: `Radarr lists ${newPath} (Example Movie (2019))` });
+    expect(res).toEqual({
+      ok: true,
+      message: `Radarr lists ${newPath} (Example Movie (2019))`,
+      output: 'listed',
+    });
   });
 
   it('accepts a trailing slash difference in the listed path', async () => {
@@ -103,6 +115,7 @@ describe('radarr:rescan run', () => {
     expect(res).toEqual({
       ok: false,
       message: `Radarr does not list ${FILE} after rescan; Example Movie (2019) may show as missing`,
+      output: 'missing',
     });
   });
 
@@ -125,7 +138,11 @@ describe('radarr:rescan run', () => {
       { match: { url: FILE_URL }, body: listing(newPath) },
     ]);
     const res = await runFinishRun(rescan, runContext(ctx, { newPath }), {});
-    expect(res).toEqual({ ok: true, message: `Radarr lists ${newPath} (Example Movie (2019))` });
+    expect(res).toEqual({
+      ok: true,
+      message: `Radarr lists ${newPath} (Example Movie (2019))`,
+      output: 'listed',
+    });
     expect(ctx.calls.filter((c) => c.method === 'POST')).toHaveLength(1);
   });
 
@@ -143,6 +160,7 @@ describe('radarr:rescan run', () => {
       ok: false,
       message:
         'Radarr does not know /data/other/a.mkv, which is outside its root folders (/data/movies): add a path mapping in the Radarr settings; nothing was rescanned',
+      output: 'missing',
     });
     expect(ctx.calls.some((c) => c.method === 'POST')).toBe(false);
   });
@@ -155,7 +173,11 @@ describe('radarr:rescan run', () => {
       runContext(ctx, { originalPath: local, newPath: local }),
       {},
     );
-    expect(res).toEqual({ ok: true, message: `Radarr lists ${FILE} (Example Movie (2019))` });
+    expect(res).toEqual({
+      ok: true,
+      message: `Radarr lists ${FILE} (Example Movie (2019))`,
+      output: 'listed',
+    });
   });
 
   it('does nothing when Radarr does not know the file', async () => {
@@ -168,6 +190,7 @@ describe('radarr:rescan run', () => {
     expect(res).toEqual({
       ok: false,
       message: `Radarr does not know ${FILE}; nothing was rescanned`,
+      output: 'missing',
     });
     expect(ctx.calls.some((c) => c.method === 'POST')).toBe(false);
   });

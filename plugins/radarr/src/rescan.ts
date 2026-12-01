@@ -1,11 +1,11 @@
-import { rescanAndVerify } from '@transcoda/plugin-arr-common';
+import { RESCAN_MIGRATIONS, RESCAN_OUTPUTS, rescanAndVerify } from '@transcoda/plugin-arr-common';
 import { defineNode } from '@transcoda/sdk';
 import { z } from 'zod';
 import { findMovieForPath, movieFiles, movieLabel } from './find.ts';
 
 export const rescan = defineNode({
   type: 'radarr:rescan',
-  version: 1,
+  version: 2,
   kind: 'finish',
   finishPhase: 'library-manager',
   title: 'Rescan in Radarr',
@@ -13,7 +13,8 @@ export const rescan = defineNode({
     'After the file is replaced, rescans its movie in Radarr and checks the file is listed.',
   icon: 'refresh',
   inputs: [{ id: 'file', label: 'File', type: 'file' }],
-  outputs: [],
+  outputs: RESCAN_OUTPUTS,
+  migrations: RESCAN_MIGRATIONS,
   settings: z.object({
     timeoutSeconds: z
       .number()

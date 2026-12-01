@@ -84,13 +84,25 @@ describe('keep-my-languages-plugins example vs the real plugin definitions', () 
   });
 
   it.each(pluginNodes.map((n) => [n.type, n] as const))(
-    '%s: a real definition, current version, settings that parse',
+    '%s: a real definition, a version that runs, settings that parse',
     (type, node) => {
       const def = defs.get(type);
       expect(def, `no definition for ${type}`).toBeDefined();
       if (!def) return;
-      expect(node.typeVersion).toBe(def.version);
-      const parsed = parseSettings(def, node.settings);
+      // An older version still runs when only `safe` steps lead to the current one: the plugin host
+      // migrates the settings at call time (core's docs/plugin-sdk.md, "Node versions and migrations").
+      let version = node.typeVersion;
+      let settings = node.settings;
+      while (version < def.version) {
+        const step = def.migrations?.find((m) => m.from === version);
+        expect(step, `no migration from v${version} for ${type}`).toBeDefined();
+        if (!step) return;
+        expect(step.risk, `v${version} → v${step.to} of ${type} needs a review`).toBe('safe');
+        settings = step.migrate(settings);
+        version = step.to;
+      }
+      expect(version).toBe(def.version);
+      const parsed = parseSettings(def, settings);
       expect(parsed, JSON.stringify(parsed)).toMatchObject({ ok: true });
     },
   );
@@ -132,7 +144,8 @@ describe('keep-my-languages-plugins example vs the real plugin definitions', () 
     ]);
     for (const node of finishers) {
       const def = defs.get(node.type);
-      expect(def?.outputs).toEqual([]);
+      // A finish step's outputs (SDK 1.6, Sonarr's Rescan) are file outputs only.
+      expect(def?.outputs.every((p) => p.type === 'file')).toBe(true);
       const fromWriter = example.edges.some(
         (e) => e.from.node === writer?.id && e.to.node === node.id && e.to.port === 'file',
       );
