@@ -77,10 +77,11 @@ default export (the bare name; `package.json` keeps `@transcoda/plugin-example`)
   `package.json` declares the SDK versions it runs on; the plugin host checks it against the
   running core's SDK version before loading the plugin. The range starts at the SDK minor whose
   features the plugin uses: `^1.1` for `damagedOnly` or an output's `shownWhen`, `^1.2` for
-  `roots` in an integration test result, `^1.3` for `pluginNetwork`. `pnpm check-plugins` checks
-  that the pinned SDK satisfies the range and finds `damagedOnly`, `shownWhen` and
-  `pluginNetwork` in the plugin's source and the workspace packages it uses; it cannot find
-  `roots` reliably, so check that one by hand.
+  `roots` in an integration test result, `^1.3` for `pluginNetwork`, `^1.6` for a finish node
+  with outputs (Sonarr's and Radarr's Rescan). `pnpm check-plugins` checks that the pinned SDK
+  satisfies the range and finds `damagedOnly`, `shownWhen` and `pluginNetwork` in the plugin's
+  source and the workspace packages it uses; it cannot find `roots` or a finish node's outputs
+  reliably, so check those by hand.
 - **Secret hygiene.** A plugin with a `secret()` setting has `src/secret-hygiene.test.ts`, which
   runs `test()` and every node on success and failure and checks, with `assertSecretHygiene`
   from `packages/test-utils`, that the secret travels only in `auth` (`pnpm check-plugins`
@@ -114,7 +115,7 @@ early, and released tags, because those are what users run:
   (`v0.1.0`, SDK 1.0.0, for `^1`).
 
 Against an older core, the host check skips a bundle whose range starts above that core's SDK (for
-example Sonarr's `^1.1` on SDK 1.0.0) instead of failing it; a core newer than a range still fails.
+example Sonarr's `^1.6` on SDK 1.0.0) instead of failing it; a core newer than a range still fails.
 When a release ships, move the "latest" entry; when a plugin raises its range, or the lowest range
 moves, move the oldest one. Core's releases and their SDK versions: `gh release list -R
 transcoda/transcoda` and `packages/sdk/package.json` at each tag.

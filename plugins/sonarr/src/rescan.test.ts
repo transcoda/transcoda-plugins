@@ -72,7 +72,7 @@ describe('sonarr:rescan run', () => {
       ],
     });
     const r = await settle(runFinishRun(rescan, runCtx(ctx), {}));
-    expect(r).toEqual({ ok: true, message: `Sonarr lists ${ORIG} (S01E03)` });
+    expect(r).toEqual({ ok: true, message: `Sonarr lists ${ORIG} (S01E03)`, output: 'listed' });
     const posts = ctx.calls.filter((c) => c.method === 'POST');
     expect(posts).toHaveLength(1);
     expect(posts[0]?.body).toEqual({ name: 'RescanSeries', seriesId: 1 });
@@ -92,7 +92,7 @@ describe('sonarr:rescan run', () => {
       ],
     });
     const r = await settle(runFinishRun(rescan, runCtx(ctx, { newPath: NEW }), {}));
-    expect(r).toEqual({ ok: true, message: `Sonarr lists ${NEW} (S01E03)` });
+    expect(r).toEqual({ ok: true, message: `Sonarr lists ${NEW} (S01E03)`, output: 'listed' });
   });
 
   it('compares through path mappings and trims trailing slashes', async () => {
@@ -109,7 +109,11 @@ describe('sonarr:rescan run', () => {
       ],
     });
     const r = await settle(runFinishRun(rescan, runCtx(ctx), {}));
-    expect(r).toEqual({ ok: true, message: 'Sonarr lists /tv/Show/S01E03.mkv (S01E03)' });
+    expect(r).toEqual({
+      ok: true,
+      message: 'Sonarr lists /tv/Show/S01E03.mkv (S01E03)',
+      output: 'listed',
+    });
   });
 
   it('is loud when Sonarr lists the file under a different casing', async () => {
@@ -126,6 +130,7 @@ describe('sonarr:rescan run', () => {
     expect(r).toEqual({
       ok: false,
       message: `Sonarr does not list ${ORIG} after rescan; episode S01E03 may show as missing`,
+      output: 'missing',
     });
   });
 
@@ -152,6 +157,7 @@ describe('sonarr:rescan run', () => {
     expect(r).toEqual({
       ok: false,
       message: `Sonarr does not know ${ORIG}; nothing was rescanned`,
+      output: 'missing',
     });
     expect(ctx.calls.some((c) => c.method === 'POST')).toBe(false);
   });
@@ -240,6 +246,7 @@ describe('sonarr:rescan run', () => {
     expect(await settle(runFinishRun(rescan, runCtx(ok), {}))).toEqual({
       ok: true,
       message: `Sonarr lists ${ORIG}`,
+      output: 'listed',
     });
     coalesceReset();
     const bad = fakePluginContext({
@@ -256,6 +263,7 @@ describe('sonarr:rescan run', () => {
     expect(await settle(runFinishRun(rescan, runCtx(bad), {}))).toEqual({
       ok: false,
       message: `Sonarr does not list ${ORIG} after rescan`,
+      output: 'missing',
     });
   });
 
@@ -273,7 +281,7 @@ describe('sonarr:rescan run', () => {
       ],
     });
     const r = await settle(runFinishRun(rescan, runCtx(ctx, { newPath: NEW }), {}));
-    expect(r).toEqual({ ok: true, message: `Sonarr lists ${NEW}` });
+    expect(r).toEqual({ ok: true, message: `Sonarr lists ${NEW}`, output: 'listed' });
     expect(ctx.calls.filter((c) => c.method === 'POST')).toHaveLength(1);
   });
 
@@ -325,8 +333,8 @@ describe('sonarr:rescan run', () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(c1.calls.filter((c) => c.method === 'POST')).toHaveLength(1);
     const [r1, r2] = await settle(Promise.all([p1, p2]));
-    expect(r1).toEqual({ ok: true, message: `Sonarr lists ${A} (S01E03)` });
-    expect(r2).toEqual({ ok: true, message: `Sonarr lists ${B} (S01E04)` });
+    expect(r1).toEqual({ ok: true, message: `Sonarr lists ${A} (S01E03)`, output: 'listed' });
+    expect(r2).toEqual({ ok: true, message: `Sonarr lists ${B} (S01E04)`, output: 'listed' });
     expect(c2.calls.filter((c) => c.method === 'POST')).toHaveLength(0);
   });
 });

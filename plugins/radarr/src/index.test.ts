@@ -7,11 +7,11 @@ describe('radarr plugin', () => {
     expect(pluginManifest(plugin)).toMatchObject({
       name: 'radarr',
       version: '1.3.0',
-      sdk: '^1.1',
+      sdk: '^1.6',
       nodes: ['radarr:original-language', 'radarr:rescan', 'radarr:replace-damaged'],
       nodeVersions: [
         { type: 'radarr:original-language', version: 1 },
-        { type: 'radarr:rescan', version: 1 },
+        { type: 'radarr:rescan', version: 2 },
         { type: 'radarr:replace-damaged', version: 1 },
       ],
       integration: 'radarr',
@@ -32,7 +32,11 @@ describe('radarr plugin', () => {
     const meta = nodeMetadata(rescan);
     expect(meta.finishPhase).toBe('library-manager');
     expect(meta.hooks).toEqual(['finish', 'run']);
-    expect(meta.outputs).toEqual([]);
+    // Listed first: a host that gets no output takes it on success, as before.
+    expect(meta.outputs.map((o) => [o.id, o.label, o.type])).toEqual([
+      ['listed', 'Listed', 'file'],
+      ['missing', 'Not listed', 'file'],
+    ]);
     const replace = nodeMetadata(replaceDamaged);
     expect(replace.damagedOnly).toBe(true);
     expect(replace.finishPhase).toBe('library-manager');
