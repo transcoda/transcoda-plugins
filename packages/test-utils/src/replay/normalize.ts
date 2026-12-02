@@ -59,6 +59,13 @@ const lowEntropy = (s: string) => new Set(s.replace(/-/g, '').toLowerCase()).siz
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Drops trailing slashes in linear time (a `/\/+$/` regex is quadratic on many slashes). */
+export function stripTrailingSlashes(s: string): string {
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 47) end--;
+  return s.slice(0, end);
+}
+
 /** A fixed timestamp of the same shape, or null when `s` is not one. */
 export function fixedTimestamp(s: string): string | null {
   const m = TIMESTAMP.exec(s);
@@ -86,7 +93,7 @@ export class Normalizer {
     this.volatile = new Set(rules.volatile ?? []);
     this.omit = new Set(rules.omit ?? []);
     this.unordered = new Set(rules.unordered ?? []);
-    this.base = live.baseUrl.replace(/\/+$/, '');
+    this.base = stripTrailingSlashes(live.baseUrl);
   }
 
   /** Normalizes one live exchange; call in the order the plugin made them. */
@@ -276,7 +283,7 @@ export function restore(value: JsonValue, live: LiveValues): JsonValue {
   if (typeof value === 'string') {
     return value
       .replaceAll(PLACEHOLDER.apiKey, live.apiKey)
-      .replaceAll(PLACEHOLDER.base, live.baseUrl.replace(/\/+$/, ''))
+      .replaceAll(PLACEHOLDER.base, stripTrailingSlashes(live.baseUrl))
       .replaceAll(PLACEHOLDER.host, hostOf(live.baseUrl) ?? '')
       .replaceAll(PLACEHOLDER.version, live.version);
   }

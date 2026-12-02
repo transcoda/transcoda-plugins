@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { RawAnswer } from './live.ts';
-import { fixedTimestamp, Normalizer, PLACEHOLDER, restore } from './normalize.ts';
+import {
+  fixedTimestamp,
+  Normalizer,
+  PLACEHOLDER,
+  restore,
+  stripTrailingSlashes,
+} from './normalize.ts';
 
 const LIVE = {
   baseUrl: 'http://127.0.0.1:49153',
@@ -199,5 +205,22 @@ describe('restore', () => {
       h: 'sonarr.example.invalid',
       n: 3,
     });
+  });
+});
+
+describe('stripTrailingSlashes', () => {
+  it('drops trailing slashes only', () => {
+    expect(stripTrailingSlashes('http://a.invalid/x//')).toBe('http://a.invalid/x');
+    expect(stripTrailingSlashes('///')).toBe('');
+    expect(stripTrailingSlashes('a/b')).toBe('a/b');
+  });
+
+  it('handles a long run of slashes quickly', () => {
+    const many = `http://a.invalid${'/'.repeat(200_000)}x${'/'.repeat(200_000)}`;
+    const start = performance.now();
+    expect(stripTrailingSlashes(many)).toBe(`http://a.invalid${'/'.repeat(200_000)}x`);
+    new Normalizer({}, { baseUrl: many, apiKey: '', version: '' });
+    restore('{{base}}', { baseUrl: many, apiKey: '', version: '' });
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 });
