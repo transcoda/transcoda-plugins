@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "version": "1.0.0",
-  "description": "Test helpers every plugin's tests share (secret hygiene). Test-only: no plugin source imports it, so it never reaches a bundle.",
+  "description": "Test helpers every plugin's tests share (secret hygiene, recorded service responses). Test-only: no plugin source imports it, so it never reaches a bundle.",
   "license": "GPL-3.0-only",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./replay": "./src/replay/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

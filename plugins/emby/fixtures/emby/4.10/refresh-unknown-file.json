@@ -1,0 +1,519 @@
+{
+  "service": "emby",
+  "line": "4.10",
+  "case": "refresh-unknown-file",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/emby/Library/Media/Updated",
+        "body": {
+          "Updates": [
+            {
+              "Path": "/media/shows/The Larchwood Files/Season 01/The Larchwood Files - S01E09.mkv",
+              "UpdateType": "Modified"
+            }
+          ]
+        },
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "text": ""
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/emby/Library/VirtualFolders/Query",
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "Items": [
+            {
+              "Name": "Movies",
+              "Locations": ["/media/movies"],
+              "CollectionType": "movies",
+              "LibraryOptions": {
+                "EnableArchiveMediaFiles": false,
+                "EnablePhotos": true,
+                "EnableRealtimeMonitor": true,
+                "EnableMarkerDetection": false,
+                "EnableMarkerDetectionDuringLibraryScan": false,
+                "IntroDetectionFingerprintLength": 10,
+                "EnableChapterImageExtraction": false,
+                "ExtractChapterImagesDuringLibraryScan": false,
+                "DownloadImagesInAdvance": false,
+                "CacheImages": false,
+                "ExcludeFromSearch": false,
+                "EnablePlexIgnore": false,
+                "PathInfos": [
+                  {
+                    "Path": "/media/movies"
+                  }
+                ],
+                "IgnoreHiddenFiles": false,
+                "IgnoreFileExtensions": [],
+                "SaveLocalMetadata": false,
+                "SaveMetadataHidden": false,
+                "SaveLocalThumbnailSets": false,
+                "ImportPlaylists": true,
+                "EnableAutomaticSeriesGrouping": true,
+                "ShareEmbeddedMusicAlbumImages": true,
+                "EnableEmbeddedTitles": false,
+                "EnableAudioResume": false,
+                "AutoGenerateChapters": true,
+                "MergeTopLevelFolders": false,
+                "AutoGenerateChapterIntervalMinutes": 5,
+                "AutomaticRefreshIntervalDays": 0,
+                "PlaceholderMetadataRefreshIntervalDays": 0,
+                "ContentType": "movies",
+                "MetadataSavers": [],
+                "DisabledLocalMetadataReaders": [],
+                "DisabledLyricsFetchers": [],
+                "SaveLyricsWithMedia": true,
+                "LyricsDownloadMaxAgeDays": 180,
+                "LyricsFetcherOrder": [],
+                "LyricsDownloadLanguages": [],
+                "DisabledSubtitleFetchers": [],
+                "SubtitleFetcherOrder": [],
+                "SkipSubtitlesIfEmbeddedSubtitlesPresent": false,
+                "SkipSubtitlesIfAudioTrackMatches": false,
+                "SubtitleDownloadLanguages": [],
+                "SubtitleDownloadMaxAgeDays": 180,
+                "RequirePerfectSubtitleMatch": true,
+                "SaveSubtitlesWithMedia": true,
+                "ForcedSubtitlesOnly": false,
+                "HearingImpairedSubtitlesOnly": false,
+                "TypeOptions": [
+                  {
+                    "Type": "Series",
+                    "MetadataFetchers": [],
+                    "MetadataFetcherOrder": [],
+                    "ImageFetchers": [],
+                    "ImageFetcherOrder": [],
+                    "ImageOptions": []
+                  },
+                  {
+                    "Type": "Season",
+                    "MetadataFetchers": [],
+                    "MetadataFetcherOrder": [],
+                    "ImageFetchers": [],
+                    "ImageFetcherOrder": [],
+                    "ImageOptions": []
+                  },
+                  {
+                    "Type": "Episode",
+                    "MetadataFetchers": [],
+                    "MetadataFetcherOrder": [],
+                    "ImageFetchers": [],
+                    "ImageFetcherOrder": [],
+                    "ImageOptions": []
+                  },
+                  {
+                    "Type": "Movie",
+                    "MetadataFetchers": [],
+                    "MetadataFetcherOrder": [],
+                    "ImageFetchers": [],
+                    "ImageFetcherOrder": [],
+                    "ImageOptions": []
+                  }
+                ],
+                "CollapseSingleItemFolders": false,
+                "ForceCollapseSingleItemFolders": false,
+                "EnableAdultMetadata": false,
+                "ImportCollections": false,
+                "EnableMultiVersionByFiles": true,
+                "EnableMultiVersionByMetadata": true,
+                "EnableMultiPartItems": true,
+                "MinCollectionItems": 2,
+                "MinResumePct": 2,
+                "MaxResumePct": 90,
+                "MinResumeDurationSeconds": 120,
+                "ThumbnailImagesIntervalSeconds": -1,
+                "SampleIgnoreSize": 314572800
+              },
+              "ItemId": "1001",
+              "Id": "1001",
+              "Guid": "00000000000000000000000000000001"
+            },
+            {
+              "Name": "Shows",
+              "Locations": ["/media/shows"],
+              "CollectionType": "tvshows",
+              "LibraryOptions": {
+                "EnableArchiveMediaFiles": false,
+                "EnablePhotos": true,
+                "EnableRealtimeMonitor": true,
+                "EnableMarkerDetection": false,
+                "EnableMarkerDetectionDuringLibraryScan": false,
+                "IntroDetectionFingerprintLength": 10,
+                "EnableChapterImageExtraction": false,
+                "ExtractChapterImagesDuringLibraryScan": false,
+                "DownloadImagesInAdvance": false,
+                "CacheImages": false,
+                "ExcludeFromSearch": false,
+                "EnablePlexIgnore": false,
+                "PathInfos": [
+                  {
+                    "Path": "/media/shows"
+                  }
+                ],
+                "IgnoreHiddenFiles": false,
+                "IgnoreFileExtensions": [],
+                "SaveLocalMetadata": false,
+                "SaveMetadataHidden": false,
+                "SaveLocalThumbnailSets": false,
+                "ImportPlaylists": true,
+                "EnableAutomaticSeriesGrouping": true,
+                "ShareEmbeddedMusicAlbumImages": true,
+                "EnableEmbeddedTitles": false,
+                "EnableAudioResume": false,
+                "AutoGenerateChapters": true,
+                "MergeTopLevelFolders": false,
+                "AutoGenerateChapterIntervalMinutes": 5,
+                "AutomaticRefreshIntervalDays": 0,
+                "PlaceholderMetadataRefreshIntervalDays": 0,
+                "ContentType": "tvshows",
+                "MetadataSavers": [],
+                "DisabledLocalMetadataReaders": [],
+                "DisabledLyricsFetchers": [],
+                "SaveLyricsWithMedia": true,
+                "LyricsDownloadMaxAgeDays": 180,
+                "LyricsFetcherOrder": [],
+                "LyricsDownloadLanguages": [],
+                "DisabledSubtitleFetchers": [],
+                "SubtitleFetcherOrder": [],
+                "SkipSubtitlesIfEmbeddedSubtitlesPresent": false,
+                "SkipSubtitlesIfAudioTrackMatches": false,
+                "SubtitleDownloadLanguages": [],
+                "SubtitleDownloadMaxAgeDays": 180,
+                "RequirePerfectSubtitleMatch": true,
+                "SaveSubtitlesWithMedia": true,
+                "ForcedSubtitlesOnly": false,
+                "HearingImpairedSubtitlesOnly": false,
+                "TypeOptions": [
+                  {
+                    "Type": "Series",
+                    "MetadataFetchers": [],
+                    "MetadataFetcherOrder": [],
+                    "ImageFetchers": [],
+                    "ImageFetcherOrder": [],
+                    "ImageOptions": []
+                  },
+                  {
+                    "Type": "Season",
+                    "MetadataFetchers": [],
+                    "MetadataFetcherOrder": [],
+                    "ImageFetchers": [],
+                    "ImageFetcherOrder": [],
+                    "ImageOptions": []
+                  },
+                  {
+                    "Type": "Episode",
+                    "MetadataFetchers": [],
+                    "MetadataFetcherOrder": [],
+                    "ImageFetchers": [],
+                    "ImageFetcherOrder": [],
+                    "ImageOptions": []
+                  },
+                  {
+                    "Type": "Movie",
+                    "MetadataFetchers": [],
+                    "MetadataFetcherOrder": [],
+                    "ImageFetchers": [],
+                    "ImageFetcherOrder": [],
+                    "ImageOptions": []
+                  }
+                ],
+                "CollapseSingleItemFolders": false,
+                "ForceCollapseSingleItemFolders": false,
+                "EnableAdultMetadata": false,
+                "ImportCollections": false,
+                "EnableMultiVersionByFiles": true,
+                "EnableMultiVersionByMetadata": true,
+                "EnableMultiPartItems": true,
+                "MinCollectionItems": 2,
+                "MinResumePct": 2,
+                "MaxResumePct": 90,
+                "MinResumeDurationSeconds": 120,
+                "ThumbnailImagesIntervalSeconds": -1,
+                "SampleIgnoreSize": 314572800
+              },
+              "ItemId": "1002",
+              "Id": "1002",
+              "Guid": "00000000000000000000000000000002"
+            }
+          ],
+          "TotalRecordCount": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/emby/Items?ParentId=1002&Fields=Path&EnableImages=false&EnableUserData=false&EnableTotalRecordCount=false",
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "Items": [
+            {
+              "Name": "The Larchwood Files",
+              "ServerId": "00000000000000000000000000000003",
+              "Id": "1003",
+              "Path": "/media/shows/The Larchwood Files",
+              "IsFolder": true,
+              "Type": "Series",
+              "AirDays": []
+            }
+          ],
+          "TotalRecordCount": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/emby/Items?ParentId=1003&Fields=Path&EnableImages=false&EnableUserData=false&EnableTotalRecordCount=false",
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "Items": [
+            {
+              "Name": "Season 1",
+              "ServerId": "00000000000000000000000000000003",
+              "Id": "1004",
+              "Path": "/media/shows/The Larchwood Files/Season 01",
+              "IndexNumber": 1,
+              "IsFolder": true,
+              "Type": "Season",
+              "SeriesName": "The Larchwood Files",
+              "SeriesId": "1003"
+            }
+          ],
+          "TotalRecordCount": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/emby/Items?ParentId=1004&Fields=Path&EnableImages=false&EnableUserData=false&EnableTotalRecordCount=false",
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "Items": [
+            {
+              "Name": "The Larchwood Files - S01E01",
+              "ServerId": "00000000000000000000000000000003",
+              "Id": "1005",
+              "Path": "/media/shows/The Larchwood Files/Season 01/The Larchwood Files - S01E01.mkv",
+              "RunTimeTicks": 20000000,
+              "IndexNumber": 1,
+              "ParentIndexNumber": 1,
+              "IsFolder": false,
+              "Type": "Episode",
+              "SeriesName": "The Larchwood Files",
+              "SeriesId": "1003",
+              "SeasonId": "1004",
+              "SeasonName": "Season 1",
+              "MediaType": "Video"
+            }
+          ],
+          "TotalRecordCount": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/emby/Items?ParentId=1004&Fields=Path&EnableImages=false&EnableUserData=false&EnableTotalRecordCount=false&Recursive=true&Filters=IsNotFolder",
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "Items": [
+            {
+              "Name": "The Larchwood Files - S01E01",
+              "ServerId": "00000000000000000000000000000003",
+              "Id": "1005",
+              "Path": "/media/shows/The Larchwood Files/Season 01/The Larchwood Files - S01E01.mkv",
+              "RunTimeTicks": 20000000,
+              "IndexNumber": 1,
+              "ParentIndexNumber": 1,
+              "IsFolder": false,
+              "Type": "Episode",
+              "SeriesName": "The Larchwood Files",
+              "SeriesId": "1003",
+              "SeasonId": "1004",
+              "SeasonName": "Season 1",
+              "MediaType": "Video"
+            }
+          ],
+          "TotalRecordCount": 0
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/emby/Items?Ids=1005&Fields=MediaSources&EnableImages=false&EnableUserData=false&EnableTotalRecordCount=false",
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "Items": [
+            {
+              "Name": "The Larchwood Files - S01E01",
+              "ServerId": "00000000000000000000000000000003",
+              "Id": "1005",
+              "Container": "mkv",
+              "MediaSources": [
+                {
+                  "Chapters": [],
+                  "Protocol": "File",
+                  "Id": "id-1006",
+                  "Path": "/media/shows/The Larchwood Files/Season 01/The Larchwood Files - S01E01.mkv",
+                  "Type": "Default",
+                  "Container": "mkv",
+                  "Size": 17108,
+                  "Name": "The Larchwood Files - S01E01",
+                  "IsRemote": false,
+                  "HasMixedProtocols": false,
+                  "RunTimeTicks": 20000000,
+                  "SupportsTranscoding": true,
+                  "SupportsDirectStream": true,
+                  "SupportsDirectPlay": true,
+                  "IsInfiniteStream": false,
+                  "RequiresOpening": false,
+                  "RequiresClosing": false,
+                  "RequiresLooping": false,
+                  "SupportsProbing": true,
+                  "MediaStreams": [
+                    {
+                      "Codec": "h264",
+                      "TimeBase": "1/1000",
+                      "VideoRange": "SDR",
+                      "DisplayTitle": "SD H264",
+                      "NalLengthSize": "4",
+                      "IsInterlaced": false,
+                      "BitRate": 68432,
+                      "BitDepth": 8,
+                      "RefFrames": 1,
+                      "IsDefault": false,
+                      "IsForced": false,
+                      "IsHearingImpaired": false,
+                      "Height": 90,
+                      "Width": 160,
+                      "AverageFrameRate": 10,
+                      "RealFrameRate": 10,
+                      "Profile": "High 4:4:4 Predictive",
+                      "Type": "Video",
+                      "AspectRatio": "16:9",
+                      "Index": 0,
+                      "IsExternal": false,
+                      "IsTextSubtitleStream": false,
+                      "SupportsExternalStream": false,
+                      "Protocol": "File",
+                      "PixelFormat": "yuv444p",
+                      "Level": 10,
+                      "IsAnamorphic": false,
+                      "ExtendedVideoType": "None",
+                      "ExtendedVideoSubType": "None",
+                      "ExtendedVideoSubTypeDescription": "None",
+                      "AttachmentSize": 0
+                    }
+                  ],
+                  "Formats": [],
+                  "Bitrate": 68432,
+                  "RequiredHttpHeaders": {},
+                  "AddApiKeyToDirectStreamUrl": false,
+                  "ReadAtNativeFramerate": false,
+                  "ItemId": "1005",
+                  "MimeType": "video/x-matroska"
+                }
+              ],
+              "RunTimeTicks": 20000000,
+              "Size": 17108,
+              "Bitrate": 68432,
+              "IndexNumber": 1,
+              "ParentIndexNumber": 1,
+              "IsFolder": false,
+              "Type": "Episode",
+              "SeriesName": "The Larchwood Files",
+              "SeriesId": "1003",
+              "SeasonId": "1004",
+              "SeasonName": "Season 1",
+              "MediaType": "Video"
+            }
+          ],
+          "TotalRecordCount": 0
+        }
+      }
+    }
+  ]
+}

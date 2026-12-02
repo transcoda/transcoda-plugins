@@ -1,0 +1,42 @@
+{
+  "services": {
+    "sonarr": {
+      "title": "Sonarr",
+      "image": "linuxserver/sonarr",
+      "channels": {
+        "stable": { "pointer": "latest", "tag": "^(\\d+\\.\\d+\\.\\d+\\.\\d+)-ls\\d+$" },
+        "develop": { "pointer": "develop", "tag": "^develop-(\\d+\\.\\d+\\.\\d+\\.\\d+)-ls\\d+$" }
+      },
+      "lines": [
+        {
+          "line": "4.0",
+          "channel": "stable",
+          "version": "4.0.20.3014",
+          "tag": "4.0.20.3014-ls7",
+          "digest": "sha256:5c943771636f8f13b833efc0eae81b9373737435a262503a29157842c052ed0b"
+        },
+        {
+          "line": "5.0",
+          "channel": "develop",
+          "version": "5.0.0.3041",
+          "tag": "develop-5.0.0.3041-ls213",
+          "digest": "sha256:60469d6ce41dd30b6bbedaee7fc4b67309e5a399e163579d58bf2532c49a37f2"
+        }
+      ],
+      "normalize": {
+        "ids": [{ "path": "^/api/v3/command", "keys": ["id"] }],
+        "volatile": [
+          "buildTime",
+          "startTime",
+          "packageVersion",
+          "osVersion",
+          "runtimeVersion",
+          "databaseVersion",
+          "freeSpace",
+          "totalSpace",
+          "duration"
+        ]
+      }
+    }
+  }
+}
