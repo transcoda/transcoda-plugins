@@ -56,6 +56,9 @@ const DOC_IP = /^(192\.0\.2|198\.51\.100|203\.0\.113)\./;
 
 /** A hex or GUID value with at most two distinct characters (all zeros, say) is no secret. */
 const lowEntropy = (s: string) => new Set(s.replace(/-/g, '').toLowerCase()).size <= 2;
+/** A placeholder `hexFor` wrote: a zero-padded counter (`…0012`), left as it is. */
+const counter = (s: string) => /^0{20,}[1-9]\d*$/.test(s.replace(/-/g, ''));
+const keep = (s: string) => lowEntropy(s) || counter(s);
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -222,8 +225,8 @@ export class Normalizer {
     if (this.live.version !== '') {
       out = out.replace(new RegExp(escapeRe(this.live.version), 'g'), PLACEHOLDER.version);
     }
-    out = out.replace(GUID, (g) => (lowEntropy(g) ? g : this.hexFor(g)));
-    out = out.replace(LONG_HEX, (h) => (lowEntropy(h) ? h : this.hexFor(h)));
+    out = out.replace(GUID, (g) => (keep(g) ? g : this.hexFor(g)));
+    out = out.replace(LONG_HEX, (h) => (keep(h) ? h : this.hexFor(h)));
     out = out.replace(IPV4, (ip, ...octets: string[]) => {
       if (octets.slice(0, 4).some((o) => Number(o) > 255)) return ip;
       if (KEPT_IPS.has(ip) || DOC_IP.test(ip)) return ip;

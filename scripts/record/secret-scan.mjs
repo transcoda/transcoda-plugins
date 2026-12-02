@@ -24,6 +24,8 @@ const OK_IP =
 
 /** All zeros and the like: the placeholders normalizing writes. */
 const lowEntropy = (s) => new Set(s.replace(/-/g, '').toLowerCase()).size <= 2;
+/** The numbered hex placeholders normalizing writes: a zero-padded counter (`…0012`). */
+const counter = (s) => /^0{20,}[1-9]\d*$/.test(s.replace(/-/g, ''));
 
 /** A long run of letters and digits mixing cases and digits, as random tokens do. */
 function tokenLike(s) {
@@ -38,13 +40,22 @@ function tokenLike(s) {
 export function scanText(text, literals = []) {
   const found = [];
   for (const lit of literals) {
-    if (lit && lit.length >= 6 && text.includes(lit))
-      found.push({ what: 'recorded secret', value: lit });
+    if (!lit || lit.length < 3) continue;
+    // A long value anywhere; a short one (a host name such as `nas`) only as a whole word, so it
+    // does not match inside unrelated words.
+    const hit =
+      lit.length >= 6
+        ? text.includes(lit)
+        : new RegExp(
+            `(?<![A-Za-z0-9_])${lit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9_])`,
+          ).test(text);
+    if (hit) found.push({ what: 'recorded secret', value: lit });
   }
   for (const [what, re] of PATTERNS) {
     for (const m of text.matchAll(re)) {
       const value = m[0];
-      if ((what === 'hex key' || what === 'guid') && lowEntropy(value)) continue;
+      if ((what === 'hex key' || what === 'guid') && (lowEntropy(value) || counter(value)))
+        continue;
       if (what === 'IP address') {
         if (value.split('.').some((o) => Number(o) > 255) || OK_IP.test(value)) continue;
       }

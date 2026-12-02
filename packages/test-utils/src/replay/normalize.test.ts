@@ -73,6 +73,19 @@ describe('Normalizer', () => {
     expect(n.text('00000000000000000000000000000000')).toBe('00000000000000000000000000000000');
   });
 
+  it('leaves its own numbered placeholders as they are, past the eleventh', () => {
+    const n = new Normalizer({}, LIVE);
+    const hex = (i: number) => `${'a'.repeat(28)}${String(i).padStart(4, '0')}`;
+    const placeholders = Array.from({ length: 13 }, (_, i) => n.text(hex(i + 1)));
+    expect(placeholders[11]).toBe('00000000000000000000000000000012');
+    // Replay normalizes the plugin's request with a fresh normalizer: the placeholder must survive.
+    const fresh = new Normalizer({}, LIVE);
+    for (const p of placeholders) expect(fresh.text(p)).toBe(p);
+    expect(fresh.text('00000000-0000-0000-0000-000000000123')).toBe(
+      '00000000-0000-0000-0000-000000000123',
+    );
+  });
+
   it('maps addresses to documentation addresses and keeps loopback and broadcast', () => {
     const n = new Normalizer({}, LIVE);
     expect(n.text('http://172.17.0.2:8096')).toBe('http://192.0.2.10:8096');

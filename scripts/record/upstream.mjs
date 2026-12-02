@@ -4,7 +4,7 @@
 // When a channel's pointer tag (`latest`, `develop`) is on a line the matrix does not track yet,
 // that line is added; lines are never removed (docs/recording.md, "Adding and dropping a line").
 //
-//   node scripts/record/upstream.mjs [--write]     prints the changes; --write saves them
+//   node scripts/record/upstream.mjs [<plugin>...] [--write]   prints the changes; --write saves them
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -98,8 +98,12 @@ export function plan(service, tags) {
 
 const hubRepo = (image) => (image.includes('/') ? image : `library/${image}`);
 
+const HUB = 'https://hub.docker.com/v2/repositories/';
+const RECENT_PAGES = 5;
+const MAX_PAGES = 50;
+
 async function hub(path) {
-  const res = await fetch(`https://hub.docker.com/v2/repositories/${path}`, {
+  const res = await fetch(`${HUB}${path}`, {
     signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`Docker Hub answered ${res.status} for ${path}`);
@@ -107,24 +111,39 @@ async function hub(path) {
 }
 
 /** The tags `plan` needs: the pointers, the newest ones, and those of every tracked line. */
-async function tagsOf(service) {
+export async function tagsOf(service, get = hub) {
   const repo = hubRepo(service.image);
   const byName = new Map();
   const add = (t) => byName.set(t.name, { name: t.name, digest: t.digest });
   for (const spec of Object.values(service.channels))
-    add(await hub(`${repo}/tags/${spec.pointer}`));
+    add(await get(`${repo}/tags/${spec.pointer}`));
   const lists = [`${repo}/tags?page_size=100&ordering=last_updated`];
   for (const pin of service.lines) {
     lists.push(`${repo}/tags?page_size=100&name=${encodeURIComponent(`${pin.line}.`)}`);
   }
-  for (const list of lists) for (const t of (await hub(list)).results ?? []) add(t);
+  // Every page of a line's tags; of the unfiltered list, the newest pages only (the pointers' builds
+  // are among the newest tags, and an image can have thousands).
+  for (const [i, list] of lists.entries()) {
+    let next = list;
+    for (let page = 0; next && page < (i === 0 ? RECENT_PAGES : MAX_PAGES); page++) {
+      const body = await get(next.replace(HUB, ''));
+      for (const t of body.results ?? []) add(t);
+      next = typeof body.next === 'string' && body.next.startsWith(HUB) ? body.next : null;
+    }
+  }
   return [...byName.values()];
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const write = process.argv.includes('--write');
+  const args = process.argv.slice(2);
+  const write = args.includes('--write');
+  const only = args.filter((a) => !a.startsWith('--'));
+  for (const p of only) {
+    if (!recordedPlugins().includes(p))
+      throw new Error(`plugins/${p} has no fixtures/versions.json`);
+  }
   let changed = 0;
-  for (const plugin of recordedPlugins()) {
+  for (const plugin of only.length > 0 ? only : recordedPlugins()) {
     const file = join(root, 'plugins', plugin, 'fixtures', 'versions.json');
     const matrix = JSON.parse(readFileSync(file, 'utf8'));
     for (const [name, service] of Object.entries(matrix.services)) {

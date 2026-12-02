@@ -19,6 +19,8 @@ it('passes the placeholders normalizing writes', () => {
     key: '{{apiKey}}',
     ServerId: '00000000000000000000000000000003',
     guid: '00000000-0000-0000-0000-000000000001',
+    twelfth: '00000000000000000000000000000012',
+    guid12: '00000000-0000-0000-0000-000000000123',
     zero: '00000000000000000000000000000000',
     at: '2000-01-01T00:00:00Z',
     ip: '192.0.2.10',
@@ -48,6 +50,8 @@ it('finds keys, tokens and machine details', () => {
 
 it("finds an exact value it was given, such as the recording's own key", () => {
   assert.deepEqual(whats('"k":"live-key-123"', ['live-key-123']), ['recorded secret']);
-  // Too short to search for without false alarms.
-  assert.deepEqual(whats('"k":"jan"', ['jan']), []);
+  // A short one (a host name) only as a whole word.
+  assert.deepEqual(whats('{"host":"nas"}', ['nas']), ['recorded secret']);
+  assert.deepEqual(whats('{"title":"The Dynasty"}', ['nas']), []);
+  assert.deepEqual(whats('"k":"ab"', ['ab']), []);
 });

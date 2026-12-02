@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { buildsOf, compareVersions, lineOf, plan } from './upstream.mjs';
+import { buildsOf, compareVersions, lineOf, plan, tagsOf } from './upstream.mjs';
 
 const SONARR = {
   image: 'linuxserver/sonarr',
@@ -154,4 +154,22 @@ it('skips a channel whose pointer it cannot match, and says so', () => {
   assert.deepEqual(changes, [
     { kind: 'skipped', channel: 'develop', why: 'no build matches develop' },
   ]);
+});
+
+it("reads every page of a line's tags and the newest pages of the rest", async () => {
+  const HUB = 'https://hub.docker.com/v2/repositories/';
+  const asked = [];
+  const get = async (path) => {
+    asked.push(path);
+    if (path.includes('/tags/')) return tag(path.split('/tags/')[1], `sha256:${path}`);
+    const page = Number(new URL(`${HUB}${path}`).searchParams.get('page') ?? '1');
+    const next = new URL(`${HUB}${path}`);
+    next.searchParams.set('page', String(page + 1));
+    return { results: [tag(`${path}#${page}`, 'sha256:x')], next: page < 80 ? next.href : null };
+  };
+  const tags = await tagsOf({ ...SONARR, lines: [SONARR.lines[0]] }, get);
+  const lists = asked.filter((p) => !p.includes('/tags/'));
+  assert.equal(lists.filter((p) => p.includes('ordering=last_updated')).length, 5);
+  assert.equal(lists.filter((p) => p.includes('name=4.0.')).length, 50);
+  assert.ok(tags.some((t) => t.name === 'latest'));
 });

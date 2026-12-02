@@ -42,19 +42,24 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           core-ref: main
+      - name: Check the plugin input
+        env:
+          PLUGIN: ${{ inputs.plugin }}
+        run: |
+          [[ -z "$PLUGIN" || "$PLUGIN" =~ ^[a-z][a-z0-9-]*$ ]] || { echo "::error::bad plugin name"; exit 1; }
+      # Only the matrices this run records, so no pin moves without a recording behind it.
       - name: Move the pins to the newest upstream builds
-        run: node scripts/record/upstream.mjs --write | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          PLUGIN: ${{ inputs.plugin }}
+        run: |
+          set -o pipefail
+          node scripts/record/upstream.mjs ${PLUGIN:+"$PLUGIN"} --write | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Record
         id: record
         env:
           PLUGIN: ${{ inputs.plugin }}
         run: |
-          if [[ -n "$PLUGIN" ]]; then
-            [[ "$PLUGIN" =~ ^[a-z][a-z0-9-]*$ ]] || { echo "::error::bad plugin name"; exit 1; }
-            set -- "$PLUGIN"
-          else
-            set -- --all
-          fi
+          if [[ -n "$PLUGIN" ]]; then set -- "$PLUGIN"; else set -- --all; fi
           # 0: recorded and replayed. 2: recorded, but a case failed against the new build; the
           # pull request is where that gets fixed, so it is still opened. Anything else (a secret
           # in a fixture, a service that would not start) fails the run.

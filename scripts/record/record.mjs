@@ -77,7 +77,6 @@ async function recordLine(plugin, service, spec, pin, files) {
   }
   const driver = await import(pathToFileURL(driverPath).href);
   const lineDir = join(root, 'plugins', plugin, 'fixtures', service, pin.line);
-  rmSync(lineDir, { recursive: true, force: true });
   const workDir = mkdtempSync(join(process.env.RECORD_WORKDIR ?? tmpdir(), 'transcoda-record-'));
   const name = `transcoda-record-${plugin}-${service}-${pin.line.replace(/[^0-9a-z]/gi, '-')}`;
   console.log(`\n== ${plugin}: ${service} ${pin.line} (${pin.version}, ${spec.image}:${pin.tag})`);
@@ -85,6 +84,8 @@ async function recordLine(plugin, service, spec, pin, files) {
   let passed;
   try {
     started = await driver.start({ image: spec.image, pin, workDir, name });
+    // Only now: a service that does not start leaves the line's recordings as they were.
+    rmSync(lineDir, { recursive: true, force: true });
     passed = vitest(files, {
       TRANSCODA_RECORD_SERVICE: service,
       TRANSCODA_RECORD_LINE: pin.line,
