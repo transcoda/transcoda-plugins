@@ -28,7 +28,7 @@ pnpm bundle   # builds every plugin into plugins/<name>/dist/
 ## Making a pull request
 
 1. Fork the repository and create a branch from `main`.
-2. Keep it to one change, and add tests. Tests never reach the network; use the recorded responses in `test/fixtures/`.
+2. Keep it to one change, and add tests. Tests never reach the network; use the recorded responses in `test/fixtures/`, or, for a plugin with a `fixtures/` folder, record its cases against the real service with `pnpm record <plugin>` (needs Docker; see [`docs/recording.md`](docs/recording.md)).
 3. Run `pnpm check` and make sure it passes.
 4. Add a release note in the plugin's folder: `.changes/<plugin>/<short-name>.md` ([format](.changes/README.md)). A change users won't notice needs none; a maintainer adds the `no user-facing change` label.
 5. Open the pull request and fill in the template.

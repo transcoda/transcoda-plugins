@@ -74,6 +74,7 @@ export async function http(url, { method = 'GET', headers = {}, body } = {}) {
     signal: AbortSignal.timeout(30_000),
   });
   const text = await res.text();
-  if (res.status >= 400) throw new Error(`${method} ${new URL(url).pathname} answered ${res.status}`);
+  if (res.status >= 400)
+    throw new Error(`${method} ${new URL(url).pathname} answered ${res.status}`);
   return text === '' ? null : JSON.parse(text);
 }

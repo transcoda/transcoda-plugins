@@ -1,5 +1,10 @@
 # Test fixtures
 
+Sonarr and Emby also have answers recorded from the real services, per service version, in
+`plugins/<plugin>/fixtures/` ([docs/recording.md](../../docs/recording.md)); their other tests,
+for failures a real service cannot be made to produce on demand, still script the files below. The
+other plugins move over to recorded answers one at a time.
+
 Recorded-style JSON responses that plugin tests script through `fakePluginContext({ responses })`.
 No test opens a socket: the fake context throws `FetchFailed` on any unscripted call, and
 `test/setup.ts` stubs `globalThis.fetch` to throw.

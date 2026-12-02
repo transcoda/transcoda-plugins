@@ -19,7 +19,8 @@ const PATTERNS = [
 ];
 
 /** Addresses that are fine in a fixture: documentation ranges, loopback, any and broadcast. */
-const OK_IP = /^(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d+$|^(?:0\.0\.0\.0|127\.0\.0\.1|255\.255\.255\.255)$/;
+const OK_IP =
+  /^(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d+$|^(?:0\.0\.0\.0|127\.0\.0\.1|255\.255\.255\.255)$/;
 
 /** All zeros and the like: the placeholders normalizing writes. */
 const lowEntropy = (s) => new Set(s.replace(/-/g, '').toLowerCase()).size <= 2;
@@ -37,7 +38,8 @@ function tokenLike(s) {
 export function scanText(text, literals = []) {
   const found = [];
   for (const lit of literals) {
-    if (lit && lit.length >= 6 && text.includes(lit)) found.push({ what: 'recorded secret', value: lit });
+    if (lit && lit.length >= 6 && text.includes(lit))
+      found.push({ what: 'recorded secret', value: lit });
   }
   for (const [what, re] of PATTERNS) {
     for (const m of text.matchAll(re)) {

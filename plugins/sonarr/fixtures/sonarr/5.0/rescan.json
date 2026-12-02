@@ -349,7 +349,6 @@
         "body": {
           "name": "RescanSeries",
           "commandName": "Rescan Series",
-          "message": "Scanning The Larchwood Files",
           "body": {
             "seriesId": 1,
             "sendUpdatesToClient": true,
@@ -393,7 +392,6 @@
         "body": {
           "name": "RescanSeries",
           "commandName": "Rescan Series",
-          "message": "Scanning The Larchwood Files",
           "body": {
             "seriesId": 1,
             "sendUpdatesToClient": true,

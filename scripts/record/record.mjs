@@ -32,7 +32,7 @@ export function parseArgs(argv) {
     } else if (a.startsWith('-')) throw new Error(`unknown option ${a}`);
     else out.plugins.push(a);
   }
-  if (out.all === (out.plugins.length > 0)) {
+  if (out.all === out.plugins.length > 0) {
     throw new Error('usage: record.mjs <plugin>... [--line <line>] | --all');
   }
   return out;
@@ -96,9 +96,7 @@ async function recordLine(plugin, service, spec, pin, files) {
     else await remove(name);
     rmSync(workDir, { recursive: true, force: true });
   }
-  const findings = existsSync(lineDir)
-    ? scanPaths([lineDir], [started.apiKey, hostname()])
-    : [];
+  const findings = existsSync(lineDir) ? scanPaths([lineDir], [started.apiKey, hostname()]) : [];
   return { passed, findings };
 }
 

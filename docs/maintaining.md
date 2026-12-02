@@ -14,11 +14,14 @@ plugins/<name>/            one plugin per directory (kebab-case; also the releas
 packages/<name>/           shared code (arr-common for Sonarr and Radarr, media-server for Jellyfin,
                            Emby and Plex); inlined
                            into the bundles that use it, never released on its own
-packages/test-utils/       test-only helpers (assertSecretHygiene); plugin source never imports it
+packages/test-utils/       test-only helpers (assertSecretHygiene, and replay/ for recorded service
+                           answers); plugin source never imports it
 test/
   setup.ts                 runs before every test file; stubs the global fetch so tests cannot
                            reach the network
   fixtures/                recorded-style JSON responses (see its README)
+plugins/<name>/fixtures/   recorded service answers per service version, and versions.json, the
+                           version matrix (docs/recording.md)
 .changes/<plugin>/         release notes, one small file per user-facing change
 scripts/
   plugin-bundle-config.ts  shared tsdown config (ESM, node24 target so older hosts still load the bundles, every dependency inlined)
@@ -39,6 +42,8 @@ scripts/
   build-catalog.mjs        GitHub releases -> catalog index.json (one signed entry per version)
   check-blocklist.mjs      validates catalog/blocklist.json
   verify-catalog.mjs       checks every bundle an index lists (checksum and signature) before it is signed
+  record/                  the recorder for real service answers, its service containers, the secret
+                           scan and the upstream version check (docs/recording.md)
 catalog/
   blocklist.json           hand-edited blocklist source; CI signs and publishes it
 .github/
@@ -49,6 +54,8 @@ catalog/
                            pull request removing the release notes it published
   workflows/nightly.yml    every check against core's main, nightly; files an issue per failing test
   workflows/main-red.yml   an issue (label `main-red`) while CI, Catalog or Scorecard fails on main
+  workflows/record.yml     monthly: moves the version matrices to the newest upstream builds,
+                           records again and opens a pull request when anything changed
   workflows/release-note.yml  PR check: a release note or the `no user-facing change` label
   file-size-allowlist.json source files over the 1200-line budget, with their line counts
   workflows/catalog.yml    builds and signs index.json and blocklist.json, pushes to branch `catalog`

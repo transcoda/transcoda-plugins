@@ -14,18 +14,26 @@ plugins/<name>/          one plugin each: apprise, bazarr, discord, emby, exampl
   src/index.ts           default export definePlugin(...); everything the bundle holds starts here
   src/*.test.ts          tests, next to the code they test
   src/test-util.ts       the plugin's test helpers (the only name allowed; index.ts never imports it)
+  src/recorded.test.ts   cases replayed from real service answers, once per service version
+  fixtures/              versions.json (the version matrix) and <service>/<line>/<case>.json, the
+                         recorded answers (Sonarr and Emby so far; docs/recording.md)
 packages/arr-common/     code Sonarr and Radarr share (client, commands, errors, integration test,
                          paths, replace); inlined into their bundles, never released on its own
 packages/media-server/   code the media server plugins share: path helpers (Plex, Jellyfin, Emby),
                          and the item lookup and refresh step Jellyfin and Emby share; inlined too
-packages/test-utils/     test-only helpers every plugin's tests share (assertSecretHygiene); never
-                         imported by plugin source, so never in a bundle
+packages/test-utils/     test-only helpers every plugin's tests share (assertSecretHygiene, and
+                         replay/: record and replay of real service answers); never imported by
+                         plugin source, so never in a bundle
 test/                    setup.ts (stubs fetch: no test reaches the network), fixtures/<service>/
                          (invented, recorded-style JSON), cross-plugin tests
 scripts/                 check-plugins, check-bundles, host-check, release notes, signing, catalog
-                         (each *.mjs has a *.test.mjs run by node:test)
+                         (each *.mjs has a *.test.mjs run by node:test); record/: the recorder
+                         (`pnpm record <plugin>`, needs Docker), its service containers, the
+                         secret scan and the upstream version check
 .changes/<plugin>/       release notes, one file per user-facing change
 docs/maintaining.md      layout, SDK pin, releases, signing, catalog, blocklist
+docs/recording.md        recorded service answers: the version matrix, recording a case, the
+                         monthly re-record
 ```
 
 Core ([transcoda/transcoda](https://github.com/transcoda/transcoda)) must be checked out next to
@@ -111,8 +119,11 @@ documentation addresses (`192.0.2.x`, `example.invalid`) and made-up ids.
    Code that takes arbitrary input (paths, names, text with a length limit, parsers) also gets
    fast-check properties; no fixed seed, run count from `FC_NUM_RUNS`. How to replay a failure:
    docs/maintaining.md, "Property tests".
-5. **Fixtures.** Recorded-style responses in `test/fixtures/<service>/*.json`, listed in
-   `test/fixtures/README.md`. Invented data only (see above).
+5. **Fixtures.** For a self-hostable service, record real answers per service version: a
+   `fixtures/versions.json`, a `src/recorded.test.ts` and a recorder in `scripts/record/services/`
+   ([docs/recording.md](docs/recording.md)). Otherwise recorded-style responses in
+   `test/fixtures/<service>/*.json`, listed in `test/fixtures/README.md`. Invented data only (see
+   above).
 6. **Release note.** `.changes/<name>/<short-name>.md`, `type: new`.
 7. **Docs.** A row in the README's plugin table. In core, separately: the plugin's group in
    `apps/web/src/plugins/pluginGroups.ts` and its section in `docs/plugins.md`.
@@ -123,6 +134,10 @@ documentation addresses (`192.0.2.x`, `example.invalid`) and made-up ids.
    and opens a pull request removing the release notes it published; merge that one too.
 
 ## Changing a plugin
+
+- A plugin with recorded fixtures (`fixtures/versions.json`): when it makes a new request or a
+  request changes, `pnpm record <plugin>` again (Docker) and commit the fixtures the diff shows;
+  the replay fails on any request it has no answer for ([docs/recording.md](docs/recording.md)).
 
 - Behaviour changes need a release note in that plugin's folder; a release bumps `version` in
   its `package.json` in its own pull request, then the tag.

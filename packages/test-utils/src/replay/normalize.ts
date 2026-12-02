@@ -74,6 +74,7 @@ export class Normalizer {
   private readonly ips = new Map<string, string>();
   private readonly idKeys: Set<string>;
   private readonly volatile: Set<string>;
+  private readonly omit: Set<string>;
   private readonly unordered: Set<string>;
   private readonly base: string;
 
@@ -83,6 +84,7 @@ export class Normalizer {
   ) {
     this.idKeys = new Set((rules.ids ?? []).flatMap((r) => r.keys));
     this.volatile = new Set(rules.volatile ?? []);
+    this.omit = new Set(rules.omit ?? []);
     this.unordered = new Set(rules.unordered ?? []);
     this.base = live.baseUrl.replace(/\/+$/, '');
   }
@@ -91,8 +93,10 @@ export class Normalizer {
   interaction(req: PluginFetchInput, raw: RawAnswer): Interaction {
     const path = this.path(req.url);
     const request: RecordedRequest = { method: req.method ?? 'GET', path };
-    if (req.body !== undefined) request.body = this.json(req.body, new Set());
-    if (req.auth !== undefined) request.auth = this.json(req.auth as JsonValue, new Set()) as never;
+    if (req.body !== undefined) request.body = this.json(req.body, new Set(), undefined, false);
+    if (req.auth !== undefined) {
+      request.auth = this.json(req.auth as JsonValue, new Set(), undefined, false) as never;
+    }
     const learn = new Set(
       (this.rules.ids ?? [])
         .filter((r) => r.path === undefined || new RegExp(r.path).test(path.split('?')[0] ?? ''))
@@ -159,9 +163,13 @@ export class Normalizer {
     return typeof value === 'number' ? Number(out) : out;
   }
 
-  /** A JSON value with every rule applied; `learn` are the id keys whose new values get a placeholder. */
-  json(value: JsonValue, learn: Set<string>, key?: string): JsonValue {
-    if (key !== undefined && this.volatile.has(key)) return volatileOf(value);
+  /**
+   * A JSON value with the rules applied; `learn` are the id keys whose new values get a
+   * placeholder. The volatile, omit and unordered rules apply to answers only, so a request is
+   * compared on replay exactly as the plugin sent it.
+   */
+  json(value: JsonValue, learn: Set<string>, key?: string, answer = true): JsonValue {
+    if (answer && key !== undefined && this.volatile.has(key)) return volatileOf(value);
     if (
       key !== undefined &&
       this.idKeys.has(key) &&
@@ -172,18 +180,22 @@ export class Normalizer {
     if (typeof value === 'string') return this.text(value);
     if (Array.isArray(value)) {
       const items = value.map((v) =>
-        key !== undefined && this.idKeys.has(key) && (typeof v === 'string' || typeof v === 'number')
+        key !== undefined &&
+        this.idKeys.has(key) &&
+        (typeof v === 'string' || typeof v === 'number')
           ? this.id(v, learn.has(key))
-          : this.json(v, learn),
+          : this.json(v, learn, undefined, answer),
       );
-      if (key !== undefined && this.unordered.has(key)) {
+      if (answer && key !== undefined && this.unordered.has(key)) {
         items.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
       }
       return items;
     }
     if (typeof value === 'object' && value !== null) {
       const out: Record<string, JsonValue> = {};
-      for (const [k, v] of Object.entries(value)) out[k] = this.json(v, learn, k);
+      for (const [k, v] of Object.entries(value)) {
+        if (!(answer && this.omit.has(k))) out[k] = this.json(v, learn, k, answer);
+      }
       return out;
     }
     return value;

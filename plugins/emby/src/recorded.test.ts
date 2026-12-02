@@ -24,7 +24,11 @@ describe.each(lines)('$label', (line) => {
     const c = line.case('integration-test');
     const r = await runTest(integration, c.ctx);
     c.done();
-    expect(r).toMatchObject({ ok: true, message: `Emby ${line.version} (emby)`, version: line.version });
+    expect(r).toMatchObject({
+      ok: true,
+      message: `Emby ${line.version} (emby)`,
+      version: line.version,
+    });
     expect(r.ok && [...(r.roots ?? [])].sort()).toEqual(['/media/movies', '/media/shows']);
     expect(r.ok && r.warnings).toEqual([]);
   });

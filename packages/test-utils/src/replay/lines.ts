@@ -3,8 +3,13 @@
 // same context talks to the real service and the case is saved as the fixture instead.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import type { PathMapping, PluginFetchInput } from '@transcoda/sdk';
+import type { PluginFetchInput } from '@transcoda/sdk';
 import { type FakePluginContext, fakePluginContext } from '@transcoda/sdk/testing';
+
+type PathMapping = NonNullable<
+  NonNullable<Parameters<typeof fakePluginContext>[0]>['mappings']
+>[number];
+
 import { answer, type RawAnswer, send } from './live.ts';
 import { loadMatrix, type NormalizeRules, type ServiceMatrix } from './matrix.ts';
 import {
@@ -109,7 +114,11 @@ export function serviceLines(fixturesDir: URL, service: string): Line[] {
             settings: { ...settings, ...opts.settings },
             ...(opts.mappings === undefined ? {} : { mappings: opts.mappings }),
           });
-          const live: LiveValues = { baseUrl: settings.url, apiKey: settings.apiKey, version: pin.version };
+          const live: LiveValues = {
+            baseUrl: settings.url,
+            apiKey: settings.apiKey,
+            version: pin.version,
+          };
           return recording
             ? recordCase(ctx, dir, { service, line: pin.line, case: name }, matrix, live)
             : replayCase(ctx, dir, { service, line: pin.line, case: name }, line, live);
@@ -184,7 +193,10 @@ function replayCase(
     ctx.calls.push(input);
     const method = input.method ?? 'GET';
     const path = normalizer.path(input.url);
-    const body = input.body === undefined ? undefined : normalizer.json(input.body, new Set());
+    const body =
+      input.body === undefined
+        ? undefined
+        : normalizer.json(input.body, new Set(), undefined, false);
     const { interactions } = load();
     const index = interactions.findIndex(
       (it, i) =>
@@ -195,16 +207,19 @@ function replayCase(
     );
     const found = interactions[index];
     if (found === undefined) {
-      const samePath = interactions.some((it) => it.request.method === method && it.request.path === path);
+      const samePath = interactions.some(
+        (it) => it.request.method === method && it.request.path === path,
+      );
       const why = samePath ? ' (recorded with another body, or fewer times)' : '';
       const msg = `${line.label}: unrecorded request ${method} ${path}${why} in case "${id.case}" (${where}); ${rerecord}`;
       misses.push(msg);
       throw new Error(msg);
     }
     used.add(index);
-    const auth = found.request.auth === undefined ? undefined : restore(found.request.auth as JsonValue, live);
+    const auth =
+      found.request.auth === undefined ? undefined : restore(found.request.auth as JsonValue, live);
     if (!isDeepStrictEqual(auth, input.auth)) {
-      const msg = `${line.label}: ${method} ${path} was recorded with auth ${canonical(found.request.auth)} but sent ${canonical(input.auth === undefined ? undefined : normalizer.json(input.auth as JsonValue, new Set()))} (${where})`;
+      const msg = `${line.label}: ${method} ${path} was recorded with auth ${canonical(found.request.auth)} but sent ${canonical(input.auth === undefined ? undefined : normalizer.json(input.auth as JsonValue, new Set(), undefined, false))} (${where})`;
       misses.push(msg);
       throw new Error(msg);
     }

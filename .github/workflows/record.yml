@@ -1,0 +1,142 @@
+name: Record
+
+# Once a month, moves every plugin's version matrix (plugins/*/fixtures/versions.json) to the
+# newest upstream builds, records each line again against the real service in a container, and
+# opens a pull request when a pin or a fixture changed. Nothing changed: no pull request.
+# The replay tests on that pull request say whether the plugins work with the new builds.
+# How recording works and what to do with such a pull request: docs/recording.md.
+# Run it by hand from the Actions tab, optionally for one plugin.
+
+on:
+  schedule:
+    # 06:23 UTC on the 3rd of every month.
+    - cron: '23 6 3 * *'
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Only this plugin (a directory under plugins/); empty records every plugin
+        required: false
+        default: ''
+
+concurrency:
+  group: record
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs the repository's code (the recorder, the tests) with a read-only token and hands the
+  # changes on as a patch. It pushes nothing.
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      failed: ${{ steps.record.outputs.failed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: transcoda/.github/actions/lockfile@4646a9e660e8bddc8e9acebd2bab8c39c6ecdcc5 # v1.3.1
+      - uses: ./.github/actions/setup
+        with:
+          core-ref: main
+      - name: Move the pins to the newest upstream builds
+        run: node scripts/record/upstream.mjs --write | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Record
+        id: record
+        env:
+          PLUGIN: ${{ inputs.plugin }}
+        run: |
+          if [[ -n "$PLUGIN" ]]; then
+            [[ "$PLUGIN" =~ ^[a-z][a-z0-9-]*$ ]] || { echo "::error::bad plugin name"; exit 1; }
+            set -- "$PLUGIN"
+          else
+            set -- --all
+          fi
+          # 0: recorded and replayed. 2: recorded, but a case failed against the new build; the
+          # pull request is where that gets fixed, so it is still opened. Anything else (a secret
+          # in a fixture, a service that would not start) fails the run.
+          status=0
+          node scripts/record/record.mjs "$@" || status=$?
+          if [[ $status -eq 2 ]]; then echo "failed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          exit $status
+      # The recorder scanned each line it wrote; this covers every fixture once more.
+      - name: Secret scan
+        run: node scripts/record/secret-scan.mjs plugins/*/fixtures
+      - name: Collect the changes
+        id: diff
+        run: |
+          git add -A -- 'plugins/*/fixtures'
+          git diff --cached --binary -- 'plugins/*/fixtures' > "$RUNNER_TEMP/record.patch"
+          git diff --cached --stat -- 'plugins/*/fixtures' | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ -s "$RUNNER_TEMP/record.patch" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing changed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: record-patch
+          path: ${{ runner.temp }}/record.patch
+          retention-days: 7
+          if-no-files-found: error
+
+  # Applies the patch on a new branch and opens the pull request. Runs no repository code. Only
+  # for a run from main: a run by hand from another branch records, but proposes nothing.
+  pull-request:
+    needs: record
+    if: needs.record.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Keeps the checkout's credentials: this job pushes the branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: record-patch
+          path: ${{ runner.temp }}
+      - name: Open a pull request with the new recordings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ needs.record.outputs.failed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          patch="$RUNNER_TEMP/record.patch"
+          # Only fixtures and version matrices, nothing else.
+          if git apply --numstat "$patch" | awk '{print $3}' | grep -vE '^plugins/[a-z][a-z0-9-]*/fixtures/'; then
+            echo "::error::the patch touches files outside plugins/*/fixtures"; exit 1
+          fi
+          day="$(date -u +%Y-%m-%d)"
+          branch="record/$day-$GITHUB_RUN_ID"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git apply --index "$patch"
+          git commit -q -m "Tests: record the service fixtures again ($day)"
+          git push -q origin "$branch"
+          {
+            echo "The monthly recording ($RUN_URL) moved the version matrices to the newest upstream builds and recorded every line again. This pull request holds what changed."
+            echo
+            if [[ "$FAILED" == "true" ]]; then
+              echo "**Some cases failed against the new builds** (see the run). Fix the plugin here, or leave the line on its old build and say why (docs/recording.md)."
+              echo
+            fi
+            echo "GitHub starts no workflows for a pull request opened by this workflow's token: close and reopen it to run CI."
+            echo
+            echo '```'
+            git show --stat --format= HEAD
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          if ! gh pr create --base main --head "$branch" --label 'no user-facing change' \
+              --title "Tests: record the service fixtures again ($day)" --body-file "$RUNNER_TEMP/body.md"; then
+            echo "::warning::could not open the pull request (does the repository let GitHub Actions create pull requests?); open it from branch $branch"
+          fi

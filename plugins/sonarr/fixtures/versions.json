@@ -4,8 +4,14 @@
       "title": "Sonarr",
       "image": "linuxserver/sonarr",
       "channels": {
-        "stable": { "pointer": "latest", "tag": "^(\\d+\\.\\d+\\.\\d+\\.\\d+)-ls\\d+$" },
-        "develop": { "pointer": "develop", "tag": "^develop-(\\d+\\.\\d+\\.\\d+\\.\\d+)-ls\\d+$" }
+        "stable": {
+          "pointer": "latest",
+          "tag": "^(\\d+\\.\\d+\\.\\d+\\.\\d+)-ls\\d+$"
+        },
+        "develop": {
+          "pointer": "develop",
+          "tag": "^develop-(\\d+\\.\\d+\\.\\d+\\.\\d+)-ls\\d+$"
+        }
       },
       "lines": [
         {
@@ -24,7 +30,13 @@
         }
       ],
       "normalize": {
-        "ids": [{ "path": "^/api/v3/command", "keys": ["id"] }],
+        "ids": [
+          {
+            "path": "^/api/v3/command",
+            "keys": ["id"]
+          }
+        ],
+        "omit": ["message"],
         "volatile": [
           "buildTime",
           "startTime",

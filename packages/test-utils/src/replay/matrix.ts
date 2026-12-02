@@ -13,6 +13,11 @@ export interface NormalizeRules {
   ids?: { path?: string; keys: string[] }[];
   /** JSON keys whose values change from run to run (build times, uptimes): replaced by a placeholder. */
   volatile?: string[];
+  /**
+   * JSON keys left out of answers altogether: a value the service sends only sometimes, such as a
+   * progress message that depends on how far a command got when it was polled.
+   */
+  omit?: string[];
   /** JSON keys holding a list whose order means nothing: sorted. */
   unordered?: string[];
 }

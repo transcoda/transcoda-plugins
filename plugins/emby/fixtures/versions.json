@@ -4,7 +4,10 @@
       "title": "Emby",
       "image": "emby/embyserver",
       "channels": {
-        "stable": { "pointer": "latest", "tag": "^(\\d+\\.\\d+\\.\\d+\\.\\d+)$" }
+        "stable": {
+          "pointer": "latest",
+          "tag": "^(\\d+\\.\\d+\\.\\d+\\.\\d+)$"
+        }
       },
       "lines": [
         {

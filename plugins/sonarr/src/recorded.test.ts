@@ -13,12 +13,16 @@ import { runCtx } from './test-util.ts';
 // The seeded library (scripts/record/services/sonarr.mjs): Sonarr sees it under /tv, Transcoda
 // under /data/shows.
 const MAPPINGS = [{ remote: '/tv', local: '/data/shows' }];
-const EPISODE = 'The Larchwood Files/Season 01/The Larchwood Files - S01E01 - Pilot WEBDL-1080p.mkv';
+const EPISODE =
+  'The Larchwood Files/Season 01/The Larchwood Files - S01E01 - Pilot WEBDL-1080p.mkv';
 
 const lines = serviceLines(new URL('../fixtures/', import.meta.url), 'sonarr');
 
 const dataCtx = (plugin: ReturnType<Line['case']>['ctx'], path: string) =>
-  fakeHookContext({ plugin, file: { path, sizeBytes: 1, mtime: '2026-10-17T00:00:00.000Z', nlink: 1 } });
+  fakeHookContext({
+    plugin,
+    file: { path, sizeBytes: 1, mtime: '2026-10-17T00:00:00.000Z', nlink: 1 },
+  });
 
 describe.each(lines)('$label', (line) => {
   beforeEach(() => {
@@ -83,6 +87,10 @@ describe.each(lines)('$label', (line) => {
       }),
     );
     c.done();
-    expect(r).toEqual({ ok: true, message: `Sonarr lists /tv/${EPISODE} (S01E01)`, output: 'listed' });
+    expect(r).toEqual({
+      ok: true,
+      message: `Sonarr lists /tv/${EPISODE} (S01E01)`,
+      output: 'listed',
+    });
   });
 });

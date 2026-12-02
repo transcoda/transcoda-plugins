@@ -26,7 +26,11 @@ export const LIBRARY = {
       originalLanguage: 8, // Japanese
       episodes: [
         { n: 1, title: 'Pilot', file: 'The Larchwood Files - S01E01 - Pilot WEBDL-1080p.mkv' },
-        { n: 2, title: 'The Second Door', file: 'The Larchwood Files - S01E02 - The Second Door WEBDL-1080p.mkv' },
+        {
+          n: 2,
+          title: 'The Second Door',
+          file: 'The Larchwood Files - S01E02 - The Second Door WEBDL-1080p.mkv',
+        },
       ],
     },
     {
@@ -140,6 +144,7 @@ export async function start({ image, pin, workDir, name }) {
   for (const s of series) {
     files += (await http(`${url}/api/v3/episodefile?seriesId=${s.id}`, { headers })).length;
   }
-  if (files !== expected) throw new Error(`Sonarr imported ${files} episode files, not ${expected}`);
+  if (files !== expected)
+    throw new Error(`Sonarr imported ${files} episode files, not ${expected}`);
   return { url, apiKey, stop: () => remove(name) };
 }
