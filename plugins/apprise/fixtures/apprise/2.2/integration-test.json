@@ -1,0 +1,20 @@
+{
+  "service": "apprise",
+  "line": "2.2",
+  "case": "integration-test",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/status"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/plain"
+        },
+        "text": "OK"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "service": "apprise",
+  "line": "2.1",
+  "case": "notify-undelivered",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/notify/",
+        "body": {
+          "urls": "json://sink:9/nothing-listens-here",
+          "title": "Transcoda: job",
+          "body": "The Larchwood Files - S01E01.mkv\nreplaced · 1.2 GB → 0.9 GB (−25 %)",
+          "type": "success",
+          "format": "text"
+        }
+      },
+      "response": {
+        "status": 424,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "error": "One or more notifications could not be sent",
+          "details": [
+            ["INFO", "2000-01-01 00:00:00,000", "Notifying 1 service(s)."],
+            [
+              "WARNING",
+              "2000-01-01 00:00:00,000",
+              "A Connection error occurred sending JSON notification to sink."
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

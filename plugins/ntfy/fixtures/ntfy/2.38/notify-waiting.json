@@ -1,0 +1,40 @@
+{
+  "service": "ntfy",
+  "line": "2.38",
+  "case": "notify-waiting",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "topic": "transcoda-jobs",
+          "message": "Waiting for your approval\nThe Larchwood Files - S01E01.mkv\n1.2 GB → 0.9 GB (−25 %)\nExpires 2026-12-03 10:00 UTC (in 32 hours); with no answer by then, the original is kept.\nApprove or reject it on its job page in Transcoda.",
+          "title": "Transcoda: Shrink",
+          "priority": 4,
+          "tags": ["hourglass_flowing_sand"]
+        },
+        "auth": {
+          "bearer": "{{apiKey}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "id": "{{volatile}}",
+          "time": 0,
+          "expires": 0,
+          "event": "message",
+          "topic": "transcoda-jobs",
+          "title": "Transcoda: Shrink",
+          "message": "Waiting for your approval\nThe Larchwood Files - S01E01.mkv\n1.2 GB → 0.9 GB (−25 %)\nExpires 2026-12-03 10:00 UTC (in 32 hours); with no answer by then, the original is kept.\nApprove or reject it on its job page in Transcoda.",
+          "priority": 4,
+          "tags": ["hourglass_flowing_sand"]
+        }
+      }
+    }
+  ]
+}

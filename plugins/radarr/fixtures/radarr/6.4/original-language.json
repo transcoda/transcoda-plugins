@@ -1,0 +1,152 @@
+{
+  "service": "radarr",
+  "line": "6.4",
+  "case": "original-language",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/movie",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": [
+          {
+            "title": "The Glass Orchard",
+            "originalTitle": "The Glass Orchard",
+            "originalLanguage": {
+              "id": 8,
+              "name": "Japanese"
+            },
+            "alternateTitles": [],
+            "secondaryYearSourceId": 0,
+            "sortTitle": "glass orchard",
+            "sizeOnDisk": 65536,
+            "status": "released",
+            "overview": "",
+            "images": [],
+            "year": 2021,
+            "path": "/movies/The Glass Orchard (2021)",
+            "qualityProfileId": 1,
+            "hasFile": true,
+            "movieFileId": 1,
+            "monitored": true,
+            "minimumAvailability": "released",
+            "isAvailable": false,
+            "folderName": "/movies/The Glass Orchard (2021)",
+            "runtime": 100,
+            "cleanTitle": "theglassorchard",
+            "imdbId": "",
+            "tmdbId": 2000000001,
+            "titleSlug": "2000000001",
+            "rootFolderPath": "/movies",
+            "genres": [],
+            "keywords": [],
+            "tags": [],
+            "added": "2000-01-01T00:00:00Z",
+            "ratings": {},
+            "movieFile": {
+              "movieId": 1,
+              "relativePath": "The Glass Orchard (2021) WEBDL-1080p.mkv",
+              "path": "/movies/The Glass Orchard (2021)/The Glass Orchard (2021) WEBDL-1080p.mkv",
+              "size": 65536,
+              "dateAdded": "2000-01-01T00:00:00Z",
+              "edition": "",
+              "languages": [
+                {
+                  "id": 8,
+                  "name": "Japanese"
+                }
+              ],
+              "quality": {
+                "quality": {
+                  "id": 3,
+                  "name": "WEBDL-1080p",
+                  "source": "webdl",
+                  "resolution": 1080,
+                  "modifier": "none"
+                },
+                "revision": {
+                  "version": 1,
+                  "real": 0,
+                  "isRepack": false
+                }
+              },
+              "indexerFlags": 0,
+              "qualityCutoffNotMet": false,
+              "id": 1
+            },
+            "popularity": 0,
+            "statistics": {
+              "movieFileCount": 1,
+              "sizeOnDisk": 65536,
+              "releaseGroups": [],
+              "movieFileQualities": [
+                {
+                  "id": 3,
+                  "name": "WEBDL-1080p",
+                  "source": "webdl",
+                  "resolution": 1080,
+                  "modifier": "none"
+                }
+              ]
+            },
+            "id": 1
+          },
+          {
+            "title": "Marrow Creek",
+            "originalTitle": "Marrow Creek",
+            "originalLanguage": {
+              "id": 1,
+              "name": "English"
+            },
+            "alternateTitles": [],
+            "secondaryYearSourceId": 0,
+            "sortTitle": "marrow creek",
+            "sizeOnDisk": 0,
+            "status": "released",
+            "overview": "",
+            "images": [],
+            "year": 2019,
+            "path": "/movies/Marrow Creek (2019)",
+            "qualityProfileId": 1,
+            "hasFile": false,
+            "movieFileId": 0,
+            "monitored": true,
+            "minimumAvailability": "released",
+            "isAvailable": false,
+            "folderName": "/movies/Marrow Creek (2019)",
+            "runtime": 100,
+            "cleanTitle": "marrowcreek",
+            "imdbId": "",
+            "tmdbId": 2000000002,
+            "titleSlug": "2000000002",
+            "rootFolderPath": "/movies",
+            "genres": [],
+            "keywords": [],
+            "tags": [],
+            "added": "2000-01-01T00:00:00Z",
+            "ratings": {},
+            "popularity": 0,
+            "statistics": {
+              "movieFileCount": 0,
+              "sizeOnDisk": 0,
+              "releaseGroups": [],
+              "movieFileQualities": []
+            },
+            "id": 2
+          }
+        ]
+      }
+    }
+  ]
+}

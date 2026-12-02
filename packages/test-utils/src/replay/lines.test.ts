@@ -179,33 +179,58 @@ describe('serviceLines on a normal run', () => {
     );
   });
 
-  it('treats a recorded answer like the host would: text where JSON is wanted fails', async () => {
-    write(
-      '4.0',
-      fixture([
-        {
-          request: { method: 'GET', path: '/x' },
-          response: {
-            status: 401,
-            headers: { 'content-type': 'text/plain' },
-            text: 'Access token is invalid',
-          },
-        },
-        {
-          request: { method: 'GET', path: '/y' },
-          response: { status: 204, headers: {}, text: '' },
-        },
-      ]),
-    );
-    const [line] = serviceLines(fixtures, 'sonarr');
-    if (line === undefined) throw new Error('no line');
-    const c = line.case('status');
-    const err = await c.ctx.fetch({ url: `${line.settings.url}/x` }).catch((e: unknown) => e);
-    expect(fetchErrorKind(err)).toBe('failed');
-    expect(await c.ctx.fetch({ url: `${line.settings.url}/y`, accept: 'none' })).toEqual({
-      status: 204,
-      headers: {},
-      body: null,
+  describe('treats a recorded answer like the host would', () => {
+    const TEXT_401 = {
+      request: { method: 'GET', path: '/x' },
+      response: {
+        status: 401,
+        headers: { 'content-type': 'text/plain' },
+        text: 'Access token is invalid',
+      },
+    };
+    const TEXT_200 = {
+      request: { method: 'GET', path: '/z' },
+      response: { status: 200, headers: { 'content-type': 'text/html' }, text: '<html>' },
+    };
+    const EMPTY_204 = {
+      request: { method: 'GET', path: '/y' },
+      response: { status: 204, headers: {}, text: '' },
+    };
+
+    async function replay(core?: string) {
+      write('4.0', fixture([TEXT_401, TEXT_200, EMPTY_204]));
+      const [line] = serviceLines(fixtures, 'sonarr');
+      if (line === undefined) throw new Error('no line');
+      const c = line.case('status', core === undefined ? {} : { core });
+      const get = (path: string, accept?: 'none') =>
+        c.ctx.fetch({ url: `${line.settings.url}${path}`, ...(accept ? { accept } : {}) });
+      return { get };
+    }
+
+    it('the newest host (0.13.0 and later): an error answer in text keeps its status', async () => {
+      const { get } = await replay();
+      expect(await get('/x')).toEqual({
+        status: 401,
+        headers: { 'content-type': 'text/plain' },
+        body: 'Access token is invalid',
+      });
+      // A success that is not the JSON asked for still fails.
+      expect(fetchErrorKind(await get('/z').catch((e: unknown) => e))).toBe('failed');
+      expect(await get('/y', 'none')).toEqual({ status: 204, headers: {}, body: null });
+    });
+
+    it('an older host (before 0.13.0): any answer in text where JSON is wanted fails', async () => {
+      const { get } = await replay('0.12.0');
+      expect(fetchErrorKind(await get('/x').catch((e: unknown) => e))).toBe('failed');
+      expect(fetchErrorKind(await get('/z').catch((e: unknown) => e))).toBe('failed');
+    });
+
+    it('reads release names with or without a v', async () => {
+      expect(fetchErrorKind(await (await replay('v0.7.0')).get('/x').catch((e) => e))).toBe(
+        'failed',
+      );
+      expect((await (await replay('0.13.0')).get('/x')).status).toBe(401);
+      expect((await (await replay('v1.0')).get('/x')).status).toBe(401);
     });
   });
 });

@@ -6,9 +6,9 @@ container, saved as fixtures, and replayed on every test run. When an upstream r
 field or drops an endpoint, re-recording shows it in the diff, and the replay tests show whether
 the plugin still works.
 
-Sonarr and Emby use it today. The other plugins still use the hand-written responses in
-`test/fixtures/` and move over one at a time
-([#114](https://github.com/transcoda/transcoda-plugins/issues/114)).
+Sonarr, Radarr, Emby, Jellyfin, ntfy and Apprise use it today. The other plugins (Bazarr, Seerr,
+Plex and the hosted services) still use the hand-written responses in `test/fixtures/` and move
+over one at a time ([#114](https://github.com/transcoda/transcoda-plugins/issues/114)).
 
 ## How it fits together
 
@@ -39,9 +39,27 @@ So does a recorded request the plugin no longer makes, and a request sent with o
 the recording. Each recorded request answers once, in the order recorded, so a poll replays the
 same sequence of answers the service gave.
 
-Answers are handed to the plugin the way Transcoda's plugin host does it: a body that is not JSON
-fails a request with `accept: 'json'` (the default) with a `failed` fetch error, `accept: 'text'`
-gets the text, `accept: 'none'` gets no body, and a 429 is a `rate-limited` error.
+Answers are handed to the plugin the way Transcoda's plugin host does it. With `accept: 'json'`
+(the default) a JSON body is parsed; a success (2xx) whose body is not JSON fails with a `failed`
+fetch error; an error answer (any other status) whose body is not JSON comes with its status and
+the body as a string. `accept: 'text'` gets the text, `accept: 'none'` gets no body, and a 429 is
+a `rate-limited` error.
+
+### Which host
+
+That error answer in text is new in Transcoda 0.13.0 (core's `main` has it). Older hosts fail the
+request with a `failed` fetch error before the plugin sees the status, so a plugin there cannot
+tell a wrong key from an unreachable server when the service answers it in plain text, as Emby
+does. Replay acts like the newest host. A plugin runs on every core its SDK range allows, so a case
+can also say what an older host hands it, with `core`:
+
+```ts
+const c = line.case('unauthorized', { settings: { apiKey: 'not-the-api-key' }, core: '0.12.0' });
+```
+
+The tests do not run inside core's host (they use the SDK from npm), so the core version CI checks
+out (`main`, `v0.7.0` and the others in `ci.yml`) does not change what replay does: every job
+replays the same way, and a case that pins an older host runs in all of them.
 
 ## The version matrix
 
@@ -78,9 +96,13 @@ gets the text, `accept: 'none'` gets no body, and a 429 is a `rate-limited` erro
 - **Channels** say how to find new builds on Docker Hub. `pointer` is the moving tag that points at
   the channel's newest build; `tag` is a regular expression over tag names whose first group is the
   version. List the most stable channel first.
-- **Which lines:** the current line and the one before. Sonarr has only one stable line (`4.0`),
-  so its second line is the next major on its `develop` channel (`5.0`), which says early whether
-  the plugin works with it.
+- **`parts`**, optional: how many numbers the version the service reports has, when its tags carry
+  fewer. Jellyfin tags `12.4.0` as `12.4.<build date>`, so its channel has `"parts": 3`.
+- **Which lines:** the current stable line and the one before. Sonarr has only one stable line
+  (`4.0`), so its second line is the next major on its `develop` channel (`5.0`), which says early
+  whether the plugin works with it. Radarr (`linuxserver/radarr`), Emby (`emby/embyserver`),
+  Jellyfin (`jellyfin/jellyfin`), ntfy (`binwiederhier/ntfy`) and Apprise (`caronc/apprise`, the
+  Apprise API server) have two stable lines each; `fixtures/versions.json` says which.
 
 ### Adding and dropping a line
 
@@ -110,10 +132,12 @@ describe.each(lines)('$label', (line) => {
 });
 ```
 
-- `line.case(name, { settings, mappings })` gives a plugin context (`c.ctx`, a
+- `line.case(name, { settings, mappings, core })` gives a plugin context (`c.ctx`, a
   `fakePluginContext`) whose `url` and `apiKey` settings point at the line's service. `settings`
   adds to them, or replaces the key: `{ settings: { apiKey: 'not-the-api-key' } }` records a
-  rejected key.
+  rejected key. A plugin whose secret has another name passes it on:
+  `{ settings: { token: line.settings.apiKey } }` (ntfy), `{ configKey: line.settings.apiKey }`
+  (Apprise). `core` is the host to act like ("Which host" above).
 - Call `c.done()` once the plugin is finished and before the assertions: while recording it saves
   the fixture (also when an assertion then fails, so you can look at what the service sent); on
   replay it fails when a request had no answer or a recorded request was not made.
@@ -159,7 +183,7 @@ replaced by placeholders. Replay puts its own values back where a placeholder st
 | The `url` setting (the container's address), and its host and port | `{{base}}`, `{{host}}` |
 | The API key | `{{apiKey}}` (only the key the recorder generated; any other value is kept) |
 | The pinned version, wherever it appears | `{{version}}` |
-| A timestamp (a whole string such as `2026-12-02T01:28:01Z`) | `2000-01-01T00:00:00Z`, same shape |
+| A timestamp (a whole string such as `2026-12-02T01:28:01Z`, or `2026-12-02 02:22:21,257` in a Python log line) | `2000-01-01T00:00:00Z`, same shape |
 | A GUID or a hex string of 32 characters or more | `00000000000000000000000000000001`, numbered, same shape |
 | An IPv4 address (not loopback or broadcast) | `192.0.2.10`, `192.0.2.11`, … |
 
@@ -193,10 +217,16 @@ name. Fix the `normalize` rules and record again; never edit a value out by hand
 Write `scripts/record/services/<service>.mjs` exporting
 `start({ image, pin, workDir, name })`, which starts the container (the helpers in
 `scripts/record/docker.mjs`), seeds a small library with invented titles, creates or reads an API
-key, and returns `{ url, apiKey, stop }`. Keep the container's hostname fixed (it ends up in some
-answers) and turn off anything that fetches metadata from the internet, so nothing about a real
-title can be recorded. `scripts/record/record.test.mjs` checks that every service in a matrix has
-one.
+key (or whatever secret the plugin sends: an ntfy access token, an Apprise configuration key), and
+returns `{ url, apiKey, stop }`. Keep the container's hostname fixed (it ends up in some answers)
+and turn off anything that fetches metadata from the internet, so nothing about a real title can
+be recorded. An image without a PUID setting runs as the recording user (`user` in `run`), so the
+files it writes can be removed. When `start` fails half-way, it removes what it started.
+`scripts/record/record.test.mjs` checks that every service in a matrix has one.
+
+A service that delivers to others needs something to deliver to: Apprise's recorder starts an ntfy
+server next to it on a network of their own (`network` in `docker.mjs`), so a notification is
+really delivered and nothing leaves the machine.
 
 Hosted services (Discord, Slack, TMDB) have no versions to choose and need a key stored as a CI
 secret; they are not covered yet.

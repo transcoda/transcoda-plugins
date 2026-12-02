@@ -21,16 +21,39 @@ export function ids() {
 }
 
 /**
- * Starts a container that publishes `port` on a free loopback port. `volumes` maps host paths to
- * container paths; the container's hostname is fixed, so it never names the recording machine.
+ * Starts a container that publishes `port` on a free loopback port (none when `port` is unset).
+ * `volumes` maps host paths to container paths; the container's hostname is fixed, so it never
+ * names the recording machine. `user` (`uid:gid`) runs an image that has no PUID setting as the
+ * recording user; `network` joins a network from `network()`, where other containers reach this
+ * one by its hostname. `args` go after the image (its command).
  */
-export async function run({ name, image, hostname, port, env = {}, volumes = {} }) {
+export async function run({
+  name,
+  image,
+  hostname,
+  port,
+  env = {},
+  volumes = {},
+  user,
+  network: net,
+  args: command = [],
+}) {
   await docker('rm', '-f', name).catch(() => {});
-  const args = ['run', '-d', '--name', name, '--hostname', hostname, '-p', `127.0.0.1::${port}`];
+  const args = ['run', '-d', '--name', name, '--hostname', hostname];
+  if (port !== undefined) args.push('-p', `127.0.0.1::${port}`);
+  if (user !== undefined) args.push('--user', user);
+  if (net !== undefined) args.push('--network', net, '--network-alias', hostname);
   for (const [k, v] of Object.entries(env)) args.push('-e', `${k}=${v}`);
   for (const [host, inside] of Object.entries(volumes)) args.push('-v', `${host}:${inside}`);
-  args.push(image);
+  args.push(image, ...command);
   await docker(...args);
+}
+
+/** Creates a network for a recording's containers; returns its name and a `remove` for it. */
+export async function network(name) {
+  await docker('network', 'rm', name).catch(() => {});
+  await docker('network', 'create', name);
+  return { name, remove: () => docker('network', 'rm', name).catch(() => {}) };
 }
 
 /** `http://127.0.0.1:<host port>` for the container's `port` (it changes on every start). */

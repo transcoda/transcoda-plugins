@@ -46,7 +46,8 @@ export const PLACEHOLDER = {
   volatile: '{{volatile}}',
 } as const;
 
-const TIMESTAMP = /^(\d{4}-\d{2}-\d{2})([T ])(\d{2}:\d{2}:\d{2})(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
+// The fraction may follow a comma, as in Python's log lines (`2026-12-02 02:22:21,257`).
+const TIMESTAMP = /^(\d{4}-\d{2}-\d{2})([T ])(\d{2}:\d{2}:\d{2})([.,]\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
 const GUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 const LONG_HEX = /\b[0-9a-f]{32,}\b/gi;
 const IPV4 = /\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g;
@@ -73,7 +74,7 @@ export function stripTrailingSlashes(s: string): string {
 export function fixedTimestamp(s: string): string | null {
   const m = TIMESTAMP.exec(s);
   if (m === null) return null;
-  const fraction = m[4] === undefined ? '' : `.${'0'.repeat(m[4].length - 1)}`;
+  const fraction = m[4] === undefined ? '' : `${m[4][0]}${'0'.repeat(m[4].length - 1)}`;
   return `2000-01-01${m[2]}00:00:00${fraction}${m[5] ?? ''}`;
 }
 

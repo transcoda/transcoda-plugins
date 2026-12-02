@@ -1,0 +1,83 @@
+{
+  "service": "jellyfin",
+  "line": "12.3",
+  "case": "integration-test",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/System/Info/Public"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "LocalAddress": "http://192.0.2.10:8096",
+          "ServerName": "jellyfin",
+          "Version": "{{version}}",
+          "ProductName": "Jellyfin Server",
+          "OperatingSystem": "",
+          "Id": "id-1001",
+          "StartupWizardCompleted": true
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/System/Info",
+        "auth": {
+          "header": {
+            "name": "Authorization",
+            "value": "MediaBrowser Token=\"{{apiKey}}\""
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "OperatingSystemDisplayName": "",
+          "HasPendingRestart": false,
+          "IsShuttingDown": false,
+          "SupportsLibraryMonitor": true,
+          "WebSocketPortNumber": 8096,
+          "CompletedInstallations": [],
+          "CanSelfRestart": true,
+          "CanLaunchWebBrowser": false,
+          "ProgramDataPath": "/config",
+          "WebPath": "/jellyfin/jellyfin-web",
+          "ItemsByNamePath": "/config/metadata",
+          "CachePath": "/cache",
+          "LogPath": "/config/log",
+          "InternalMetadataPath": "/config/metadata",
+          "TranscodingTempPath": "/cache/transcodes",
+          "CastReceiverApplications": [
+            {
+              "Id": "id-1002",
+              "Name": "Stable"
+            },
+            {
+              "Id": "id-1003",
+              "Name": "Unstable"
+            }
+          ],
+          "HasUpdateAvailable": false,
+          "EncoderLocation": "System",
+          "SystemArchitecture": "X64",
+          "LocalAddress": "http://192.0.2.10:8096",
+          "ServerName": "jellyfin",
+          "Version": "{{version}}",
+          "ProductName": "Jellyfin Server",
+          "OperatingSystem": "",
+          "Id": "id-1001",
+          "StartupWizardCompleted": true
+        }
+      }
+    }
+  ]
+}

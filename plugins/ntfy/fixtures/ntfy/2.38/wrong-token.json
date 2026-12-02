@@ -1,0 +1,35 @@
+{
+  "service": "ntfy",
+  "line": "2.38",
+  "case": "wrong-token",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "topic": "transcoda-jobs",
+          "message": "The Larchwood Files - S01E01.mkv\nreplaced · 1.2 GB → 0.9 GB (−25 %)",
+          "title": "Transcoda: job",
+          "priority": 3,
+          "tags": []
+        },
+        "auth": {
+          "bearer": "not-the-token"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": 40101,
+          "http": 401,
+          "error": "unauthorized",
+          "link": "https://ntfy.sh/docs/publish/#authentication"
+        }
+      }
+    }
+  ]
+}

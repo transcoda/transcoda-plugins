@@ -1,0 +1,36 @@
+{
+  "service": "ntfy",
+  "line": "2.38",
+  "case": "notify-open",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "topic": "transcoda-open",
+          "message": "The Larchwood Files - S01E01.mkv\nreplaced · 1.2 GB → 0.9 GB (−25 %)",
+          "title": "Transcoda: job",
+          "priority": 3,
+          "tags": []
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "id": "{{volatile}}",
+          "time": 0,
+          "expires": 0,
+          "event": "message",
+          "topic": "transcoda-open",
+          "title": "Transcoda: job",
+          "message": "The Larchwood Files - S01E01.mkv\nreplaced · 1.2 GB → 0.9 GB (−25 %)",
+          "priority": 3
+        }
+      }
+    }
+  ]
+}

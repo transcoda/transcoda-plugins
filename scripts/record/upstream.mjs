@@ -29,13 +29,22 @@ export const lineOf = (version) => version.split('.').slice(0, 2).join('.');
 
 const lineOrder = (a, b) => compareVersions(a.line, b.line);
 
+/** `12.4` as the service reports it when it reports `parts` numbers: `12.4.0` for 3. */
+export function padVersion(version, parts = 0) {
+  const n = version.split('.');
+  while (n.length < parts) n.push('0');
+  return n.join('.');
+}
+
 /** Tags as builds of one channel: `{ version, tag, digest }`, newest first. */
 export function buildsOf(spec, tags) {
   const re = new RegExp(spec.tag);
   return tags
     .flatMap((t) => {
       const m = re.exec(t.name);
-      return m?.[1] && t.digest ? [{ version: m[1], tag: t.name, digest: t.digest }] : [];
+      return m?.[1] && t.digest
+        ? [{ version: padVersion(m[1], spec.parts), tag: t.name, digest: t.digest }]
+        : [];
     })
     .sort(
       (a, b) =>

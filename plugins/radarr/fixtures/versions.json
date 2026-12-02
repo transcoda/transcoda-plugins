@@ -1,0 +1,50 @@
+{
+  "services": {
+    "radarr": {
+      "title": "Radarr",
+      "image": "linuxserver/radarr",
+      "channels": {
+        "stable": {
+          "pointer": "latest",
+          "tag": "^(\\d+\\.\\d+\\.\\d+\\.\\d+)-ls\\d+$"
+        }
+      },
+      "lines": [
+        {
+          "line": "6.4",
+          "channel": "stable",
+          "version": "6.4.4.10685",
+          "tag": "6.4.4.10685-ls327",
+          "digest": "sha256:7a20f20de63706eee2ff6e4ac1f989a70c961f456aa47ccb6c78f2bb7657d9ae"
+        },
+        {
+          "line": "7.0",
+          "channel": "stable",
+          "version": "7.0.3.10918",
+          "tag": "7.0.3.10918-ls329",
+          "digest": "sha256:77dff080a4596fc5d13ed3af0753aa34747d7b600b8d7b831b6f5bb9e1cbeb9b"
+        }
+      ],
+      "normalize": {
+        "ids": [
+          {
+            "path": "^/api/v3/command",
+            "keys": ["id"]
+          }
+        ],
+        "omit": ["message"],
+        "volatile": [
+          "buildTime",
+          "startTime",
+          "packageVersion",
+          "osVersion",
+          "runtimeVersion",
+          "databaseVersion",
+          "freeSpace",
+          "totalSpace",
+          "duration"
+        ]
+      }
+    }
+  }
+}

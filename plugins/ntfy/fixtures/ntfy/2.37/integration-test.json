@@ -1,0 +1,23 @@
+{
+  "service": "ntfy",
+  "line": "2.37",
+  "case": "integration-test",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/v1/health"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "healthy": true,
+          "role": "active"
+        }
+      }
+    }
+  ]
+}

@@ -33,15 +33,27 @@ describe.each(lines)('$label', (line) => {
     expect(r.ok && r.warnings).toEqual([]);
   });
 
-  it('the connection test fails on a wrong API key', async () => {
+  it('the connection test reports a wrong API key', async () => {
     const c = line.case('unauthorized', { settings: { apiKey: 'not-the-api-key' } });
     const r = await runTest(integration, c.ctx);
     c.done();
-    // Emby answers a wrong key with 401 and a text/plain body. Transcoda's host fails a JSON
-    // request whose answer is not JSON before the plugin sees the status, so the test reports
-    // the server as unreachable rather than naming the key. This pins today's behaviour; when
-    // the plugin or the host handles it, expect `kind: 'unauthorized'` here.
-    expect(r).toMatchObject({ ok: false, kind: 'unreachable' });
+    expect(r).toEqual({ ok: false, kind: 'unauthorized', message: 'Emby rejected the API key' });
+  });
+
+  it('on a host before Transcoda 0.13.0, a wrong API key reads as unreachable', async () => {
+    // Emby answers a wrong key with 401 and a text/plain body. Hosts before 0.13.0 fail a JSON
+    // request whose answer is not JSON before the plugin sees the status (transcoda/transcoda#504).
+    const c = line.case('unauthorized', {
+      settings: { apiKey: 'not-the-api-key' },
+      core: '0.12.0',
+    });
+    const r = await runTest(integration, c.ctx);
+    c.done();
+    expect(r).toEqual({
+      ok: false,
+      kind: 'unreachable',
+      message: `Emby is not reachable at ${new URL(line.settings.url).origin}: failed`,
+    });
   });
 
   it('reports a moved file as modified and its old path as deleted', async () => {

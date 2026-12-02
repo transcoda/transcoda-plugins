@@ -1,0 +1,33 @@
+{
+  "service": "apprise",
+  "line": "2.2",
+  "case": "notify-key-tag",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/notify/{{apiKey}}",
+        "body": {
+          "title": "Transcoda: job",
+          "body": "The Larchwood Files - S01E01.mkv\nreplaced · 1.2 GB → 0.9 GB (−25 %)",
+          "type": "success",
+          "format": "text",
+          "tag": "jobs"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "error": null,
+          "details": [
+            ["INFO", "2000-01-01 00:00:00,000", "Notifying 1 service(s)."],
+            ["INFO", "2000-01-01 00:00:00,000", "Sent ntfy notification to 'http://sink:80'."]
+          ]
+        }
+      }
+    }
+  ]
+}
