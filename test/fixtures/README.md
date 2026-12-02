@@ -1,8 +1,7 @@
 # Test fixtures
 
-Sonarr, Radarr, Emby, Jellyfin, ntfy and Apprise also have answers recorded from the real
-services, per service version, in
-`plugins/<plugin>/fixtures/` ([docs/recording.md](../../docs/recording.md)); their other tests,
+Sonarr, Radarr, Emby, Jellyfin, ntfy, Apprise, Bazarr and Seerr also have answers recorded from
+the real services, per service version, in `plugins/<plugin>/fixtures/` ([docs/recording.md](../../docs/recording.md)); their other tests,
 for failures a real service cannot be made to produce on demand, still script the files below. The
 other plugins move over to recorded answers one at a time.
 

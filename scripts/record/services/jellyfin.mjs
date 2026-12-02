@@ -11,6 +11,8 @@ import { join } from 'node:path';
 import { baseUrl, docker, http, ids, imageRef, remove, run, waitFor } from '../docker.mjs';
 
 const PORT = 8096;
+/** The administrator the first-run wizard creates. */
+const USER = 'recorder';
 const FFMPEG = '/usr/lib/jellyfin-ffmpeg/ffmpeg';
 
 export const LIBRARY = {
@@ -33,8 +35,12 @@ const NO_INTERNET = ['Series', 'Season', 'Episode', 'Movie'].map((Type) => ({
   ImageFetchers: [],
 }));
 
-/** Starts Jellyfin from `pin` in `workDir`; returns `{ url, apiKey, stop }`. */
-export async function start({ image, pin, workDir, name }) {
+/**
+ * Starts Jellyfin from `pin` in `workDir`; returns `{ url, apiKey, stop, user, password }` (the
+ * administrator, for a service that signs in to Jellyfin). `network`, when set, is a network from
+ * `network()` in docker.mjs, where another recording's service reaches it by its hostname.
+ */
+export async function start({ image, pin, workDir, name, network }) {
   const config = join(workDir, 'config');
   const cache = join(workDir, 'cache');
   const media = join(workDir, 'media');
@@ -75,27 +81,35 @@ export async function start({ image, pin, workDir, name }) {
     name,
     image: ref,
     hostname: 'jellyfin',
+    network,
     port: PORT,
     user,
     volumes: { [config]: '/config', [cache]: '/cache', [media]: '/media' },
   });
   try {
-    const apiKey = await setUp(await baseUrl(name, PORT));
-    return { url: await baseUrl(name, PORT), apiKey, stop: () => remove(name) };
+    const password = randomBytes(12).toString('hex');
+    const apiKey = await setUp(await baseUrl(name, PORT), password);
+    return {
+      url: await baseUrl(name, PORT),
+      apiKey,
+      stop: () => remove(name),
+      // For a service that signs in to Jellyfin itself (seerr.mjs).
+      user: USER,
+      password,
+    };
   } catch (e) {
     await remove(name);
     throw e;
   }
 }
 
-async function setUp(url) {
+async function setUp(url, password) {
   // Until the first-run wizard is done, Jellyfin 12 answers with a small startup server (other
   // JSON casing, a 503 for most paths); wait for the wizard's own endpoint.
   const client = { Authorization: CLIENT };
   await waitFor('Jellyfin to start', async () =>
     (await http(`${url}/Startup/Configuration`, { headers: client })) ? true : undefined,
   );
-  const password = randomBytes(12).toString('hex');
   await http(`${url}/Startup/Configuration`, {
     method: 'POST',
     headers: client,
@@ -105,7 +119,7 @@ async function setUp(url) {
   await http(`${url}/Startup/User`, {
     method: 'POST',
     headers: client,
-    body: { Name: 'recorder', Password: password },
+    body: { Name: USER, Password: password },
   });
   await http(`${url}/Startup/RemoteAccess`, {
     method: 'POST',
@@ -117,7 +131,7 @@ async function setUp(url) {
     http(`${url}/Users/AuthenticateByName`, {
       method: 'POST',
       headers: client,
-      body: { Username: 'recorder', Pw: password },
+      body: { Username: USER, Pw: password },
     }),
   );
   const auth = { Authorization: `${CLIENT}, Token="${session.AccessToken}"` };

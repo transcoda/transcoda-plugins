@@ -1,0 +1,28 @@
+{
+  "service": "seerr",
+  "line": "3.4",
+  "case": "unknown-id",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/movie/2000000099",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "message": "Unable to retrieve movie."
+        }
+      }
+    }
+  ]
+}

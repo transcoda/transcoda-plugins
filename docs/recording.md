@@ -6,8 +6,8 @@ container, saved as fixtures, and replayed on every test run. When an upstream r
 field or drops an endpoint, re-recording shows it in the diff, and the replay tests show whether
 the plugin still works.
 
-Sonarr, Radarr, Emby, Jellyfin, ntfy and Apprise use it today. The other plugins (Bazarr, Seerr,
-Plex and the hosted services) still use the hand-written responses in `test/fixtures/` and move
+Sonarr, Radarr, Emby, Jellyfin, ntfy, Apprise, Bazarr and Seerr use it today. The other plugins
+(Plex and the hosted services) still use the hand-written responses in `test/fixtures/` and move
 over one at a time ([#114](https://github.com/transcoda/transcoda-plugins/issues/114)).
 
 ## How it fits together
@@ -101,8 +101,9 @@ replays the same way, and a case that pins an older host runs in all of them.
 - **Which lines:** the current stable line and the one before. Sonarr has only one stable line
   (`4.0`), so its second line is the next major on its `develop` channel (`5.0`), which says early
   whether the plugin works with it. Radarr (`linuxserver/radarr`), Emby (`emby/embyserver`),
-  Jellyfin (`jellyfin/jellyfin`), ntfy (`binwiederhier/ntfy`) and Apprise (`caronc/apprise`, the
-  Apprise API server) have two stable lines each; `fixtures/versions.json` says which.
+  Jellyfin (`jellyfin/jellyfin`), ntfy (`binwiederhier/ntfy`), Apprise (`caronc/apprise`, the
+  Apprise API server), Bazarr (`linuxserver/bazarr`) and Seerr (`seerr/seerr`, which Jellyseerr and
+  Overseerr became) have two stable lines each; `fixtures/versions.json` says which.
 
 ### Adding and dropping a line
 
@@ -227,6 +228,20 @@ files it writes can be removed. When `start` fails half-way, it removes what it 
 A service that delivers to others needs something to deliver to: Apprise's recorder starts an ntfy
 server next to it on a network of their own (`network` in `docker.mjs`), so a notification is
 really delivered and nothing leaves the machine.
+
+A service that only answers about what other services told it needs those next to it, pinned by
+digest in its recorder like the service itself and seeded by their own recorders (a `network`
+argument puts them on the recording's network):
+
+- **Bazarr** syncs with a Sonarr and a Radarr (`sonarr.mjs`, `radarr.mjs`). The videos are
+  replaced by short test videos made with the Bazarr image's ffmpeg, with subtitle files next to
+  them and a subtitle track inside one, so Bazarr has subtitles to list.
+- **Seerr** is set up through its first-run sign-in with a Jellyfin administrator (`jellyfin.mjs`).
+  It also looks every title up on TMDB, and real TMDB answers would put real titles into the
+  fixtures, so the recording answers it from an invented catalogue instead:
+  `scripts/record/stubs/tmdb.mjs`, run with the Seerr image's own Node as `api.themoviedb.org` on
+  the recording's network, over HTTPS with a certificate made for the recording (`openssl`) that
+  Seerr trusts. The fixtures hold Seerr's real answers about those invented titles.
 
 Hosted services (Discord, Slack, TMDB) have no versions to choose and need a key stored as a CI
 secret; they are not covered yet.

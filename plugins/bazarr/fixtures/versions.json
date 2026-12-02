@@ -1,0 +1,45 @@
+{
+  "services": {
+    "bazarr": {
+      "title": "Bazarr",
+      "image": "linuxserver/bazarr",
+      "channels": {
+        "stable": {
+          "pointer": "latest",
+          "tag": "^v(\\d+\\.\\d+\\.\\d+)-ls\\d+$"
+        }
+      },
+      "lines": [
+        {
+          "line": "1.5",
+          "channel": "stable",
+          "version": "1.5.6",
+          "tag": "v1.5.6-ls353",
+          "digest": "sha256:047222423d6d8556a88581b189175bec57f286f120b52ba29c0390fe6babaa5a"
+        },
+        {
+          "line": "1.6",
+          "channel": "stable",
+          "version": "1.6.2",
+          "tag": "v1.6.2-ls374",
+          "digest": "sha256:b3db4247d3afa0c68bc5aa311bedd67b1caf4b3eabc3a85577682970435d5013"
+        }
+      ],
+      "normalize": {
+        "volatile": [
+          "package_version",
+          "operating_system",
+          "python_version",
+          "database_engine",
+          "database_migration",
+          "start_time",
+          "cpu_cores",
+          "sonarr_version",
+          "radarr_version",
+          "id"
+        ],
+        "unordered": ["data", "subtitles"]
+      }
+    }
+  }
+}

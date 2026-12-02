@@ -1,0 +1,129 @@
+{
+  "service": "bazarr",
+  "line": "1.5",
+  "case": "not-known",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/series?start=0&length=-1",
+        "auth": {
+          "header": {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": [
+            {
+              "alternativeTitles": [],
+              "audio_language": [],
+              "episodeFileCount": 0,
+              "ended": false,
+              "episodeMissingCount": 0,
+              "fanart": null,
+              "imdbId": "",
+              "lastAired": null,
+              "monitored": true,
+              "overview": "",
+              "path": "/tv/Marrow Creek",
+              "poster": null,
+              "profileId": null,
+              "seriesType": "standard",
+              "sonarrSeriesId": 2,
+              "tags": [],
+              "title": "Marrow Creek",
+              "tvdbId": 2000000002,
+              "year": "2024"
+            },
+            {
+              "alternativeTitles": [],
+              "audio_language": [],
+              "episodeFileCount": 2,
+              "ended": false,
+              "episodeMissingCount": 0,
+              "fanart": null,
+              "imdbId": "",
+              "lastAired": "2024-01-02",
+              "monitored": true,
+              "overview": "",
+              "path": "/tv/The Larchwood Files",
+              "poster": null,
+              "profileId": null,
+              "seriesType": "standard",
+              "sonarrSeriesId": 1,
+              "tags": [],
+              "title": "The Larchwood Files",
+              "tvdbId": 2000000001,
+              "year": "2024"
+            }
+          ],
+          "total": 2
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/movies?start=0&length=-1",
+        "auth": {
+          "header": {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": [
+            {
+              "alternativeTitles": [],
+              "audio_language": [
+                {
+                  "name": "Japanese",
+                  "code2": "ja",
+                  "code3": "jpn"
+                }
+              ],
+              "fanart": null,
+              "imdbId": "",
+              "missing_subtitles": [],
+              "monitored": true,
+              "overview": "",
+              "path": "/movies/The Glass Orchard (2021)/The Glass Orchard (2021) WEBDL-1080p.mkv",
+              "poster": null,
+              "profileId": null,
+              "radarrId": 1,
+              "sceneName": null,
+              "subtitles": [
+                {
+                  "name": "English",
+                  "code2": "en",
+                  "code3": "eng",
+                  "path": "/movies/The Glass Orchard (2021)/The Glass Orchard (2021) WEBDL-1080p.en.hi.srt",
+                  "forced": false,
+                  "hi": true,
+                  "file_size": 39
+                }
+              ],
+              "tags": [],
+              "title": "The Glass Orchard",
+              "year": "2021"
+            }
+          ],
+          "total": 1
+        }
+      }
+    }
+  ]
+}

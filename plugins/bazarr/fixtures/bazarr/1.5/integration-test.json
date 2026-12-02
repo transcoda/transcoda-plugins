@@ -1,0 +1,42 @@
+{
+  "service": "bazarr",
+  "line": "1.5",
+  "case": "integration-test",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/system/status",
+        "auth": {
+          "header": {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": {
+            "bazarr_version": "{{version}}",
+            "package_version": "{{volatile}}",
+            "sonarr_version": "{{volatile}}",
+            "radarr_version": "{{volatile}}",
+            "operating_system": "{{volatile}}",
+            "python_version": "{{volatile}}",
+            "database_engine": "{{volatile}}",
+            "database_migration": "{{volatile}}",
+            "bazarr_directory": "/app/bazarr/bin",
+            "bazarr_config_directory": "/config",
+            "start_time": 0,
+            "timezone": "Etc/UTC",
+            "cpu_cores": 0
+          }
+        }
+      }
+    }
+  ]
+}

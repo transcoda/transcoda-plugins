@@ -1,0 +1,123 @@
+{
+  "service": "seerr",
+  "line": "3.4",
+  "case": "title-and-year",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/search?query=Marrow+Creek&page=1",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "page": 1,
+          "totalPages": 1,
+          "totalResults": 2,
+          "results": [
+            {
+              "id": 2000000002,
+              "mediaType": "movie",
+              "adult": false,
+              "genreIds": [],
+              "originalLanguage": "en",
+              "originalTitle": "Marrow Creek",
+              "overview": "An invented title for recording tests.",
+              "popularity": 1,
+              "releaseDate": "2019-09-20",
+              "title": "Marrow Creek",
+              "video": false,
+              "voteAverage": 0,
+              "voteCount": 0,
+              "backdropPath": null,
+              "posterPath": null
+            },
+            {
+              "id": 2000000003,
+              "firstAirDate": "2024-01-01",
+              "genreIds": [],
+              "mediaType": "tv",
+              "name": "Marrow Creek",
+              "originCountry": [],
+              "originalLanguage": "en",
+              "originalName": "Marrow Creek",
+              "overview": "An invented title for recording tests.",
+              "popularity": 1,
+              "voteAverage": 0,
+              "voteCount": 0,
+              "backdropPath": null,
+              "posterPath": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/movie/2000000002",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "id": 2000000002,
+          "adult": false,
+          "budget": 0,
+          "genres": [],
+          "relatedVideos": [],
+          "originalLanguage": "en",
+          "originalTitle": "Marrow Creek",
+          "popularity": 1,
+          "productionCompanies": [],
+          "productionCountries": [],
+          "releaseDate": "2019-09-20",
+          "releases": {
+            "results": []
+          },
+          "revenue": 0,
+          "spokenLanguages": [],
+          "status": "Released",
+          "title": "Marrow Creek",
+          "video": false,
+          "voteAverage": 0,
+          "voteCount": 0,
+          "backdropPath": null,
+          "homepage": "",
+          "imdbId": null,
+          "overview": "An invented title for recording tests.",
+          "posterPath": null,
+          "runtime": 100,
+          "tagline": "",
+          "credits": {
+            "cast": [],
+            "crew": []
+          },
+          "externalIds": {
+            "imdbId": null
+          },
+          "watchProviders": [],
+          "keywords": [],
+          "onUserWatchlist": false
+        }
+      }
+    }
+  ]
+}

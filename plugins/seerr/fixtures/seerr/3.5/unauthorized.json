@@ -1,0 +1,52 @@
+{
+  "service": "seerr",
+  "line": "3.5",
+  "case": "unauthorized",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/status",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "not-the-api-key"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "version": "{{version}}",
+          "commitTag": "0000000000000000000000000000000000000001",
+          "restartRequired": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/auth/me",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "not-the-api-key"
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "status": 403,
+          "error": "You do not have permission to access this endpoint"
+        }
+      }
+    }
+  ]
+}
