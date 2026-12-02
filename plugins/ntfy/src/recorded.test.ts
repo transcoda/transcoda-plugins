@@ -4,7 +4,7 @@
 // lack.
 import { serviceLines } from '@transcoda/plugin-test-utils/replay';
 import { runFinishRun, runTest } from '@transcoda/sdk/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { hooks } from './index.ts';
 import { integration } from './integration.ts';
 import { notify } from './notify.ts';
@@ -44,6 +44,10 @@ describe.each(lines)('$label', (line) => {
   });
 
   it('publishes a result waiting for approval', async () => {
+    // The message says how long until the result expires: a fixed clock keeps the body the same
+    // on every run. Only Date is faked, so the publish's timeout stays real while recording.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T02:00:00.000Z'));
     const c = line.case('notify-waiting', { settings: token() });
     const r = await runFinishRun(
       notify,
@@ -54,7 +58,7 @@ describe.each(lines)('$label', (line) => {
         approval: { expiresAt: '2026-12-03T10:00:00.000Z', reminder: false },
       }),
       NOTIFY,
-    );
+    ).finally(() => vi.useRealTimers());
     c.done();
     expect(r).toEqual({ ok: true, message: `sent to ${PROTECTED}` });
   });

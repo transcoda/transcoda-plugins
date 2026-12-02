@@ -136,7 +136,7 @@ describe.each(lines)('$label', (line) => {
   `fakePluginContext`) whose `url` and `apiKey` settings point at the line's service. `settings`
   adds to them, or replaces the key: `{ settings: { apiKey: 'not-the-api-key' } }` records a
   rejected key. A plugin whose secret has another name passes it on:
-  `{ settings: { token: line.settings.apiKey } }` (ntfy), `{ configKey: line.settings.apiKey }`
+  `{ settings: { token: line.settings.apiKey } }` (ntfy), `{ settings: { configKey: line.settings.apiKey } }`
   (Apprise). `core` is the host to act like ("Which host" above).
 - Call `c.done()` once the plugin is finished and before the assertions: while recording it saves
   the fixture (also when an assertion then fails, so you can look at what the service sent); on

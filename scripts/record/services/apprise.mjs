@@ -29,8 +29,12 @@ export async function start({ image, pin, name }) {
   const ref = imageRef(image, pin);
   await docker('pull', '-q', ref);
   await docker('pull', '-q', SINK);
-  const net = await network(`${name}-net`);
   const sink = `${name}-sink`;
+  // An interrupted recording can leave both containers behind, and a network with a container
+  // still on it cannot be removed and created again.
+  await remove(name);
+  await remove(sink);
+  const net = await network(`${name}-net`);
   const stop = async () => {
     await remove(name);
     await remove(sink);
