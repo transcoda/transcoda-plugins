@@ -1,1 +1,1 @@
-{"schema":1,"alg":"ed25519","keyId":"2026-10","signature":"MpV8U32hbxD6ZUjmuzv0cqYJTht/iahm+SFcZ9bLoB/XQepu2y18IILZhth4HgAMWbCFTG9WJlJls4qihDMfDw=="}
+{"schema":1,"alg":"ed25519","keyId":"2026-10","signature":"8mnCTYfNVkqGh0JR4iOm+R+noAmShF2MCwbmpCNo8UgbzN/bUGzl7kbnl6rm8PKdX+XEmQjMSozngSaWAcaaDQ=="}
