@@ -1,7 +1,41 @@
 {
   "schema": 1,
-  "generated": "2026-11-30T22:23:15.673Z",
+  "generated": "2026-12-01T16:44:39.509Z",
   "plugins": [
+    {
+      "name": "apprise",
+      "title": "Apprise",
+      "description": "Apprise plugin: sends a notification through an Apprise API server (Telegram, email, Gotify, Pushover, Slack, Matrix and many more) when a job is done or a result waits for approval, and optionally when a job fails.",
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "sdk": "^1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/apprise-v1.0.0/apprise-1.0.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/apprise-v1.0.0/apprise-1.0.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/apprise-v1.0.0/apprise-1.0.0.js.sig",
+          "sha256": "198bd73b533bea7a4e1e8afe3364712a6a6d803f71b7900da6b546b065291f37",
+          "size": 262189,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74733186",
+          "releasedAt": "2026-12-01T16:43:41.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Apprise API server"
+            }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "New Apprise plugin: Notify (Apprise) sends a notification through an Apprise API server you run, so one step reaches Telegram, email, Gotify, Pushover, Slack, Matrix and the many other services Apprise supports. Like ntfy and Discord it can send on every finished job or only when a job needs attention, always tells you when a result waits for your approval, and can also report failed jobs. Enter Apprise URLs or the key of a configuration saved on the server; both are stored as secrets."
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "bazarr",
       "title": "Bazarr",
@@ -110,8 +144,41 @@
       "name": "discord",
       "title": "Discord",
       "description": "Discord plugin: posts a message to a channel through a webhook when a job is done or a result waits for approval, and optionally when a job fails.",
-      "latest": "1.0.2",
+      "latest": "1.1.0",
       "versions": [
+        {
+          "version": "1.1.0",
+          "sdk": "^1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/discord-v1.1.0/discord-1.1.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/discord-v1.1.0/discord-1.1.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/discord-v1.1.0/discord-1.1.0.js.sig",
+          "sha256": "d3acc08abd5d41703ebd2efa1980b931060c86aafd5f9ec020e7811a8e8b84ea",
+          "size": 256858,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74733266",
+          "releasedAt": "2026-12-01T16:43:51.000Z",
+          "network": [
+            {
+              "origin": "https://discord.com"
+            }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "Notify (Discord) can now sit on the Approval step's Waiting output: it posts \"Waiting for your approval\" with the file, the size before and after, when the result expires and a link to the job page where you approve or reject it, and \"Still waiting for your approval\" as a reminder a day before it expires. It mentions your role, and posts even when the step is set to problems only, because someone has to answer. Needs a Transcoda version with the Waiting output."
+            },
+            {
+              "type": "fixed",
+              "text": "The Discord plugin now shortens the file name when a long workflow name, outcome and problem list would take a message past Discord's size limit, so Discord no longer rejects the message."
+            },
+            {
+              "type": "fixed",
+              "text": "The Discord plugin no longer posts \"job failed\" messages for dry runs, the same as the ntfy plugin."
+            }
+          ]
+        },
         {
           "version": "1.0.2",
           "sdk": "^1",
@@ -188,8 +255,67 @@
       "name": "emby",
       "title": "Emby",
       "description": "Emby plugin: asks Emby to rescan a file or the whole library after Transcoda replaces, moves or copies a file.",
-      "latest": "1.0.0",
+      "latest": "1.1.0",
       "versions": [
+        {
+          "version": "1.1.0",
+          "sdk": "^1.2",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/emby-v1.1.0/emby-1.1.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/emby-v1.1.0/emby-1.1.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/emby-v1.1.0/emby-1.1.0.js.sig",
+          "sha256": "ffce05e6e74aaa0ff0ef07d549e1e1ce52160f00091d4f6f14707222c80a7b7e",
+          "size": 258359,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74733315",
+          "releasedAt": "2026-12-01T16:43:59.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "Emby URL"
+            }
+          ],
+          "discovery": {
+            "setting": "url",
+            "hostnames": [
+              "emby"
+            ],
+            "ports": [
+              8096
+            ],
+            "probes": [
+              {
+                "path": "/System/Info/Public",
+                "json": [
+                  {
+                    "field": "Version",
+                    "present": true
+                  },
+                  {
+                    "field": "Id",
+                    "present": true
+                  }
+                ],
+                "bodyIncludes": "\"LocalAddresses\""
+              }
+            ],
+            "version": {
+              "probe": 0,
+              "field": "Version"
+            },
+            "name": {
+              "probe": 0,
+              "field": "ServerName"
+            }
+          },
+          "notes": [
+            {
+              "type": "improved",
+              "text": "Transcoda 0.11 and later can find Emby for you: Auto-discover in the plugin's settings looks for it under its usual Docker name and port and fills in its URL. You still enter the API key yourself."
+            }
+          ]
+        },
         {
           "version": "1.0.0",
           "sdk": "^1.2",
@@ -365,8 +491,34 @@
       "name": "ntfy",
       "title": "ntfy",
       "description": "ntfy plugin: sends a push through ntfy when a job is done or a result waits for approval, and optionally when a job fails.",
-      "latest": "1.0.2",
+      "latest": "1.1.0",
       "versions": [
+        {
+          "version": "1.1.0",
+          "sdk": "^1",
+          "coreTested": [
+            "main"
+          ],
+          "url": "https://github.com/transcoda/transcoda-plugins/releases/download/ntfy-v1.1.0/ntfy-1.1.0.js",
+          "manifestUrl": "https://github.com/transcoda/transcoda-plugins/releases/download/ntfy-v1.1.0/ntfy-1.1.0.manifest.json",
+          "signature": "https://github.com/transcoda/transcoda-plugins/releases/download/ntfy-v1.1.0/ntfy-1.1.0.js.sig",
+          "sha256": "ef5e1da534ab814e3bf1883743143a847b38cf209c17b39a411dc545bcd29952",
+          "size": 257639,
+          "attestation": "https://github.com/transcoda/transcoda-plugins/attestations/74733405",
+          "releasedAt": "2026-12-01T16:44:13.000Z",
+          "network": [
+            {
+              "setting": "url",
+              "label": "ntfy server"
+            }
+          ],
+          "notes": [
+            {
+              "type": "new",
+              "text": "Notify (ntfy) can now sit on the Approval step's Waiting output: it sends \"Waiting for your approval\" with the file, the size before and after, when the result expires and a tap that opens the job page where you approve or reject it, and \"Still waiting for your approval\" as a reminder a day before it expires. These pushes are at least high priority, carry an hourglass (or alarm clock) tag, and are sent even when the step is set to problems only, because someone has to answer. Needs a Transcoda…"
+            }
+          ]
+        },
         {
           "version": "1.0.2",
           "sdk": "^1",
