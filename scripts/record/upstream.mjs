@@ -100,7 +100,8 @@ const hubRepo = (image) => (image.includes('/') ? image : `library/${image}`);
 
 const HUB = 'https://hub.docker.com/v2/repositories/';
 const RECENT_PAGES = 5;
-const MAX_PAGES = 50;
+// Docker Hub serves at most 10 pages of 100 to anonymous clients (page 11 answers 403).
+const MAX_PAGES = 10;
 
 async function hub(path) {
   const res = await fetch(`${HUB}${path}`, {
@@ -119,10 +120,12 @@ export async function tagsOf(service, get = hub) {
     add(await get(`${repo}/tags/${spec.pointer}`));
   const lists = [`${repo}/tags?page_size=100&ordering=last_updated`];
   for (const pin of service.lines) {
-    lists.push(`${repo}/tags?page_size=100&name=${encodeURIComponent(`${pin.line}.`)}`);
+    lists.push(
+      `${repo}/tags?page_size=100&ordering=last_updated&name=${encodeURIComponent(`${pin.line}.`)}`,
+    );
   }
-  // Every page of a line's tags; of the unfiltered list, the newest pages only (the pointers' builds
-  // are among the newest tags, and an image can have thousands).
+  // The newest pages of each list: newest first, so the newest builds of every tracked line and
+  // the pointers' builds are on them, even for an image with thousands of tags.
   for (const [i, list] of lists.entries()) {
     let next = list;
     for (let page = 0; next && page < (i === 0 ? RECENT_PAGES : MAX_PAGES); page++) {

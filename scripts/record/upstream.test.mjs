@@ -156,7 +156,7 @@ it('skips a channel whose pointer it cannot match, and says so', () => {
   ]);
 });
 
-it("reads every page of a line's tags and the newest pages of the rest", async () => {
+it('reads the newest pages of each tag list, following the next links', async () => {
   const HUB = 'https://hub.docker.com/v2/repositories/';
   const asked = [];
   const get = async (path) => {
@@ -169,7 +169,10 @@ it("reads every page of a line's tags and the newest pages of the rest", async (
   };
   const tags = await tagsOf({ ...SONARR, lines: [SONARR.lines[0]] }, get);
   const lists = asked.filter((p) => !p.includes('/tags/'));
-  assert.equal(lists.filter((p) => p.includes('ordering=last_updated')).length, 5);
-  assert.equal(lists.filter((p) => p.includes('name=4.0.')).length, 50);
+  assert.equal(
+    lists.filter((p) => p.includes('ordering=last_updated') && !p.includes('name=')).length,
+    5,
+  );
+  assert.equal(lists.filter((p) => p.includes('name=4.0.')).length, 10);
   assert.ok(tags.some((t) => t.name === 'latest'));
 });
