@@ -1,0 +1,494 @@
+{
+  "service": "sonarr",
+  "line": "4.0",
+  "case": "rescan",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/series",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": [
+          {
+            "title": "The Larchwood Files",
+            "alternateTitles": [],
+            "sortTitle": "larchwood files",
+            "status": "continuing",
+            "ended": false,
+            "overview": "",
+            "previousAiring": "2000-01-01T00:00:00Z",
+            "images": [],
+            "originalLanguage": {
+              "id": 8,
+              "name": "Japanese"
+            },
+            "seasons": [
+              {
+                "seasonNumber": 1,
+                "monitored": true,
+                "statistics": {
+                  "previousAiring": "2000-01-01T00:00:00Z",
+                  "episodeFileCount": 2,
+                  "episodeCount": 2,
+                  "totalEpisodeCount": 2,
+                  "sizeOnDisk": 131072,
+                  "releaseGroups": [],
+                  "percentOfEpisodes": 100
+                }
+              }
+            ],
+            "year": 2024,
+            "path": "/tv/The Larchwood Files",
+            "qualityProfileId": 1,
+            "seasonFolder": true,
+            "monitored": true,
+            "monitorNewItems": "all",
+            "useSceneNumbering": false,
+            "runtime": 30,
+            "tvdbId": 2000000001,
+            "tvRageId": 0,
+            "tvMazeId": 0,
+            "tmdbId": 0,
+            "lastAired": "2000-01-01T00:00:00Z",
+            "seriesType": "standard",
+            "cleanTitle": "thelarchwoodfiles",
+            "imdbId": "",
+            "titleSlug": "the-larchwood-files",
+            "rootFolderPath": "/tv",
+            "genres": [],
+            "tags": [],
+            "added": "2000-01-01T00:00:00Z",
+            "ratings": {
+              "votes": 0,
+              "value": 0
+            },
+            "statistics": {
+              "seasonCount": 1,
+              "episodeFileCount": 2,
+              "episodeCount": 2,
+              "totalEpisodeCount": 2,
+              "sizeOnDisk": 131072,
+              "releaseGroups": [],
+              "percentOfEpisodes": 100
+            },
+            "languageProfileId": 1,
+            "id": 1
+          },
+          {
+            "title": "Marrow Creek",
+            "alternateTitles": [],
+            "sortTitle": "marrow creek",
+            "status": "continuing",
+            "ended": false,
+            "overview": "",
+            "images": [],
+            "originalLanguage": {
+              "id": 1,
+              "name": "English"
+            },
+            "seasons": [
+              {
+                "seasonNumber": 1,
+                "monitored": true
+              }
+            ],
+            "year": 2024,
+            "path": "/tv/Marrow Creek",
+            "qualityProfileId": 1,
+            "seasonFolder": true,
+            "monitored": true,
+            "monitorNewItems": "all",
+            "useSceneNumbering": false,
+            "runtime": 30,
+            "tvdbId": 2000000002,
+            "tvRageId": 0,
+            "tvMazeId": 0,
+            "tmdbId": 0,
+            "seriesType": "standard",
+            "cleanTitle": "marrowcreek",
+            "imdbId": "",
+            "titleSlug": "marrow-creek",
+            "rootFolderPath": "/tv",
+            "genres": [],
+            "tags": [],
+            "added": "2000-01-01T00:00:00Z",
+            "ratings": {
+              "votes": 0,
+              "value": 0
+            },
+            "languageProfileId": 1,
+            "id": 2
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/episodefile?seriesId=1",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": [
+          {
+            "seriesId": 1,
+            "seasonNumber": 1,
+            "relativePath": "Season 01/The Larchwood Files - S01E01 - Pilot WEBDL-1080p.mkv",
+            "path": "/tv/The Larchwood Files/Season 01/The Larchwood Files - S01E01 - Pilot WEBDL-1080p.mkv",
+            "size": 65536,
+            "dateAdded": "2000-01-01T00:00:00Z",
+            "languages": [
+              {
+                "id": 8,
+                "name": "Japanese"
+              }
+            ],
+            "quality": {
+              "quality": {
+                "id": 3,
+                "name": "WEBDL-1080p",
+                "source": "web",
+                "resolution": 1080
+              },
+              "revision": {
+                "version": 1,
+                "real": 0,
+                "isRepack": false
+              }
+            },
+            "customFormats": [],
+            "customFormatScore": 0,
+            "indexerFlags": 0,
+            "releaseType": "singleEpisode",
+            "qualityCutoffNotMet": false,
+            "id": 1
+          },
+          {
+            "seriesId": 1,
+            "seasonNumber": 1,
+            "relativePath": "Season 01/The Larchwood Files - S01E02 - The Second Door WEBDL-1080p.mkv",
+            "path": "/tv/The Larchwood Files/Season 01/The Larchwood Files - S01E02 - The Second Door WEBDL-1080p.mkv",
+            "size": 65536,
+            "dateAdded": "2000-01-01T00:00:00Z",
+            "languages": [
+              {
+                "id": 8,
+                "name": "Japanese"
+              }
+            ],
+            "quality": {
+              "quality": {
+                "id": 3,
+                "name": "WEBDL-1080p",
+                "source": "web",
+                "resolution": 1080
+              },
+              "revision": {
+                "version": 1,
+                "real": 0,
+                "isRepack": false
+              }
+            },
+            "customFormats": [],
+            "customFormatScore": 0,
+            "indexerFlags": 0,
+            "releaseType": "singleEpisode",
+            "qualityCutoffNotMet": false,
+            "id": 2
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/episode?seriesId=1&episodeFileId=1",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": [
+          {
+            "seriesId": 1,
+            "tvdbId": 0,
+            "episodeFileId": 1,
+            "seasonNumber": 1,
+            "episodeNumber": 1,
+            "title": "Pilot",
+            "airDate": "2024-01-01",
+            "airDateUtc": "2000-01-01T00:00:00Z",
+            "runtime": 30,
+            "overview": "",
+            "hasFile": true,
+            "monitored": true,
+            "unverifiedSceneNumbering": false,
+            "id": 1
+          },
+          {
+            "seriesId": 1,
+            "tvdbId": 0,
+            "episodeFileId": 2,
+            "seasonNumber": 1,
+            "episodeNumber": 2,
+            "title": "The Second Door",
+            "airDate": "2024-01-02",
+            "airDateUtc": "2000-01-01T00:00:00Z",
+            "runtime": 30,
+            "overview": "",
+            "hasFile": true,
+            "monitored": true,
+            "unverifiedSceneNumbering": false,
+            "id": 2
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/command",
+        "body": {
+          "name": "RescanSeries",
+          "seriesId": 1
+        },
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "name": "RescanSeries",
+          "commandName": "Rescan Series",
+          "body": {
+            "seriesId": 1,
+            "sendUpdatesToClient": true,
+            "updateScheduledTask": true,
+            "requiresDiskAccess": false,
+            "isExclusive": false,
+            "isLongRunning": false,
+            "name": "RescanSeries",
+            "trigger": "manual",
+            "suppressMessages": false
+          },
+          "priority": "normal",
+          "status": "queued",
+          "result": "unknown",
+          "queued": "2000-01-01T00:00:00Z",
+          "trigger": "manual",
+          "sendUpdatesToClient": true,
+          "updateScheduledTask": true,
+          "id": 1001
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/command/1001",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "name": "RescanSeries",
+          "commandName": "Rescan Series",
+          "body": {
+            "seriesId": 1,
+            "sendUpdatesToClient": true,
+            "updateScheduledTask": true,
+            "requiresDiskAccess": false,
+            "isExclusive": false,
+            "isLongRunning": false,
+            "name": "RescanSeries",
+            "trigger": "manual",
+            "suppressMessages": false
+          },
+          "priority": "normal",
+          "status": "started",
+          "result": "unknown",
+          "queued": "2000-01-01T00:00:00Z",
+          "started": "2000-01-01T00:00:00Z",
+          "trigger": "manual",
+          "stateChangeTime": "2000-01-01T00:00:00Z",
+          "sendUpdatesToClient": true,
+          "updateScheduledTask": true,
+          "id": 1001
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/command/1001",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "name": "RescanSeries",
+          "commandName": "Rescan Series",
+          "body": {
+            "seriesId": 1,
+            "sendUpdatesToClient": true,
+            "updateScheduledTask": true,
+            "requiresDiskAccess": false,
+            "isExclusive": false,
+            "isLongRunning": false,
+            "name": "RescanSeries",
+            "trigger": "manual",
+            "suppressMessages": false
+          },
+          "priority": "normal",
+          "status": "completed",
+          "result": "successful",
+          "queued": "2000-01-01T00:00:00Z",
+          "started": "2000-01-01T00:00:00Z",
+          "ended": "2000-01-01T00:00:00Z",
+          "duration": "{{volatile}}",
+          "trigger": "manual",
+          "stateChangeTime": "2000-01-01T00:00:00Z",
+          "sendUpdatesToClient": true,
+          "updateScheduledTask": true,
+          "id": 1001
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/episodefile?seriesId=1",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": [
+          {
+            "seriesId": 1,
+            "seasonNumber": 1,
+            "relativePath": "Season 01/The Larchwood Files - S01E01 - Pilot WEBDL-1080p.mkv",
+            "path": "/tv/The Larchwood Files/Season 01/The Larchwood Files - S01E01 - Pilot WEBDL-1080p.mkv",
+            "size": 65536,
+            "dateAdded": "2000-01-01T00:00:00Z",
+            "languages": [
+              {
+                "id": 8,
+                "name": "Japanese"
+              }
+            ],
+            "quality": {
+              "quality": {
+                "id": 1001,
+                "name": "WEBDL-1080p",
+                "source": "web",
+                "resolution": 1080
+              },
+              "revision": {
+                "version": 1,
+                "real": 0,
+                "isRepack": false
+              }
+            },
+            "customFormats": [],
+            "customFormatScore": 0,
+            "indexerFlags": 0,
+            "releaseType": "singleEpisode",
+            "qualityCutoffNotMet": false,
+            "id": 1
+          },
+          {
+            "seriesId": 1,
+            "seasonNumber": 1,
+            "relativePath": "Season 01/The Larchwood Files - S01E02 - The Second Door WEBDL-1080p.mkv",
+            "path": "/tv/The Larchwood Files/Season 01/The Larchwood Files - S01E02 - The Second Door WEBDL-1080p.mkv",
+            "size": 65536,
+            "dateAdded": "2000-01-01T00:00:00Z",
+            "languages": [
+              {
+                "id": 8,
+                "name": "Japanese"
+              }
+            ],
+            "quality": {
+              "quality": {
+                "id": 1001,
+                "name": "WEBDL-1080p",
+                "source": "web",
+                "resolution": 1080
+              },
+              "revision": {
+                "version": 1,
+                "real": 0,
+                "isRepack": false
+              }
+            },
+            "customFormats": [],
+            "customFormatScore": 0,
+            "indexerFlags": 0,
+            "releaseType": "singleEpisode",
+            "qualityCutoffNotMet": false,
+            "id": 2
+          }
+        ]
+      }
+    }
+  ]
+}

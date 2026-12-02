@@ -1,0 +1,24 @@
+{
+  "service": "emby",
+  "line": "4.10",
+  "case": "refresh-library",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/emby/Library/Refresh",
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "text": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "service": "sonarr",
+  "line": "4.0",
+  "case": "integration-test",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/system/status",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "appName": "Sonarr",
+          "instanceName": "Sonarr",
+          "version": "{{version}}",
+          "buildTime": "{{volatile}}",
+          "isDebug": false,
+          "isProduction": true,
+          "isAdmin": false,
+          "isUserInteractive": true,
+          "startupPath": "/app/sonarr/bin",
+          "appData": "/config",
+          "osName": "alpine",
+          "osVersion": "{{volatile}}",
+          "isNetCore": true,
+          "isLinux": true,
+          "isOsx": false,
+          "isWindows": false,
+          "isDocker": true,
+          "mode": "console",
+          "branch": "main",
+          "authentication": "none",
+          "migrationVersion": 217,
+          "urlBase": "",
+          "runtimeVersion": "{{volatile}}",
+          "runtimeName": ".NET",
+          "startTime": "{{volatile}}",
+          "packageVersion": "{{volatile}}",
+          "packageAuthor": "[linuxserver.io](https://linuxserver.io)",
+          "packageUpdateMechanism": "docker",
+          "databaseVersion": "{{volatile}}",
+          "databaseType": "sqLite"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/config/mediamanagement",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "autoUnmonitorPreviouslyDownloadedEpisodes": false,
+          "recycleBin": "",
+          "recycleBinCleanupDays": 7,
+          "downloadPropersAndRepacks": "preferAndUpgrade",
+          "createEmptySeriesFolders": false,
+          "deleteEmptyFolders": false,
+          "fileDate": "none",
+          "rescanAfterRefresh": "always",
+          "setPermissionsLinux": false,
+          "chmodFolder": "755",
+          "chownGroup": "",
+          "episodeTitleRequired": "always",
+          "skipFreeSpaceCheckWhenImporting": false,
+          "minimumFreeSpaceWhenImporting": 100,
+          "copyUsingHardlinks": true,
+          "useScriptImport": false,
+          "scriptImportPath": "",
+          "importExtraFiles": false,
+          "extraFileExtensions": "srt",
+          "enableMediaInfo": true,
+          "id": 1
+        }
+      }
+    }
+  ]
+}

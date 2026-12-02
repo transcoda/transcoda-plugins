@@ -13,10 +13,11 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "check-plugins": "node scripts/check-plugins.mjs && transcoda-release-note lint --per-folder plugins && node --test scripts/*.test.mjs",
+    "check-plugins": "node scripts/check-plugins.mjs && transcoda-release-note lint --per-folder plugins && node --test scripts/*.test.mjs scripts/record/*.test.mjs",
     "check-blocklist": "node scripts/check-blocklist.mjs",
     "check-lockfile": "transcoda-check-lockfile",
     "bundle": "pnpm -r bundle",
+    "record": "node scripts/record/record.mjs",
     "check-file-size": "transcoda-file-size --max-lines 1200 --allowlist .github/file-size-allowlist.json '**/*.{ts,mts,mjs,js}'",
     "check": "pnpm typecheck && pnpm lint && pnpm check-plugins && pnpm check-blocklist && pnpm check-lockfile && pnpm check-file-size && pnpm test"
   },

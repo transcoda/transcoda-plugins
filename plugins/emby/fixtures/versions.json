@@ -1,0 +1,53 @@
+{
+  "services": {
+    "emby": {
+      "title": "Emby",
+      "image": "emby/embyserver",
+      "channels": {
+        "stable": {
+          "pointer": "latest",
+          "tag": "^(\\d+\\.\\d+\\.\\d+\\.\\d+)$"
+        }
+      },
+      "lines": [
+        {
+          "line": "4.9",
+          "channel": "stable",
+          "version": "4.9.5.0",
+          "tag": "4.9.5.0",
+          "digest": "sha256:734a6f03c7c783a9e566b08d09a2b6376f41229ff29f032a7e00302e0be98f8a"
+        },
+        {
+          "line": "4.10",
+          "channel": "stable",
+          "version": "4.10.2.0",
+          "tag": "4.10.2.0",
+          "digest": "sha256:7082c63b10a2fcb3805a7eaebba407d5723bc57c085c9f0b29b7d0a702765cc1"
+        }
+      ],
+      "normalize": {
+        "ids": [
+          {
+            "keys": [
+              "Id",
+              "ItemId",
+              "ParentId",
+              "SeriesId",
+              "SeasonId",
+              "ParentLogoItemId",
+              "ParentBackdropItemId",
+              "ParentThumbItemId",
+              "PrimaryImageItemId"
+            ]
+          }
+        ],
+        "volatile": [
+          "MacAddress",
+          "HasPendingRestart",
+          "HasUpdateAvailable",
+          "CompletedInstallations"
+        ]
+      }
+    }
+  }
+}

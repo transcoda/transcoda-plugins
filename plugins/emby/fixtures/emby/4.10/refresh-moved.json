@@ -1,0 +1,36 @@
+{
+  "service": "emby",
+  "line": "4.10",
+  "case": "refresh-moved",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/emby/Library/Media/Updated",
+        "body": {
+          "Updates": [
+            {
+              "Path": "/media/shows/The Larchwood Files/Season 01/The Larchwood Files - S01E01.mkv",
+              "UpdateType": "Modified"
+            },
+            {
+              "Path": "/media/shows/The Larchwood Files/Season 01/The Larchwood Files - S01E01.avi",
+              "UpdateType": "Deleted"
+            }
+          ]
+        },
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "text": ""
+      }
+    }
+  ]
+}

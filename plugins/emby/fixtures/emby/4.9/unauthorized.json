@@ -1,0 +1,26 @@
+{
+  "service": "emby",
+  "line": "4.9",
+  "case": "unauthorized",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/emby/System/Info",
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "not-the-api-key"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "text/plain"
+        },
+        "text": "Access token is invalid or expired."
+      }
+    }
+  ]
+}

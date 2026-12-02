@@ -1,0 +1,24 @@
+{
+  "service": "sonarr",
+  "line": "5.0",
+  "case": "unauthorized",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/system/status",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "not-the-api-key"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {},
+        "text": ""
+      }
+    }
+  ]
+}
