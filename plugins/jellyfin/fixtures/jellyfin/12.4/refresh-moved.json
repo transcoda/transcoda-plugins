@@ -1,0 +1,36 @@
+{
+  "service": "jellyfin",
+  "line": "12.4",
+  "case": "refresh-moved",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/Library/Media/Updated",
+        "body": {
+          "Updates": [
+            {
+              "Path": "/media/shows/The Larchwood Files/Season 01/The Larchwood Files - S01E01.mkv",
+              "UpdateType": "Modified"
+            },
+            {
+              "Path": "/media/shows/The Larchwood Files/Season 01/The Larchwood Files - S01E01.avi",
+              "UpdateType": "Deleted"
+            }
+          ]
+        },
+        "auth": {
+          "header": {
+            "name": "Authorization",
+            "value": "MediaBrowser Token=\"{{apiKey}}\""
+          }
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "text": ""
+      }
+    }
+  ]
+}

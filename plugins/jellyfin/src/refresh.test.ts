@@ -7,7 +7,7 @@ import {
 } from '@transcoda/sdk/testing';
 import { describe, expect, it } from 'vitest';
 import { refresh } from './refresh.ts';
-import { BASE, settings } from './test-util.ts';
+import { BASE, runCtx, settings } from './test-util.ts';
 
 const MAPPINGS = [
   { local: '/data/shows', remote: '/shows' },
@@ -19,24 +19,6 @@ const FOLDERS = { match: { url: `${BASE}/Library/VirtualFolders`, method: 'GET' 
 /** Jellyfin has no library holding the file, so there is no item to read again. */
 const NO_LIBRARY = { ...FOLDERS, body: [] };
 const NO_ITEM = '; Jellyfin has no item for it yet';
-
-function runCtx(
-  plugin: ReturnType<typeof fakePluginContext>,
-  paths: { originalPath: string; newPath: string },
-) {
-  return {
-    ...fakeHookContext({ plugin }),
-    ...paths,
-    replacedTo: 'recycle' as const,
-    beforeBytes: 10,
-    afterBytes: 8,
-    outcome: 'replaced' as const,
-    containerChanged: false,
-    problemsSoFar: [],
-    jobUrl: null,
-    workflowName: 'Test workflow',
-  };
-}
 
 describe('jellyfin:refresh', () => {
   it('is a media-server finish node', () => {

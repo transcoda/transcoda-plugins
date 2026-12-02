@@ -25,6 +25,8 @@ describe('fixedTimestamp', () => {
     expect(fixedTimestamp('2026-12-02T01:28:01Z')).toBe('2000-01-01T00:00:00Z');
     expect(fixedTimestamp('2026-12-02T01:30:14.0000000Z')).toBe('2000-01-01T00:00:00.0000000Z');
     expect(fixedTimestamp('2026-12-02 01:30:14+02:00')).toBe('2000-01-01 00:00:00+02:00');
+    // Python's log lines (Apprise) put a comma before the fraction.
+    expect(fixedTimestamp('2026-12-02 02:22:21,257')).toBe('2000-01-01 00:00:00,000');
     expect(fixedTimestamp('2026-12-02')).toBeNull();
     expect(fixedTimestamp('aired 2026-12-02T01:28:01Z')).toBeNull();
   });

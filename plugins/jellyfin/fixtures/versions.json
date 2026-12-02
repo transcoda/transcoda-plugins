@@ -1,0 +1,50 @@
+{
+  "services": {
+    "jellyfin": {
+      "title": "Jellyfin",
+      "image": "jellyfin/jellyfin",
+      "channels": {
+        "stable": {
+          "pointer": "latest",
+          "tag": "^(\\d+\\.\\d+(?:\\.\\d+)?)\\.\\d{8}-\\d{6}$",
+          "parts": 3
+        }
+      },
+      "lines": [
+        {
+          "line": "12.3",
+          "channel": "stable",
+          "version": "12.3.0",
+          "tag": "12.3.20261023-013714",
+          "digest": "sha256:2038fe038ab3876a80f6e7b7e0aef6607b032c7dc0c9b3ad3296d0b2eba3bbb5"
+        },
+        {
+          "line": "12.4",
+          "channel": "stable",
+          "version": "12.4.0",
+          "tag": "12.4.20261026-211555",
+          "digest": "sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771"
+        }
+      ],
+      "normalize": {
+        "ids": [
+          {
+            "keys": [
+              "Id",
+              "ItemId",
+              "ParentId",
+              "SeriesId",
+              "SeasonId",
+              "ParentLogoItemId",
+              "ParentBackdropItemId",
+              "ParentThumbItemId",
+              "PrimaryImageItemId",
+              "DisplayPreferencesId"
+            ]
+          }
+        ],
+        "volatile": ["HasPendingRestart", "HasUpdateAvailable", "CompletedInstallations"]
+      }
+    }
+  }
+}

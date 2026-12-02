@@ -1,0 +1,33 @@
+{
+  "services": {
+    "ntfy": {
+      "title": "ntfy",
+      "image": "binwiederhier/ntfy",
+      "channels": {
+        "stable": {
+          "pointer": "latest",
+          "tag": "^v(\\d+\\.\\d+\\.\\d+)$"
+        }
+      },
+      "lines": [
+        {
+          "line": "2.37",
+          "channel": "stable",
+          "version": "2.37.2",
+          "tag": "v2.37.2",
+          "digest": "sha256:1875ddcf815c8a3c981d6d78c67a93452d0abba79b1ab9520b1f5f5238902bd7"
+        },
+        {
+          "line": "2.38",
+          "channel": "stable",
+          "version": "2.38.3",
+          "tag": "v2.38.3",
+          "digest": "sha256:874299b207a9815e7a0cf551b3a094241db7604fa2d274bbd86f569154b6ea51"
+        }
+      ],
+      "normalize": {
+        "volatile": ["id", "time", "expires", "sequence_id"]
+      }
+    }
+  }
+}

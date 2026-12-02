@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { buildsOf, compareVersions, lineOf, plan, tagsOf } from './upstream.mjs';
+import { buildsOf, compareVersions, lineOf, padVersion, plan, tagsOf } from './upstream.mjs';
 
 const SONARR = {
   image: 'linuxserver/sonarr',
@@ -45,6 +45,48 @@ it('reads builds from the tags a channel matches, newest first', () => {
   assert.deepEqual(
     buildsOf(SONARR.channels.stable, TODAY).map((b) => b.tag),
     ['4.0.20.3014-ls7', '4.0.20.3014-ls6'],
+  );
+});
+
+it('fills a tag version up to the numbers the service reports (Jellyfin 12)', () => {
+  assert.equal(padVersion('12.4', 3), '12.4.0');
+  assert.equal(padVersion('10.11.11', 3), '10.11.11');
+  assert.equal(padVersion('4.0.20.3014'), '4.0.20.3014');
+  const jellyfin = {
+    image: 'jellyfin/jellyfin',
+    channels: {
+      stable: {
+        pointer: 'latest',
+        tag: '^(\\d+\\.\\d+(?:\\.\\d+)?)\\.\\d{8}-\\d{6}$',
+        parts: 3,
+      },
+    },
+    lines: [
+      {
+        line: '12.3',
+        channel: 'stable',
+        version: '12.3.0',
+        tag: '12.3.20261023-013714',
+        digest: 'sha256:j3',
+      },
+    ],
+  };
+  const tags = [
+    tag('latest', 'sha256:j4'),
+    tag('12.4', 'sha256:j4'),
+    tag('12.4.20261026-211555', 'sha256:j4'),
+    tag('12.3.20261023-013714', 'sha256:j3'),
+    tag('12.3.20261023-011950', 'sha256:j3old'),
+  ];
+  // A rebuild of 12.3.0 does not move the pin; the pointer's 12.4.0 is a new line.
+  const { lines, changes } = plan(jellyfin, tags);
+  assert.deepEqual(changes, [{ kind: 'new', line: '12.4', channel: 'stable', to: '12.4.0' }]);
+  assert.deepEqual(
+    lines.map((p) => [p.line, p.version, p.tag]),
+    [
+      ['12.3', '12.3.0', '12.3.20261023-013714'],
+      ['12.4', '12.4.0', '12.4.20261026-211555'],
+    ],
   );
 });
 

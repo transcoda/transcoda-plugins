@@ -1,0 +1,62 @@
+{
+  "service": "jellyfin",
+  "line": "12.4",
+  "case": "unauthorized",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/System/Info/Public"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "LocalAddress": "http://192.0.2.10:8096",
+          "ServerName": "jellyfin",
+          "Version": "{{version}}",
+          "ProductName": "Jellyfin Server",
+          "OperatingSystem": "",
+          "Id": "id-1001",
+          "StartupWizardCompleted": true
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/System/Info",
+        "auth": {
+          "header": {
+            "name": "Authorization",
+            "value": "MediaBrowser Token=\"not-the-api-key\""
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {},
+        "text": ""
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/System/Info",
+        "auth": {
+          "header": {
+            "name": "X-Emby-Token",
+            "value": "not-the-api-key"
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {},
+        "text": ""
+      }
+    }
+  ]
+}

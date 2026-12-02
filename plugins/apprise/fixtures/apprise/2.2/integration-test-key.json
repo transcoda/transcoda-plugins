@@ -1,0 +1,66 @@
+{
+  "service": "apprise",
+  "line": "2.2",
+  "case": "integration-test-key",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/status"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/plain"
+        },
+        "text": "OK"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/json/urls/{{apiKey}}?privacy=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "tags": ["jobs"],
+          "urls": [
+            {
+              "id": "02bca8f5",
+              "service_name": "ntfy",
+              "enabled": true,
+              "url": "ntfy://sink/transcoda-sink?priority=default&mode=private&image=yes&auth=basic&overflow=upstream&format=text&retry=0&wait=0.5&optional=no",
+              "retry": 0,
+              "optional": false,
+              "tags": [],
+              "tag_details": [],
+              "template": {}
+            },
+            {
+              "id": "02bca8f5",
+              "service_name": "ntfy",
+              "enabled": true,
+              "url": "ntfy://sink/transcoda-jobs?priority=default&mode=private&image=yes&auth=basic&overflow=upstream&format=text&retry=0&wait=0.5&optional=no",
+              "retry": 0,
+              "optional": false,
+              "tags": ["jobs"],
+              "tag_details": [
+                {
+                  "name": "jobs",
+                  "priority": 0,
+                  "token": "jobs",
+                  "exact": "0:jobs"
+                }
+              ],
+              "template": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

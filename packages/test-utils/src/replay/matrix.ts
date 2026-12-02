@@ -39,6 +39,11 @@ export interface ChannelSpec {
   pointer: string;
   /** Regular expression over tag names; its first group is the version. */
   tag: string;
+  /**
+   * How many numbers the service's version has, when the tags carry fewer: a tag version is filled
+   * up with `.0` to this many (Jellyfin tags its `12.4.0` as `12.4.<build date>`).
+   */
+  parts?: number;
 }
 
 export interface ServiceMatrix {

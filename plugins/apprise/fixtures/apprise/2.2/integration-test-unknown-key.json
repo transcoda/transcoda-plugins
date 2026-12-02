@@ -1,0 +1,33 @@
+{
+  "service": "apprise",
+  "line": "2.2",
+  "case": "integration-test-unknown-key",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/status"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/plain"
+        },
+        "text": "OK"
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/json/urls/no-such-key?privacy=1"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "text/html; charset=utf-8"
+        },
+        "text": ""
+      }
+    }
+  ]
+}

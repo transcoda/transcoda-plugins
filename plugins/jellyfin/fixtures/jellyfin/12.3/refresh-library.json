@@ -1,0 +1,24 @@
+{
+  "service": "jellyfin",
+  "line": "12.3",
+  "case": "refresh-library",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/Library/Refresh",
+        "auth": {
+          "header": {
+            "name": "Authorization",
+            "value": "MediaBrowser Token=\"{{apiKey}}\""
+          }
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "text": ""
+      }
+    }
+  ]
+}

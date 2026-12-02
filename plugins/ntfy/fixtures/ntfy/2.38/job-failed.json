@@ -1,0 +1,42 @@
+{
+  "service": "ntfy",
+  "line": "2.38",
+  "case": "job-failed",
+  "interactions": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "topic": "transcoda-jobs",
+          "message": "The Larchwood Files - S01E01.mkv\nfailed\nReason: ffmpeg exited 1",
+          "title": "Transcoda: job failed",
+          "priority": 4,
+          "tags": ["warning"],
+          "click": "https://transcoda.example/jobs/j1"
+        },
+        "auth": {
+          "bearer": "{{apiKey}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "id": "{{volatile}}",
+          "time": 0,
+          "expires": 0,
+          "event": "message",
+          "topic": "transcoda-jobs",
+          "title": "Transcoda: job failed",
+          "message": "The Larchwood Files - S01E01.mkv\nfailed\nReason: ffmpeg exited 1",
+          "priority": 4,
+          "tags": ["warning"],
+          "click": "https://transcoda.example/jobs/j1"
+        }
+      }
+    }
+  ]
+}

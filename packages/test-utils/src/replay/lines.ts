@@ -39,6 +39,13 @@ export interface CaseOptions {
   /** Settings on top of the line's `url` and `apiKey` (an `apiKey` here replaces the line's). */
   settings?: Record<string, JsonValue>;
   mappings?: PathMapping[];
+  /**
+   * The Transcoda release whose plugin host shapes the answers, e.g. `'0.12.0'`; left out, the
+   * newest (core's `main`). Hosts differ in what a plugin sees of some answers (`answer` in
+   * live.ts), and a plugin runs on every release its SDK range allows, so a case can pin what an
+   * older host hands it.
+   */
+  core?: string;
 }
 
 export interface RecordedCase {
@@ -120,8 +127,8 @@ export function serviceLines(fixturesDir: URL, service: string): Line[] {
             version: pin.version,
           };
           return recording
-            ? recordCase(ctx, dir, { service, line: pin.line, case: name }, matrix, live)
-            : replayCase(ctx, dir, { service, line: pin.line, case: name }, line, live);
+            ? recordCase(ctx, dir, { service, line: pin.line, case: name }, matrix, live, opts.core)
+            : replayCase(ctx, dir, { service, line: pin.line, case: name }, line, live, opts.core);
         },
       };
       return line;
@@ -142,13 +149,14 @@ function recordCase(
   id: CaseId,
   matrix: ServiceMatrix,
   live: LiveValues,
+  core: string | undefined,
 ): RecordedCase {
   const raw: { input: PluginFetchInput; answer: RawAnswer }[] = [];
   ctx.fetch = async (input) => {
     ctx.calls.push(input);
     const got = await send(input);
     raw.push({ input, answer: got });
-    return answer(got, input.accept);
+    return answer(got, input.accept, core);
   };
   return {
     ctx,
@@ -170,6 +178,7 @@ function replayCase(
   id: CaseId,
   line: Line,
   live: LiveValues,
+  core: string | undefined,
 ): RecordedCase {
   const file = new URL(`${id.case}.json`, dir);
   const where = `fixtures/${id.service}/${id.line}/${id.case}.json`;
@@ -231,6 +240,7 @@ function replayCase(
     return answer(
       { status: response.status, contentType: response.headers['content-type'] ?? null, text },
       input.accept,
+      core,
     );
   };
   return {

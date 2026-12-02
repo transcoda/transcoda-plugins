@@ -16,7 +16,8 @@ plugins/<name>/          one plugin each: apprise, bazarr, discord, emby, exampl
   src/test-util.ts       the plugin's test helpers (the only name allowed; index.ts never imports it)
   src/recorded.test.ts   cases replayed from real service answers, once per service version
   fixtures/              versions.json (the version matrix) and <service>/<line>/<case>.json, the
-                         recorded answers (Sonarr and Emby so far; docs/recording.md)
+                         recorded answers (Sonarr, Radarr, Emby, Jellyfin, ntfy and Apprise so
+                         far; docs/recording.md)
 packages/arr-common/     code Sonarr and Radarr share (client, commands, errors, integration test,
                          paths, replace); inlined into their bundles, never released on its own
 packages/media-server/   code the media server plugins share: path helpers (Plex, Jellyfin, Emby),
