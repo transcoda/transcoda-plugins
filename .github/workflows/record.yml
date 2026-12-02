@@ -73,9 +73,9 @@ jobs:
       - name: Collect the changes
         id: diff
         run: |
-          git add -A -- 'plugins/*/fixtures'
-          git diff --cached --binary -- 'plugins/*/fixtures' > "$RUNNER_TEMP/record.patch"
-          git diff --cached --stat -- 'plugins/*/fixtures' | tee -a "$GITHUB_STEP_SUMMARY"
+          git add -A -- ':(glob)plugins/*/fixtures/**'
+          git diff --cached --binary -- ':(glob)plugins/*/fixtures/**' > "$RUNNER_TEMP/record.patch"
+          git diff --cached --stat -- ':(glob)plugins/*/fixtures/**' | tee -a "$GITHUB_STEP_SUMMARY"
           if [[ -s "$RUNNER_TEMP/record.patch" ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
