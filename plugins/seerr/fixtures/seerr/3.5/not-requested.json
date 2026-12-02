@@ -1,0 +1,81 @@
+{
+  "service": "seerr",
+  "line": "3.5",
+  "case": "not-requested",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/tv/2000000004",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "createdBy": [],
+          "episodeRunTime": [30],
+          "firstAirDate": "2024-01-01",
+          "genres": [],
+          "relatedVideos": [],
+          "homepage": "",
+          "id": 2000000004,
+          "inProduction": false,
+          "languages": ["ja"],
+          "lastAirDate": "2024-01-01",
+          "name": "The Larchwood Files",
+          "networks": [],
+          "numberOfEpisodes": 2,
+          "numberOfSeasons": 1,
+          "originCountry": [],
+          "originalLanguage": "ja",
+          "originalName": "The Larchwood Files",
+          "tagline": "",
+          "overview": "An invented title for recording tests.",
+          "popularity": 1,
+          "productionCompanies": [],
+          "productionCountries": [],
+          "contentRatings": {
+            "results": []
+          },
+          "spokenLanguages": [],
+          "seasons": [
+            {
+              "airDate": "2024-01-01",
+              "episodeCount": 2,
+              "id": 2000000104,
+              "name": "Season 1",
+              "overview": "",
+              "seasonNumber": 1,
+              "posterPath": null
+            }
+          ],
+          "status": "Released",
+          "type": "Scripted",
+          "voteAverage": 0,
+          "voteCount": 0,
+          "backdropPath": null,
+          "posterPath": null,
+          "credits": {
+            "cast": [],
+            "crew": []
+          },
+          "externalIds": {
+            "imdbId": null,
+            "tvdbId": 2000000001
+          },
+          "keywords": [],
+          "watchProviders": [],
+          "onUserWatchlist": false
+        }
+      }
+    }
+  ]
+}

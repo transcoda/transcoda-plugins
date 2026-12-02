@@ -1,0 +1,184 @@
+{
+  "service": "seerr",
+  "line": "3.4",
+  "case": "requested",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/movie/2000000001",
+        "auth": {
+          "header": {
+            "name": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "id": 2000000001,
+          "adult": false,
+          "budget": 0,
+          "genres": [],
+          "relatedVideos": [],
+          "originalLanguage": "ja",
+          "originalTitle": "The Glass Orchard",
+          "popularity": 1,
+          "productionCompanies": [],
+          "productionCountries": [],
+          "releaseDate": "2021-05-14",
+          "releases": {
+            "results": []
+          },
+          "revenue": 0,
+          "spokenLanguages": [],
+          "status": "Released",
+          "title": "The Glass Orchard",
+          "video": false,
+          "voteAverage": 0,
+          "voteCount": 0,
+          "backdropPath": null,
+          "homepage": "",
+          "imdbId": null,
+          "overview": "An invented title for recording tests.",
+          "posterPath": null,
+          "runtime": 100,
+          "tagline": "",
+          "credits": {
+            "cast": [],
+            "crew": []
+          },
+          "externalIds": {
+            "imdbId": null
+          },
+          "mediaInfo": {
+            "downloadStatus": [],
+            "downloadStatus4k": [],
+            "id": 1,
+            "mediaType": "movie",
+            "tmdbId": 2000000001,
+            "tvdbId": null,
+            "imdbId": null,
+            "status": 3,
+            "status4k": 1,
+            "createdAt": "2000-01-01T00:00:00.000Z",
+            "updatedAt": "2000-01-01T00:00:00.000Z",
+            "lastSeasonChange": "2000-01-01T00:00:00.000Z",
+            "mediaAddedAt": "2000-01-01T00:00:00.000Z",
+            "serviceId": null,
+            "serviceId4k": null,
+            "externalServiceId": null,
+            "externalServiceId4k": null,
+            "externalServiceSlug": null,
+            "externalServiceSlug4k": null,
+            "ratingKey": null,
+            "ratingKey4k": null,
+            "jellyfinMediaId": null,
+            "jellyfinMediaId4k": null,
+            "requests": [
+              {
+                "id": 1,
+                "status": 2,
+                "createdAt": "2000-01-01T00:00:00.000Z",
+                "updatedAt": "2000-01-01T00:00:00.000Z",
+                "type": "movie",
+                "is4k": false,
+                "serverId": null,
+                "profileId": null,
+                "rootFolder": null,
+                "languageProfileId": null,
+                "tags": null,
+                "isAutoRequest": false,
+                "ignoreQuota": false,
+                "media": {
+                  "downloadStatus": [],
+                  "downloadStatus4k": [],
+                  "id": 1,
+                  "mediaType": "movie",
+                  "tmdbId": 2000000001,
+                  "tvdbId": null,
+                  "imdbId": null,
+                  "status": 3,
+                  "status4k": 1,
+                  "createdAt": "2000-01-01T00:00:00.000Z",
+                  "updatedAt": "2000-01-01T00:00:00.000Z",
+                  "lastSeasonChange": "2000-01-01T00:00:00.000Z",
+                  "mediaAddedAt": "2000-01-01T00:00:00.000Z",
+                  "serviceId": null,
+                  "serviceId4k": null,
+                  "externalServiceId": null,
+                  "externalServiceId4k": null,
+                  "externalServiceSlug": null,
+                  "externalServiceSlug4k": null,
+                  "ratingKey": null,
+                  "ratingKey4k": null,
+                  "jellyfinMediaId": null,
+                  "jellyfinMediaId4k": null
+                },
+                "requestedBy": {
+                  "permissions": 2,
+                  "warnings": [],
+                  "id": 1,
+                  "email": "recorder@example.invalid",
+                  "plexUsername": null,
+                  "jellyfinUsername": "recorder",
+                  "username": null,
+                  "recoveryLinkExpirationDate": null,
+                  "userType": 3,
+                  "plexId": null,
+                  "jellyfinUserId": "00000000000000000000000000000001",
+                  "avatar": "/avatarproxy/00000000000000000000000000000001?v=undefined",
+                  "avatarETag": null,
+                  "avatarVersion": null,
+                  "movieQuotaLimit": null,
+                  "movieQuotaDays": null,
+                  "tvQuotaLimit": null,
+                  "tvQuotaDays": null,
+                  "createdAt": "2000-01-01T00:00:00.000Z",
+                  "updatedAt": "2000-01-01T00:00:00.000Z",
+                  "requestCount": 1,
+                  "displayName": "recorder"
+                },
+                "modifiedBy": {
+                  "permissions": 2,
+                  "warnings": [],
+                  "id": 1,
+                  "email": "recorder@example.invalid",
+                  "plexUsername": null,
+                  "jellyfinUsername": "recorder",
+                  "username": null,
+                  "recoveryLinkExpirationDate": null,
+                  "userType": 3,
+                  "plexId": null,
+                  "jellyfinUserId": "00000000000000000000000000000001",
+                  "avatar": "/avatarproxy/00000000000000000000000000000001?v=undefined",
+                  "avatarETag": null,
+                  "avatarVersion": null,
+                  "movieQuotaLimit": null,
+                  "movieQuotaDays": null,
+                  "tvQuotaLimit": null,
+                  "tvQuotaDays": null,
+                  "createdAt": "2000-01-01T00:00:00.000Z",
+                  "updatedAt": "2000-01-01T00:00:00.000Z",
+                  "requestCount": 1,
+                  "displayName": "recorder"
+                },
+                "seasons": [],
+                "seasonCount": 0
+              }
+            ],
+            "issues": [],
+            "seasons": []
+          },
+          "watchProviders": [],
+          "keywords": [],
+          "onUserWatchlist": false
+        }
+      }
+    }
+  ]
+}

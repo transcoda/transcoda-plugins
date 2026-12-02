@@ -89,8 +89,11 @@ function seedDatabase(file) {
   db.close();
 }
 
-/** Starts Sonarr from `pin` in `workDir`; returns `{ url, apiKey, stop }`. */
-export async function start({ image, pin, workDir, name }) {
+/**
+ * Starts Sonarr from `pin` in `workDir`; returns `{ url, apiKey, stop }`. `network`, when set, is a
+ * network from `network()` in docker.mjs, where another recording's service reaches it by its hostname.
+ */
+export async function start({ image, pin, workDir, name, network }) {
   const config = join(workDir, 'config');
   const tv = join(workDir, 'tv');
   mkdirSync(config, { recursive: true });
@@ -107,6 +110,7 @@ export async function start({ image, pin, workDir, name }) {
     name,
     image: ref,
     hostname: 'sonarr',
+    network,
     port: PORT,
     env: { PUID: uid, PGID: gid, TZ: 'Etc/UTC' },
     volumes: { [config]: '/config', [tv]: LIBRARY.root },

@@ -1,0 +1,121 @@
+{
+  "service": "bazarr",
+  "line": "1.5",
+  "case": "subtitles-missing",
+  "interactions": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/movies?start=0&length=-1",
+        "auth": {
+          "header": {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": [
+            {
+              "alternativeTitles": [],
+              "audio_language": [
+                {
+                  "name": "Japanese",
+                  "code2": "ja",
+                  "code3": "jpn"
+                }
+              ],
+              "fanart": null,
+              "imdbId": "",
+              "missing_subtitles": [],
+              "monitored": true,
+              "overview": "",
+              "path": "/movies/The Glass Orchard (2021)/The Glass Orchard (2021) WEBDL-1080p.mkv",
+              "poster": null,
+              "profileId": null,
+              "radarrId": 1,
+              "sceneName": null,
+              "subtitles": [
+                {
+                  "name": "English",
+                  "code2": "en",
+                  "code3": "eng",
+                  "path": "/movies/The Glass Orchard (2021)/The Glass Orchard (2021) WEBDL-1080p.en.hi.srt",
+                  "forced": false,
+                  "hi": true,
+                  "file_size": 39
+                }
+              ],
+              "tags": [],
+              "title": "The Glass Orchard",
+              "year": "2021"
+            }
+          ],
+          "total": 1
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/movies?radarrid%5B%5D=1",
+        "auth": {
+          "header": {
+            "name": "X-API-KEY",
+            "value": "{{apiKey}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": [
+            {
+              "alternativeTitles": [],
+              "audio_language": [
+                {
+                  "name": "Japanese",
+                  "code2": "ja",
+                  "code3": "jpn"
+                }
+              ],
+              "fanart": null,
+              "imdbId": "",
+              "missing_subtitles": [],
+              "monitored": true,
+              "overview": "",
+              "path": "/movies/The Glass Orchard (2021)/The Glass Orchard (2021) WEBDL-1080p.mkv",
+              "poster": null,
+              "profileId": null,
+              "radarrId": 1,
+              "sceneName": null,
+              "subtitles": [
+                {
+                  "name": "English",
+                  "code2": "en",
+                  "code3": "eng",
+                  "path": "/movies/The Glass Orchard (2021)/The Glass Orchard (2021) WEBDL-1080p.en.hi.srt",
+                  "forced": false,
+                  "hi": true,
+                  "file_size": 39
+                }
+              ],
+              "tags": [],
+              "title": "The Glass Orchard",
+              "year": "2021"
+            }
+          ],
+          "total": 1
+        }
+      }
+    }
+  ]
+}
