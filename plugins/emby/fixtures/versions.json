@@ -47,7 +47,12 @@
           "HasUpdateAvailable",
           "CompletedInstallations"
         ],
-        "unordered": [{ "path": "^/emby/Library/VirtualFolders/Query$", "keys": ["Items"] }]
+        "unordered": [
+          {
+            "path": "^/emby/Library/VirtualFolders/Query$",
+            "keys": ["Items"]
+          }
+        ]
       }
     }
   }
