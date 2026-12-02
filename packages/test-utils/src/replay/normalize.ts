@@ -86,7 +86,6 @@ export class Normalizer {
   private readonly idKeys: Set<string>;
   private readonly volatile: Set<string>;
   private readonly omit: Set<string>;
-  private readonly unordered: Set<string>;
   private readonly base: string;
 
   constructor(
@@ -96,7 +95,6 @@ export class Normalizer {
     this.idKeys = new Set((rules.ids ?? []).flatMap((r) => r.keys));
     this.volatile = new Set(rules.volatile ?? []);
     this.omit = new Set(rules.omit ?? []);
-    this.unordered = new Set(rules.unordered ?? []);
     this.base = stripTrailingSlashes(live.baseUrl);
   }
 
@@ -108,17 +106,30 @@ export class Normalizer {
     if (req.auth !== undefined) {
       request.auth = this.json(req.auth as JsonValue, new Set(), undefined, false) as never;
     }
+    const bare = path.split('?')[0] ?? '';
     const learn = new Set(
       (this.rules.ids ?? [])
-        .filter((r) => r.path === undefined || new RegExp(r.path).test(path.split('?')[0] ?? ''))
+        .filter((r) => r.path === undefined || new RegExp(r.path).test(bare))
         .flatMap((r) => r.keys),
     );
+    const sorted = new Set<string>();
+    let sortBody = false;
+    for (const rule of this.rules.unordered ?? []) {
+      if (typeof rule === 'string') sorted.add(rule);
+      else if (new RegExp(rule.path).test(bare)) {
+        if (rule.keys === undefined) sortBody = true;
+        else for (const k of rule.keys) sorted.add(k);
+      }
+    }
     const headers: Record<string, string> = {};
     if (raw.contentType !== null) headers['content-type'] = raw.contentType;
     const response: RecordedResponse = { status: raw.status, headers };
     const parsed = parseJson(raw.text);
     if (parsed === undefined) response.text = this.text(raw.text);
-    else response.body = this.json(parsed, learn);
+    else {
+      const body = sortBody && Array.isArray(parsed) ? this.ordered(parsed, sorted) : parsed;
+      response.body = this.json(body, learn, undefined, true, sorted);
+    }
     return { request, response };
   }
 
@@ -176,10 +187,17 @@ export class Normalizer {
 
   /**
    * A JSON value with the rules applied; `learn` are the id keys whose new values get a
-   * placeholder. The volatile, omit and unordered rules apply to answers only, so a request is
-   * compared on replay exactly as the plugin sent it.
+   * placeholder, `sorted` the keys whose lists are unordered (`interaction` works them out from
+   * the request path). The volatile, omit and unordered rules apply to answers only, so a request
+   * is compared on replay exactly as the plugin sent it.
    */
-  json(value: JsonValue, learn: Set<string>, key?: string, answer = true): JsonValue {
+  json(
+    value: JsonValue,
+    learn: Set<string>,
+    key?: string,
+    answer = true,
+    sorted: Set<string> = new Set(),
+  ): JsonValue {
     if (answer && key !== undefined && this.volatile.has(key)) return volatileOf(value);
     if (
       key !== undefined &&
@@ -190,26 +208,47 @@ export class Normalizer {
     }
     if (typeof value === 'string') return this.text(value);
     if (Array.isArray(value)) {
-      const items = value.map((v) =>
+      const list =
+        answer && key !== undefined && sorted.has(key) ? this.ordered(value, sorted, key) : value;
+      return list.map((v) =>
         key !== undefined &&
         this.idKeys.has(key) &&
         (typeof v === 'string' || typeof v === 'number')
           ? this.id(v, learn.has(key))
-          : this.json(v, learn, undefined, answer),
+          : this.json(v, learn, undefined, answer, sorted),
       );
-      if (answer && key !== undefined && this.unordered.has(key)) {
-        items.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
-      }
-      return items;
     }
     if (typeof value === 'object' && value !== null) {
       const out: Record<string, JsonValue> = {};
       for (const [k, v] of Object.entries(value)) {
-        if (!(answer && this.omit.has(k))) out[k] = this.json(v, learn, k, answer);
+        if (!(answer && this.omit.has(k))) out[k] = this.json(v, learn, k, answer, sorted);
       }
       return out;
     }
     return value;
+  }
+
+  /**
+   * An unordered list in a fixed order, sorted while its values are still raw: ids are numbered
+   * in the order they are met, so sorting the normalized items would number them in the service's
+   * order. Each item's sort key is the item normalized on its own, by a fresh normalizer that gives
+   * every id and hex value a placeholder, so the key does not depend on the service's random
+   * values or on the other items. Items that differ only in those values keep the service's order.
+   */
+  private ordered(items: JsonValue[], sorted: Set<string>, key?: string): JsonValue[] {
+    const keyed = items.map((item) => {
+      const scratch = new Normalizer(this.rules, this.live);
+      const masked =
+        key !== undefined &&
+        this.idKeys.has(key) &&
+        (typeof item === 'string' || typeof item === 'number')
+          ? scratch.id(item, true)
+          : scratch.json(item, this.idKeys, undefined, true, sorted);
+      return { item, sortKey: JSON.stringify(masked) };
+    });
+    // Code-unit order, not localeCompare: the same on every machine whatever its locale.
+    keyed.sort((a, b) => (a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : 0));
+    return keyed.map((k) => k.item);
   }
 
   /** A string with the live values, timestamps, hex ids and addresses replaced. */

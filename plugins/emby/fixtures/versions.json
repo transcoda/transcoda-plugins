@@ -46,7 +46,8 @@
           "HasPendingRestart",
           "HasUpdateAvailable",
           "CompletedInstallations"
-        ]
+        ],
+        "unordered": [{ "path": "^/emby/Library/VirtualFolders/Query$", "keys": ["Items"] }]
       }
     }
   }

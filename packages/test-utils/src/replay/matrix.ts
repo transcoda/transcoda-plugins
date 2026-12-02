@@ -18,8 +18,18 @@ export interface NormalizeRules {
    * progress message that depends on how far a command got when it was polled.
    */
   omit?: string[];
-  /** JSON keys holding a list whose order means nothing: sorted. */
-  unordered?: string[];
+  /**
+   * Lists whose order means nothing: sorted, before their ids are numbered. A string is a JSON key,
+   * in every answer; an object names a request path (a regular expression) and, in its answers,
+   * sorts the lists under `keys`, or with no `keys` the answer itself when it is a list.
+   */
+  unordered?: (string | UnorderedRule)[];
+}
+
+/** An `unordered` rule for the answers to some paths only (docs/recording.md, "Normalizing"). */
+export interface UnorderedRule {
+  path: string;
+  keys?: string[];
 }
 
 export interface LinePin {

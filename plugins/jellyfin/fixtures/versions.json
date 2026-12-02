@@ -43,7 +43,8 @@
             ]
           }
         ],
-        "volatile": ["HasPendingRestart", "HasUpdateAvailable", "CompletedInstallations"]
+        "volatile": ["HasPendingRestart", "HasUpdateAvailable", "CompletedInstallations"],
+        "unordered": [{ "path": "^/Library/VirtualFolders$" }]
       }
     }
   }

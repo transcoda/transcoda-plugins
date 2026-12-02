@@ -13,6 +13,7 @@ export {
   loadMatrix,
   type NormalizeRules,
   type ServiceMatrix,
+  type UnorderedRule,
   type VersionMatrix,
 } from './matrix.ts';
 export {

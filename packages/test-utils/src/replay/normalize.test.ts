@@ -184,6 +184,64 @@ describe('Normalizer', () => {
     );
   });
 
+  it('sorts an unordered list before numbering its ids, so either order records the same', () => {
+    const rules = {
+      ids: [{ keys: ['ItemId', 'Id'] }],
+      unordered: ['Items'],
+    };
+    const movies = { Name: 'Movies', ItemId: 'f00d', Guid: 'c07a9c11fe97439187fae19e7b066cce' };
+    const shows = { Name: 'Shows', ItemId: 'beef', Guid: '8df1ce92e0b24c57a5c3cb1a997442f9' };
+    const record = (items: (typeof movies)[]) => {
+      const n = new Normalizer(rules, LIVE);
+      return JSON.stringify([
+        n.interaction(get('/Library'), json({ Items: items })),
+        n.interaction(get('/Items?parentId=beef'), json({ Items: [{ Id: '37' }] })),
+      ]);
+    };
+    const forward = record([movies, shows]);
+    expect(record([shows, movies])).toBe(forward);
+    const [library, children] = JSON.parse(forward) as {
+      request: { path: string };
+      response: { body: { Items: { Name: string; ItemId: string }[] } };
+    }[];
+    expect(library?.response.body.Items.map((i) => [i.Name, i.ItemId])).toEqual([
+      ['Movies', 'id-1001'],
+      ['Shows', 'id-1002'],
+    ]);
+    expect(children?.request.path).toBe('/Items?parentId=id-1002');
+  });
+
+  it('sorts a whole answer that is a list when an unordered rule names its path', () => {
+    const rules = {
+      ids: [{ keys: ['ItemId'] }],
+      unordered: [{ path: '^/Library/VirtualFolders$' }],
+    };
+    const shows = { Name: 'Shows', ItemId: '7' };
+    const movies = { Name: 'Movies', ItemId: '9' };
+    const n = new Normalizer(rules, LIVE);
+    expect(
+      n.interaction(get('/Library/VirtualFolders'), json([shows, movies])).response.body,
+    ).toEqual([
+      { Name: 'Movies', ItemId: '1001' },
+      { Name: 'Shows', ItemId: '1002' },
+    ]);
+    // Only on that path: another list answer keeps its order.
+    expect(n.interaction(get('/Library/Other'), json(['b', 'a'])).response.body).toEqual([
+      'b',
+      'a',
+    ]);
+  });
+
+  it('sorts keyed lists named by a path-scoped rule only in answers to that path', () => {
+    const n = new Normalizer({ unordered: [{ path: '^/a$', keys: ['tags'] }] }, LIVE);
+    expect(n.interaction(get('/a'), json({ tags: ['b', 'a'] })).response.body).toEqual({
+      tags: ['a', 'b'],
+    });
+    expect(n.interaction(get('/b'), json({ tags: ['b', 'a'] })).response.body).toEqual({
+      tags: ['b', 'a'],
+    });
+  });
+
   it('applies the answer rules to answers only, never to what the plugin sent', () => {
     const n = new Normalizer({ volatile: ['when'], omit: ['message'] }, LIVE);
     const it = n.interaction(
