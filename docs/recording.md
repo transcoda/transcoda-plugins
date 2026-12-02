@@ -199,7 +199,15 @@ The matrix's `normalize` adds rules for the service:
   `{{volatile}}`, `0`, `false` or empty by type.
 - `omit`: JSON keys left out of answers, for a value the service sends only sometimes (Sonarr's
   progress `message` on a command).
-- `unordered`: JSON keys holding a list whose order means nothing; sorted.
+- `unordered`: lists whose order means nothing, which the service may send in a different order
+  each run; sorted. A string is a JSON key, in every answer (`"unordered": ["data"]`). An object
+  names a request path, as a regular expression, and sorts only in its answers: the lists under
+  its `keys` (`{ "path": "^/emby/Library/VirtualFolders/Query$", "keys": ["Items"] }`), or, with
+  no `keys`, the answer itself when it is a list (`{ "path": "^/Library/VirtualFolders$" }`).
+  A list is sorted before its ids and hex values get their placeholders, by each item as it reads
+  with all of those masked, so the same items in any order give the same file, numbering
+  included, and so do the later request paths that use those ids. Items that differ only in such
+  values keep the order the service sent.
 
 These rules apply to answers. Requests keep what the plugin sent, apart from the base, the key, the
 version and ids.
