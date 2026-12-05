@@ -22,14 +22,14 @@
     "check": "pnpm typecheck && pnpm lint && pnpm check-plugins && pnpm check-blocklist && pnpm check-lockfile && pnpm check-file-size && pnpm test"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.9",
     "@transcoda/dev-config": "github:transcoda/.github#v1.3.1",
-    "@transcoda/sdk": "1.7.0",
+    "@transcoda/sdk": "1.11.0",
     "@types/node": "26.6.6",
     "fast-check": "4.11.0",
     "semver": "7.8.6",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.8",
     "typescript": "7.0.2",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }
