@@ -25,7 +25,7 @@
     "@biomejs/biome": "2.6.8",
     "@transcoda/dev-config": "github:transcoda/.github#v1.3.1",
     "@transcoda/sdk": "1.7.0",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "fast-check": "4.11.0",
     "semver": "7.8.6",
     "tsdown": "0.23.7",
