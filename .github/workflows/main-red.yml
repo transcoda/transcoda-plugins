@@ -24,4 +24,4 @@ jobs:
       actions: read
       issues: write
     steps:
-      - uses: transcoda/.github/actions/main-red@19b48e2889950b88f6cfa9a58bde98d33bcef63b # v1.4.0
+      - uses: transcoda/.github/actions/main-red@df8730f027c4f05f5f2e7e5560285a52d10df761 # v1.5.0

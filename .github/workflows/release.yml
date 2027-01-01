@@ -89,7 +89,7 @@ jobs:
           echo "files=${files[*]}" >> "$GITHUB_OUTPUT"
           echo "notes: ${files[*]:-(none)}"
       # The checker pinned in this run's workflow, so an older tag without it is checked too.
-      - uses: transcoda/.github/actions/lockfile@19b48e2889950b88f6cfa9a58bde98d33bcef63b # v1.4.0
+      - uses: transcoda/.github/actions/lockfile@df8730f027c4f05f5f2e7e5560285a52d10df761 # v1.5.0
       - uses: ./.github/actions/setup
         with:
           core-ref: ${{ env.CORE_REF }}
