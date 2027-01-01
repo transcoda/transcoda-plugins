@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: transcoda/.github/actions/lockfile@19b48e2889950b88f6cfa9a58bde98d33bcef63b # v1.4.0
+      - uses: transcoda/.github/actions/lockfile@df8730f027c4f05f5f2e7e5560285a52d10df761 # v1.5.0
       - uses: ./.github/actions/setup
         with:
           core-ref: main

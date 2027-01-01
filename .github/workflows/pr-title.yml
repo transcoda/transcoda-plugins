@@ -12,4 +12,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - uses: transcoda/.github/actions/pr-title@19b48e2889950b88f6cfa9a58bde98d33bcef63b # v1.4.0
+      - uses: transcoda/.github/actions/pr-title@df8730f027c4f05f5f2e7e5560285a52d10df761 # v1.5.0
