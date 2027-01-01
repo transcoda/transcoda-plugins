@@ -60,7 +60,7 @@ jobs:
       # Read this run: when the push happened.
       actions: read
     steps:
-      - uses: transcoda/.github/actions/pr-gate@4646a9e660e8bddc8e9acebd2bab8c39c6ecdcc5 # v1.3.1
+      - uses: transcoda/.github/actions/pr-gate@19b48e2889950b88f6cfa9a58bde98d33bcef63b # v1.4.0
         with:
           step: invalidate
 
@@ -90,7 +90,7 @@ jobs:
       actions: read
       statuses: write
     steps:
-      - uses: transcoda/.github/actions/pr-gate@4646a9e660e8bddc8e9acebd2bab8c39c6ecdcc5 # v1.3.1
+      - uses: transcoda/.github/actions/pr-gate@19b48e2889950b88f6cfa9a58bde98d33bcef63b # v1.4.0
         with:
           step: evaluate
           invalidate-result: ${{ needs.invalidate.result }}
