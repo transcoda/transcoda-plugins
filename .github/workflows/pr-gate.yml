@@ -60,7 +60,7 @@ jobs:
       # Read this run: when the push happened.
       actions: read
     steps:
-      - uses: transcoda/.github/actions/pr-gate@19b48e2889950b88f6cfa9a58bde98d33bcef63b # v1.4.0
+      - uses: transcoda/.github/actions/pr-gate@df8730f027c4f05f5f2e7e5560285a52d10df761 # v1.5.0
         with:
           step: invalidate
 
@@ -90,12 +90,16 @@ jobs:
       actions: read
       statuses: write
     steps:
-      - uses: transcoda/.github/actions/pr-gate@19b48e2889950b88f6cfa9a58bde98d33bcef63b # v1.4.0
+      - uses: transcoda/.github/actions/pr-gate@df8730f027c4f05f5f2e7e5560285a52d10df761 # v1.5.0
         with:
           step: evaluate
           invalidate-result: ${{ needs.invalidate.result }}
           # release.yml's remove-notes pull requests need only the owner's approval.
           release-notes-prefix: release-notes/
+          # record.yml's pull requests need only the owner's approval too, while they change nothing
+          # but fixtures; with any other path they are external.
+          recording-prefix: record/
+          recording-paths: plugins/*/fixtures/**
           # The high-risk paths (docs/maintaining.md, "The pr-gate check").
           risky: |
             # CI, dependencies and package-manager settings

@@ -314,6 +314,10 @@ README are there). Core runs the same action with its own list. It fails unless:
   are treated the same way: the owner's approval, and the label if they touch a high-risk path.
   Only `github-actions[bot]` (a Bot account) from a `release-notes/` branch of this repository
   counts.
+- **The record workflow's "Tests: record the service fixtures again" pull requests** need the
+  owner's approval too, not CodeRabbit's, which skips that bot. Only `github-actions[bot]` (a Bot
+  account) from a `record/` branch of this repository counts, and only while every path the pull
+  request changes is under `plugins/*/fixtures/`; with any other path it is external.
 
 It runs on `pull_request_target`, so GitHub runs `main`'s copy of the workflow, and the action
 comes from its pinned commit of transcoda/.github: the job checks out nothing, installs nothing
